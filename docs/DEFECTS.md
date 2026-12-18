@@ -245,12 +245,11 @@ Coordinates: 1-based inclusive when quoting a tool's own output; otherwise
   runs alone, `cpgcluster-n-runs`), and every sequence with a differing
   cluster is among these 292. The rule accounts for every cluster of the
   script on both assemblies (`results/cpgcluster/{mm39,danRer11}_rule_check.tsv`).
-- **Decision needed** (cpgisle, not here): keep the interpolated median
-  (the paper's word, an accepted convention), or follow the authors' script,
-  as cpgisle already did for the tie `d_i = d_t`. Following the script means
-  adopting the index rule above, including the start term, which is not a
-  median of the distances, and the treatment of N runs in
-  `cpgcluster-n-runs`, which is a separate choice.
+- **Decided 2026-12-18 by the user**: cpgisle keeps the interpolated median
+  (the paper's word, an accepted convention). The script's index rule, with
+  its start term, is not a median of the CpG distances and is not adopted;
+  the remaining differences are reported as a difference in CpGcluster.pl.
+  The treatment of N runs was decided separately (`cpgcluster-n-runs`).
 
 ### cpgcluster-n-runs
 
@@ -293,11 +292,15 @@ Coordinates: 1-based inclusive when quoting a tool's own output; otherwise
   (ALGORITHMS §3) takes every distance between consecutive CpGs of a
   contig, across N runs too, and excludes N only from the p-value
   background. Not a cpgisle bug by its specification.
-- **Decision needed** (cpgisle, not here; together with
-  `cpgcluster-median`): keep the distances across N runs, or leave them out.
-  An N run of an assembly gap has a conventional length (100 N in
-  danRer11), so a distance across it is not a measured CpG distance; this
-  argues for leaving them out whatever is decided about the median.
+- **Decided 2026-12-18 by the user**: cpgisle will leave the distances
+  across N runs out of the percentile. An N run of an assembly gap has a
+  conventional length (100 N in danRer11), so a distance across it is not a
+  measured CpG distance. The change is made in the cpgisle session and needs
+  a new release; until the pin here is bumped, every number above is from
+  cpgisle 0.3.1. On danRer11 chr9 (679 of 986 247 distances cross an N run)
+  the interpolated median without them is 24, the script's threshold, against
+  25 with them (computed 2026-12-18 from `work/inputs/danRer11_genome.fa`;
+  not yet checked with a cpgisle build).
 ### ucsc-oe-single-precision
 
 - **Tool**: UCSC `cpg_lh` (binary SHA-256 `fb68bfca…`, `config/tools.yaml`).

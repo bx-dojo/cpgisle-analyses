@@ -20,8 +20,9 @@ All analyses agreed so far are done, reviewed by the user and merged.
 | `reports/refsets.md` | analysis 2: every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18 |
 | `docs/DEFECTS.md` | 19 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 19 (2026-12-18, after the move) |
 
-Goal 3 of `CLAUDE.md` is next: deciding with the user whether more
-analyses are needed or the evidence is enough to write.
+Goal 3 of `CLAUDE.md` was decided on 2026-12-18: no further analyses for
+now; writing starts once the `cpgcluster` change (open point 1) is
+released in cpgisle and the analyses are rerun with it.
 
 ## Decisions by the user (do not re-ask)
 
@@ -65,13 +66,24 @@ analyses are needed or the evidence is enough to write.
 - **2026-12-18, website.** Served from this repository with GitHub Pages
   (bx-dojo.github.io/cpgisle-analyses/), not copied into cpgisle's book.
 
+- **2026-12-18, goal 3.** The evidence is enough to write once the
+  `cpgcluster` decision below is in a cpgisle release and the analyses are
+  rerun with it (option A). Not chosen for now: CPGIFinder on whole mm39 and
+  danRer11, rescoring analysis 2 without repeats, timings outside hg38.
+- **2026-12-18, `cpgcluster` threshold.** Keep the interpolated median of
+  the CpG distances (not CpGcluster.pl's index rule with its start term);
+  leave the distances across N runs out of the percentile, as CpGcluster.pl
+  does. A cpgisle change, made in the cpgisle session.
+
 ## Open points
 
-1. **For the cpgisle session (not here):** `cpgcluster-median` and
-   `cpgcluster-n-runs` in `docs/DEFECTS.md`: keep the interpolated median of
-   all distances, or follow CpGcluster.pl's index rule and its exclusion of
-   distances across N runs. A change there means a new cpgisle release,
-   bumping the pin here and rerunning the cpgcluster analyses.
+1. **cpgisle `cpgcluster` change, decided 2026-12-18 (see Decisions):**
+   made in the cpgisle session, released there. Then, after the user
+   approves the bump: pin the new release in `config/tools.yaml`, rerun the
+   targets that use cpgisle (`validation`, `diff`, `probes`, `species`,
+   `refsets`, `refsets_gcfree`; `bench` only if the user wants the new
+   binary timed), update `cpgcluster-median`, `cpgcluster-n-runs` and the
+   reports. Until then the paper's numbers are not final for `cpgcluster`.
 2. **Making this repository public**, with the website. Steps: make it
    public; Settings > Pages > Source: GitHub Actions (possible only once
    public on the free plan); push or run the Pages workflow; in the cpgisle
