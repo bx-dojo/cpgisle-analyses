@@ -10,9 +10,11 @@ the C), CpGcluster.pl sorts the values
 
 (m values) and takes the value at 0-based index ceil(p * m / 100) (at most
 m - 1) as the threshold for percentile p; neighbouring CpGs with
-d_i <= threshold are joined. cpgisle 0.3.1 instead uses the percentile of
-all d_i (across N runs too) with linear interpolation (for p = 50: the
-median, the mean of the two middle values when n is even).
+d_i <= threshold are joined. cpgisle (0.3.2, the pinned version) instead
+uses the percentile of the d_i with no N between the two CpGs, with linear
+interpolation (for p = 50: the median, the mean of the two middle values
+when their number is even); it has no start term. cpgisle 0.3.1 took all
+d_i, across N runs too.
 
 Usage:
   cpgcluster_rule.py thresholds FASTA [P]       per sequence: n, script threshold, interpolated value
@@ -54,11 +56,16 @@ def cpg_positions(seq):
     return np.flatnonzero((a[:-1] == ord("C")) & (a[1:] == ord("G")))
 
 
+def n_before(seq):
+    """Number of N in seq[:i], for i = 0 .. len(seq)."""
+    return np.concatenate([[0], np.cumsum(np.frombuffer(seq, dtype=np.uint8) & 0xDF == ord("N"))])
+
+
 def script_threshold(x, p, seq=None):
     d = np.diff(x) - 1
     start = [x[0] + 1]
     if seq is not None:
-        nbefore = np.concatenate([[0], np.cumsum(np.frombuffer(seq, dtype=np.uint8) & 0xDF == ord("N"))])
+        nbefore = n_before(seq)
         d = d[nbefore[x[1:]] == nbefore[x[:-1] + 2]]  # drop distances that span an N
         if nbefore[x[0]]:
             start = []  # an N before the first CpG: no start term
@@ -66,8 +73,18 @@ def script_threshold(x, p, seq=None):
     return int(vals[min(len(vals) - 1, math.ceil(p * len(vals) / 100))])
 
 
-def interpolated(x, p):
-    return float(np.percentile(np.diff(x) - 1, p))  # linear interpolation (numpy default)
+def interpolated(x, p, seq=None):
+    """cpgisle 0.3.2's threshold: percentile of the distances with no N between
+    the two CpGs, linear interpolation (numpy default). With seq None: all
+    distances, as cpgisle 0.3.1 did; if every distance spans an N, this
+    script also falls back to all of them."""
+    d = np.diff(x) - 1
+    if seq is not None:
+        nbefore = n_before(seq)
+        keep = nbefore[x[1:]] == nbefore[x[:-1] + 2]
+        if keep.any():
+            d = d[keep]
+    return float(np.percentile(d, p))
 
 
 def clusters(x, t):
@@ -100,7 +117,7 @@ def main():
             x = cpg_positions(seq)
             if len(x) < 2:
                 continue
-            t, m = script_threshold(x, p, seq), interpolated(x, p)
+            t, m = script_threshold(x, p, seq), interpolated(x, p, seq)
             print(f"{name}\t{len(x) - 1}\t{t}\t{m:g}\t{int(t != math.floor(m))}")
     elif mode == "predict":
         p = float(sys.argv[3])
