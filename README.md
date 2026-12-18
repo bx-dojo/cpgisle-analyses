@@ -12,6 +12,9 @@ pages, built from this repository by `.github/workflows/pages.yml`
 
 ## Reports
 
+[`reports/tools.md`](reports/tools.md): the tools compared, the method each
+implements, how it is run here, with links.
+
 Analysis 1: cpgisle compared with the original tools.
 
 | report | what it holds |
