@@ -11,8 +11,9 @@ repository started from an export of its state.
 
 All analyses agreed so far are done, reviewed by the user and merged.
 On 2026-12-18 all of them except `bench` were rerun with cpgisle 0.3.2
-(branch `analysis/cpgisle-0.3.2`, not yet reviewed or merged); only the
-`cpgcluster` results on assemblies with N runs changed (see open point 1).
+(branch `analysis/cpgisle-0.3.2`, reviewed by the user and merged into
+`main` on 2026-12-18); only the `cpgcluster` results on assemblies with N
+runs changed (see open point 1).
 
 | report | analysis | status |
 |---|---|---|
@@ -21,12 +22,12 @@ On 2026-12-18 all of them except `bench` were rerun with cpgisle 0.3.2
 | `reports/species-mm39-danRer11.md` | analysis 1 on mm39 and danRer11 | done 2026-12-17 |
 | `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16 |
 | `reports/refsets.md` | analysis 2: every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18 |
-| `docs/DEFECTS.md` | 19 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 19 (2026-12-18, after the move) |
+| `docs/DEFECTS.md` | 19 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 19 (2026-12-18, after the move and again with cpgisle 0.3.2) |
 
 Goal 3 of `CLAUDE.md` was decided on 2026-12-18: no further analyses for
 now; writing starts once the `cpgcluster` change is released in cpgisle
-and the analyses are rerun with it. Both happened on 2026-12-18; the
-rerun waits for the user's review (open point 1).
+and the analyses are rerun with it. Both happened on 2026-12-18, and the
+rerun is merged, so the evidence for writing is complete.
 
 ## Decisions by the user (do not re-ask)
 
@@ -81,8 +82,10 @@ rerun waits for the user's review (open point 1).
 
 ## Open points
 
-1. **Review the rerun with cpgisle 0.3.2** (branch
-   `analysis/cpgisle-0.3.2`). The `cpgcluster` change (see Decisions) is
+1. **Rerun with cpgisle 0.3.2: done.** Reviewed by the user and merged
+   into `main` on 2026-12-18 (merge `3e1da54`, branch
+   `analysis/cpgisle-0.3.2`). Still open: whether to add a 0.3.2
+   documentation snapshot (below). The `cpgcluster` change (see Decisions) is
    in cpgisle 0.3.2 (released 2026-12-18), pinned here on 2026-12-18
    (approved by the user). Rerun on 2026-12-18 with the user's approval:
    `validation diff probes species refsets refsets_gcfree` (445 jobs,
@@ -107,7 +110,10 @@ rerun waits for the user's review (open point 1).
    in cpgisle's book. Before that, check that no committed file holds a
    personal detail or an absolute local path. The user decided on
    2026-12-18 to make it public only after `analysis/cpgisle-0.3.2` is
-   merged, so that the public results are those of 0.3.2.
+   merged, so that the public results are those of 0.3.2. It was merged
+   on 2026-12-18; `main` is not pushed yet (`origin/main` is at
+   `f092469`), and the Pages workflow skips itself while the repository is
+   private, so push only after the first two steps.
 3. **Not run** (`reports/species-mm39-danRer11.md`, "Not run here"):
    CPGIFinder on the whole of mm39 and danRer11; timings outside hg38.
    Ask before adding either.
