@@ -103,17 +103,14 @@ rerun is merged, so the evidence for writing is complete.
    `bench` stays on 0.3.1 (left out of the rerun as recommended on
    2026-12-18; rerun only if the user asks). `docs/cpgisle-0.3.1/` stays as the snapshot the validation
    was checked against; whether to add a 0.3.2 snapshot is not decided.
-2. **Making this repository public**, with the website. Steps: make it
-   public; Settings > Pages > Source: GitHub Actions (possible only once
-   public on the free plan); push or run the Pages workflow; in the cpgisle
-   session, add a "Comparisons" link to bx-dojo.github.io/cpgisle-analyses/
-   in cpgisle's book. Before that, check that no committed file holds a
-   personal detail or an absolute local path. The user decided on
-   2026-12-18 to make it public only after `analysis/cpgisle-0.3.2` is
-   merged, so that the public results are those of 0.3.2. It was merged
-   on 2026-12-18; `main` is not pushed yet (`origin/main` is at
-   `f092469`), and the Pages workflow skips itself while the repository is
-   private, so push only after the first two steps.
+2. **Repository public, website live (done 2026-12-18).** The user made
+   the repository public and set Settings > Pages > Source to GitHub
+   Actions; `main` was pushed and the Pages workflow built and deployed
+   <https://bx-dojo.github.io/cpgisle-analyses/>. Each push to `main` now
+   rebuilds the site; the first page, `reports/tools.md`, describes the
+   tools. Still open: in the cpgisle session, add a "Comparisons" link to
+   the site in cpgisle's book. Keep committed files free of personal
+   details and absolute local paths (open point 4).
 3. **Not run** (`reports/species-mm39-danRer11.md`, "Not run here"):
    CPGIFinder on the whole of mm39 and danRer11; timings outside hg38.
    Ask before adding either.
