@@ -1,0 +1,124 @@
+# Handoff: the analyses, moved from cpgisle-manuscript
+
+Written 2026-12-18. Until this date the analyses lived in the private
+repository bx-dojo/cpgisle-manuscript and were exported here by a script. On
+2026-12-18 the user moved them: this repository is now where analyses are
+run and summarized, and `../cpgisle-manuscript` is kept for writing the
+paper. The history before the move is in that repository (private); this
+repository started from an export of its state.
+
+## State of the analyses
+
+All analyses agreed so far are done, reviewed by the user and merged.
+
+| report | analysis | status |
+|---|---|---|
+| `reports/validation-hg38.md` | the pinned cpgisle 0.3.1 against the UCSC tables and the original tools on hg38 | done 2026-12-16; every number of the cpgisle validation reproduces |
+| `reports/diff-chr21.md` | all installable tools on hg38 chr21 and 25 synthetic probes, islands audited against each tool's criteria | done 2026-12-10, extended to 2026-12-17 |
+| `reports/species-mm39-danRer11.md` | analysis 1 on mm39 and danRer11 | done 2026-12-17 |
+| `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16 |
+| `reports/refsets.md` | analysis 2: every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18 |
+| `docs/DEFECTS.md` | 19 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 19 (2026-12-18, after the move) |
+
+Goal 3 of `CLAUDE.md` is next: deciding with the user whether more
+analyses are needed or the evidence is enough to write.
+
+## Decisions by the user (do not re-ask)
+
+- **2026-12-10, setup.** Snakemake with one conda environment per tool.
+  cpgisle 0.3.1 as the GitHub release binary checked against `SHA256SUMS`.
+  Analysis 1 on hg38, mm39, danRer11; analysis 2 on each reference set's
+  native assembly (no liftover). License: MIT for code, CC BY 4.0 for text
+  and figures. Timings: hyperfine (1 warm-up and 5 runs, warm cache) on
+  chr21 and whole genomes for the fast tools; the slow tools (EMBOSS,
+  marceelrf/cpg, CpGcluster.pl) hyperfine on chr21 and one labelled single
+  `/usr/bin/time` run per genome; cpgisle at 1 and 16 threads.
+- **Repositories.** cpgisle-manuscript stays private; publishable code goes
+  into a separate repository, which is this one (created 2026-12-18 as
+  private, to be made public later).
+- **2026-12-10, scope.** Installable tools first; web-only tools only if
+  issues warrant. The user suspected EMBOSS's sliding windows and CpGProD.
+- **2026-12-12.** No tools that are only available from the Internet
+  Archive: makeCGI excluded (`docs/TOOLS.md` records the install test).
+- **2026-12-13.** CpGProD and CPGIFinder kept in the comparison; CPGIFinder
+  runs on input split at N runs and uppercased (`cpgifinder_split`), and on
+  whole genomes piece by piece (`scripts/cpgifinder_genome.py`).
+- **2026-12-17, reference sets.** Bio-CAP non-methylated islands (Long et
+  al. 2013, eLife; GEO GSE43512) on hg19, mm9 and danRer7, and the Human
+  Methylation Atlas unmethylated regions (Loyfer et al. 2023; UCSC hg38
+  track `hmaSummaryUnmethylated.bb`) on hg38. Rejected: liftover to the
+  newer assemblies; human only. CAP-seq (GSE21442) has no peak calls.
+  hg19, mm9 and danRer7 are approved for analysis 2 only. The long
+  CPGIFinder runs on whole assemblies were approved.
+- **2026-12-18.** Exploratory runs without a GC criterion (cpgisle `ggf`
+  and `takai-jones` with `--min-gc 0`, `config/runs_exploratory.yaml`,
+  target `refsets_gcfree`) on danRer7, then on hg19 and mm9 as controls;
+  kept out of the main tables. Whether they go into the paper is a writing
+  decision.
+- **2026-12-18, defect reports.** Drafts to the maintainers of the other
+  tools were written and are kept unsent (`../cpgisle-manuscript`,
+  `docs/defect-reports/`, private). The defects are summarized in the
+  manuscript instead, so that users of the affected versions know the
+  possible errors; projects without a working bug channel are not
+  contacted. Do not propose filing them again unless asked, and never
+  write that issues or pull requests were filed unless that happened.
+- **2026-12-18, website.** Served from this repository with GitHub Pages
+  (bx-dojo.github.io/cpgisle-analyses/), not copied into cpgisle's book.
+
+## Open points
+
+1. **For the cpgisle session (not here):** `cpgcluster-median` and
+   `cpgcluster-n-runs` in `docs/DEFECTS.md`: keep the interpolated median of
+   all distances, or follow CpGcluster.pl's index rule and its exclusion of
+   distances across N runs. A change there means a new cpgisle release,
+   bumping the pin here and rerunning the cpgcluster analyses.
+2. **Making this repository public**, with the website. Steps: make it
+   public; Settings > Pages > Source: GitHub Actions (possible only once
+   public on the free plan); push or run the Pages workflow; in the cpgisle
+   session, add a "Comparisons" link to bx-dojo.github.io/cpgisle-analyses/
+   in cpgisle's book. Before that, check that no committed file holds a
+   personal detail or an absolute local path.
+3. **Not run** (`reports/species-mm39-danRer11.md`, "Not run here"):
+   CPGIFinder on the whole of mm39 and danRer11; timings outside hg38.
+   Ask before adding either.
+4. **Absolute paths in new benchmark results.** hyperfine JSON records each
+   command with the absolute path of the binary (the workflow passes
+   absolute tool paths). Until 2026-12-18 the export script rewrote them;
+   it is gone. Before committing new `results/bench/` files, make the
+   commands relative (for example, change the bench rules to record paths
+   relative to the repository, or rewrite the JSON in the rule).
+
+## Running things on this machine
+
+- Machine: Intel Core Ultra 7 255H, 16 logical cores, 30 GB RAM, Linux
+  7.0.0 (`results/bench/machine.txt`).
+- Workflow environment: `work/envs/workflow`, rebuilt on 2026-12-18 from
+  `envs/workflow.lock.txt` (124 builds identical to the lock). Snakemake
+  9.27.2:
+
+  ```bash
+  export PATH=$PWD/work/envs/workflow/bin:$PATH
+  snakemake -s workflow/Snakefile --use-conda --cores 16 --resources mem_mb=27000 --rerun-triggers=mtime <target>
+  ```
+
+- **Always pass `--rerun-triggers=mtime`** in this checkout. With the
+  default triggers Snakemake would rerun 768 jobs (the code of many rules
+  changed after they ran, and the conda environments were rebuilt under a
+  new path when the data moved), including CPGIFinder on whole genomes,
+  which takes more than a day. With `mtime` every target is up to date
+  (dry run on 2026-12-18: "Nothing to be done").
+- Targets: `validation`, `diff`, `probes`, `species`, `bench`, `refsets`,
+  `refsets_gcfree`. Run `bench` alone, with nothing else on the machine.
+- `data/` (4.5 GB: assemblies, reference sets, tools) and `work/` (56 GB)
+  were moved here from `../cpgisle-manuscript` on 2026-12-18 with their
+  timestamps; the four tool environments under `.snakemake/conda/` were
+  rebuilt (each matches its `envs/*.yaml`).
+- Long runs: start them detached and keep the laptop awake, for example
+  `setsid nohup systemd-inhibit --what=sleep:idle:handle-lid-switch
+  --mode=block <command> &`. A suspend chosen by hand still overrides the
+  inhibitor; the CPGIFinder genome runner resumes from finished pieces.
+- CpGProD needs input files below 2 GiB (the workflow splits at 1 GiB,
+  `genome_cpgprod_split`), and does not overwrite an existing output file.
+- Website: `python3 -I scripts/site_pages.py site/src && mdbook build site`
+  in a clean clone whose HEAD is pushed (mdBook v0.5.4 as pinned in
+  `.github/workflows/pages.yml`; a checked copy is in `work/tools/mdbook/`).
