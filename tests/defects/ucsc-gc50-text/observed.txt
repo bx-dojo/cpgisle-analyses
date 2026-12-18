@@ -1,0 +1,6 @@
+cpg_lh:
+(end of cpg_lh output)
+cpgisle detect ucsc, default GC > 0.5:
+cpgisle detect ucsc --min-gc 0.499:
+chr19_323716_324518	300	502
+segment [300,502): length 202, C+G 101, GC 1/2, obs/exp 1.1813

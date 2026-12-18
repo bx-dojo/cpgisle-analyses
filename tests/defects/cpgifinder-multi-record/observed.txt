@@ -1,0 +1,2 @@
+two records in one file: exit status 0; stdout+stderr: Incorrect file format: More than one record found in handle
+one record per file: exit status 0; output: #SequenceID Start End first 1994 2296 second 1994 2296 

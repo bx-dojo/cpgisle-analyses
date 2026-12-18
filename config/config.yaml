@@ -1,0 +1,163 @@
+# Workflow configuration. Tool pins: config/tools.yaml. Runs: config/runs.yaml.
+
+tools_config: config/tools.yaml
+runs_config: config/runs.yaml
+runs_exploratory_config: config/runs_exploratory.yaml
+
+# Sequence sources (UCSC, soft-masked FASTA).
+assemblies:
+  hg38:
+    chrom_url: https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/{chrom}.fa.gz
+    # Whole assembly, the file the cpgisle 0.3.1 validation used (455 sequences,
+    # Last-Modified 2014-01-16); MD5 as published in bigZips/md5sum.txt.
+    genome_url: https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.fa.gz
+    genome_md5: 1c9dcaddfa41027f17cd8f7a82c7293b
+    # UCSC CpG island tables (the same files the cpgisle 0.3.1 validation used;
+    # HTTP Last-Modified and size checked 2026-12-16).
+    table_url: https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/{table}.txt.gz
+    tables:
+      cpgIslandExt:          # hard-masked sequence; Last-Modified 2022-10-19, 717,984 bytes
+        sha256: 2339f8bad0ec9993211287b319b8d59ddeff30a5010505f649817332ed8222f8
+      cpgIslandExtUnmasked:  # unmasked sequence; Last-Modified 2014-03-07, 1,172,280 bytes
+        sha256: 5f28928724d8d2a0ce5f7956de9d4863d47958a50c5b095b82adbfbf3b38ffec
+  # Mouse and zebrafish (decision 2026-12-10). Last-Modified, sizes and the
+  # MD5 in bigZips/md5sum.txt checked 2026-12-17.
+  mm39:
+    chrom_url: https://hgdownload.soe.ucsc.edu/goldenPath/mm39/chromosomes/{chrom}.fa.gz
+    # 61 sequences, Last-Modified 2020-09-10, 870,543,764 bytes.
+    genome_url: https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz
+    genome_md5: 41ace1b7157b98b393746aef5d1287a8
+    table_url: https://hgdownload.soe.ucsc.edu/goldenPath/mm39/database/{table}.txt.gz
+    tables:
+      cpgIslandExt:          # Last-Modified 2020-07-30, 366,791 bytes, 15,965 rows
+        sha256: aa55a0616907c64ff511165601afd32f0fcf06fc53e9b0a1c861d316d0d5e68d
+      cpgIslandExtUnmasked:  # Last-Modified 2020-07-27, 539,895 bytes, 23,794 rows
+        sha256: dec7947b8afedabd00e6ea25f64809cdcf117d9f022313e60d24a1e8cc651f57
+  danRer11:
+    # No chromosomes/ directory at UCSC: single chromosomes are cut from the
+    # whole assembly (rule uppercase_chrom).
+    # 1,923 sequences, Last-Modified 2017-06-09, 543,241,465 bytes.
+    genome_url: https://hgdownload.soe.ucsc.edu/goldenPath/danRer11/bigZips/danRer11.fa.gz
+    genome_md5: 1cb5ff13c4e3c52846c3e1119c402012
+    table_url: https://hgdownload.soe.ucsc.edu/goldenPath/danRer11/database/{table}.txt.gz
+    tables:
+      cpgIslandExt:          # Last-Modified 2017-11-01, 293,750 bytes, 13,673 rows
+        sha256: 0324a50bf498fe81fd11b17ac606a7a144b2e8524509783aa7586dc9f8fe9ede
+      cpgIslandExtUnmasked:  # Last-Modified 2017-11-01, 1,158,414 bytes, 53,471 rows
+        sha256: c43b1918e7b992e7e10053251a52b0af6a3c2831ba88437487ad9bf04dfe9dad
+
+  # Analysis 2 (decision 2026-12-17): the native assemblies of the Bio-CAP
+  # reference set (GEO GSE43512 states "Genome_build: ... danRer7, ... mm9,
+  # hg19"). Whole assemblies only; Last-Modified and sizes checked 2026-12-17.
+  hg19:
+    # 93 sequences, Last-Modified 2018-08-21, 948,731,419 bytes; MD5 from bigZips/md5sum.txt.
+    genome_url: https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.fa.gz
+    genome_md5: 806c02398f5ac5da8ffd6da2d1d5d1a9
+  mm9:
+    # 35 sequences, Last-Modified 2020-01-23, 860,116,499 bytes. UCSC publishes
+    # no MD5 for this file: SHA-256 of the copy downloaded 2026-12-17.
+    genome_url: https://hgdownload.soe.ucsc.edu/goldenPath/mm9/bigZips/mm9.fa.gz
+    genome_sha256: 08bc5709ff56c374868b5fdf1fe59d173fa67d84de6607c2fb4ebd41c89b0442
+  danRer7:
+    # 1,133 sequences, Last-Modified 2010-12-14, 455,753,784 bytes; MD5 from bigZips/md5sum.txt.
+    genome_url: https://hgdownload.soe.ucsc.edu/goldenPath/danRer7/bigZips/danRer7.fa.gz
+    genome_md5: 948cef56163cae29d2af61efa55523e9
+
+# Reference sets of analysis 2 (decision 2026-12-17; reports/refsets.md).
+# Bio-CAP non-methylated islands (Long et al. 2013, eLife 2:e00348; GEO
+# GSE43512, submitted 2013-01-15, files Last-Modified 2013-01-15): MACS 1.4
+# peaks vs input, kept when found in both biological replicates, merged when
+# closer than 200 bp. Human Methylation Atlas unmethylated regions (Loyfer et
+# al. 2023, Nature 613:355; UCSC hg38 track humanMethylationAtlasSummary,
+# subtrack "All Unmethylated Regions", data release 2, Last-Modified
+# 2026-02-05): per cell type, regions where at least 85% of fragments
+# covering at least 4 CpGs are unmethylated.
+refsets:
+  biocap:
+    url: https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1064nnn/{gsm}/suppl/{gsm}_{file}.bed.gz
+    samples:
+      hs_testes: {asm: hg19, gsm: GSM1064675, file: hs_testes_nmi, sha256: e9e8385e1e8d9f2642b8f0c2171c65b5c8e4ef413899f3338dee88c4a8ed26b8}
+      hs_liver: {asm: hg19, gsm: GSM1064676, file: hs_liver_nmi, sha256: c297a02cf268ba7acfeab2df8ec19bcd856a14ef223f43685da8c9d22eb2918c}
+      mm_testes: {asm: mm9, gsm: GSM1064678, file: mm_testes_nmi, sha256: 685211f2007b4db8d9d4bb20dc55fb5dc9e864995d6868744149ef624c65b305}
+      mm_liver: {asm: mm9, gsm: GSM1064679, file: mm_liver_nmi, sha256: 990f5e678d901155f688c7e77a362fde83b6fafa12073088f097e7617f2bf665}
+      mm_es: {asm: mm9, gsm: GSM1064680, file: mm_es_nmi, sha256: 1d9bf3c8d04ecb60ffa4bac78d496f64377a3618b7d7a61728403dfc7c9c1cc7}
+      dr_testes: {asm: danRer7, gsm: GSM1064695, file: dr_testes_nmi, sha256: 74613be62a5aec5fe4930a04bc896ee2d8f3295a7d6d7915583669aaf1623765}
+      dr_liver: {asm: danRer7, gsm: GSM1064696, file: dr_liver_nmi, sha256: 77a20ec84cbb073fbe4f9d602c7acbca210479d9c0224c4d11f97808de71d3da}
+      dr_24hpf: {asm: danRer7, gsm: GSM1064697, file: dr_24hr_nmi, sha256: 9f94078bf8a795097baeb6fcc6873f589faf9c6b7b70b2ef9afd80903242520b}
+  hma:
+    asm: hg38
+    url: https://hgdownload.soe.ucsc.edu/gbdb/hg38/dnaMethylationAtlas/hmaSummaryUnmethylated.bb
+    sha256: 12d8eede1f0f4fbc07241e10795e1345e4a4731ad5b8fb5a22215e0aacb88373
+
+# Analysis 2: every run on the whole (uppercased) assembly of each reference
+# set, scored over the non-N bases of the primary chromosomes (`universe`).
+# skip_runs: runs left out of the scores (only for an interim score, stated
+# in the report).
+analysis2:
+  assemblies: [hg19, mm9, danRer7, hg38]
+  universe: "chr([0-9]+|X|Y)"
+  skip_runs: []
+  # Sets in the main tables (results/refsets/summary.md); hg38 HMA cell
+  # types all go in the supplement (results/refsets/hg38_hma_sets.md).
+  main_sets:
+    hg38/hma: [any, all, Liver-Hep]
+    hg19/biocap: [hs_liver, hs_testes]
+    mm9/biocap: [mm_liver, mm_testes, mm_es]
+    danRer7/biocap: [dr_liver, dr_testes, dr_24hpf]
+  # Exploratory: the cpgisle GGF and Takai–Jones runs without their GC
+  # criterion (config/runs_exploratory.yaml) next to the same runs with it,
+  # on zebrafish, with human and mouse as controls (target refsets_gcfree).
+  gcfree:
+    assemblies: [hg19, mm9, danRer7]
+    runs: [cpgisle.ggf, cpgisle.ggf_nogc, cpgisle.takai_jones, cpgisle.takai_jones_nogc]
+
+# Inputs of the "differences" analysis: one uppercased chromosome per
+# assembly. mm39 chr19 is the smallest mouse autosome (61.4 Mb); danRer11
+# chr21 (45.9 Mb) is close in size to hg38 chr21 (46.7 Mb).
+diff_inputs:
+  - hg38_chr21
+  - mm39_chr19
+  - danRer11_chr21
+
+# Assemblies whose whole genome is compared with the UCSC tables and
+# CpGcluster.pl (hg38 has its own `validation` target).
+species_assemblies: [mm39, danRer11]
+
+# Chromosomes of the per-chromosome checks of cpgisle against the UCSC
+# tables and CpGcluster.pl (as in the cpgisle 0.3.1 validation), and the
+# chromosome of the window-detector check.
+validation_chroms: [chr21, chr22]
+validation_window_chrom: chr21
+
+# Thread count given to tools that take one (cpgisle, marceelrf/cpg).
+threads: 16
+
+# Seed of the synthetic probes (scripts/make_probes.py).
+probe_seed: 1
+
+# Benchmarks (target `bench`): hyperfine, one job at a time, inputs in the
+# page cache. Runs not listed under `slow` get `warmup` + `runs`.
+bench:
+  warmup: 1
+  runs: 5
+  slow:                    # runs that take minutes: fewer repetitions
+    marceelrf.gardiner: {warmup: 1, runs: 3}
+    marceelrf.takai: {warmup: 1, runs: 3}
+    marceelrf.gardiner_runningsum: {warmup: 1, runs: 3}
+    emboss.newcpgreport: {warmup: 1, runs: 3}
+    emboss.newcpgreport_w200: {warmup: 1, runs: 3}
+    emboss.cpgplot: {warmup: 1, runs: 3}
+    emboss.cpgplot_w200: {warmup: 1, runs: 3}
+    emboss.cpgreport: {warmup: 1, runs: 3}
+    emboss.newcpgseek: {warmup: 1, runs: 3}
+    cpgcluster_pl: {warmup: 1, runs: 3}
+    cpgifinder_split: {warmup: 0, runs: 3}   # about 21 min a run on chr21
+  # chr21: every run that succeeds there (cpgifinder needs N-free input; its
+  # split run stands for it). cpgisle runs also at 1 thread.
+  chr21_input: hg38_chr21
+  # Whole assembly (uppercased): the runs that finish in minutes; cpgisle at
+  # 1 thread with fewer repetitions.
+  genome_input: hg38_genome
+  genome_runs: [cpg_lh, cpgiscan.defaults, cpgiscan.ggf]
+  genome_cpgisle_1thread: {warmup: 1, runs: 3}
+  scaling_threads: [1, 2, 4, 8, 16]

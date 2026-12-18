@@ -1,0 +1,8 @@
+GFF (-outfeat), sequence column and coordinates:
+first	6	19
+first	11	12
+text report (-outfile):
+CPGREPORT of first from 1 to 22
+first                    11     12    17          1 100.0    -
+CPGREPORT of second from 1 to 24
+second                    6     19    23          2  28.6    -

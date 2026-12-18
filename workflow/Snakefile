@@ -1,0 +1,980 @@
+# Workflow for the cpgisle manuscript analyses.
+#
+#   work/envs/workflow/bin/snakemake --use-conda --cores 16 diff
+#
+# Tools are pinned in config/tools.yaml, runs are defined in config/runs.yaml.
+
+import os
+import yaml
+
+configfile: "config/config.yaml"
+
+TOOLS = yaml.safe_load(open(config["tools_config"]))
+RUNS = yaml.safe_load(open(config["runs_config"]))
+# Exploratory runs (config/runs_exploratory.yaml) can be run and normalized
+# like any other, but no analysis-1 target and no main analysis-2 table
+# iterates over them.
+RUNS_X = yaml.safe_load(open(config["runs_exploratory_config"]))
+ALL_RUNS = {**RUNS, **RUNS_X}
+INSTALLABLE = ["cpgisle", "cpg_lh", "cpgiscan", "marceelrf_cpg", "cpgcluster", "cpgifinder", "cpgprod"]
+ENV_OF = {"emboss": "../envs/emboss.yaml", "cpgcluster": "../envs/cpgcluster.yaml", "cpgifinder": "../envs/cpgifinder.yaml"}
+
+wildcard_constraints:
+    tool="|".join(INSTALLABLE),
+    run="|".join(r.replace(".", r"\.") for r in ALL_RUNS),
+    asm="|".join(config["assemblies"]),
+    chrom=r"[A-Za-z0-9_]+",
+    probe=r"p[0-9]+_[A-Za-z0-9_]+",
+
+
+def tool_bin(tool):
+    return os.path.abspath(f"data/tools/{tool}/{TOOLS[tool]['binary']}")
+
+
+def run_cmd(wildcards, input, output, threads):
+    spec = ALL_RUNS[wildcards.run]
+    tool = spec["tool"]
+    return spec["cmd"].format(
+        bin=tool_bin(tool) if tool in INSTALLABLE else "",
+        fa=input.fa,
+        out=output.raw,
+        threads=threads,
+        name=wildcards.input.split("_", 1)[1],
+    )
+
+
+rule diff:
+    input:
+        expand("results/diff/{input}/summary.md", input=config["diff_inputs"]),
+        expand("results/cpgprod/{input}_definition.tsv", input=config["diff_inputs"]),
+
+
+rule probes:
+    input:
+        "results/probes/calls.tsv",
+
+
+# Benchmarks (config `bench`): run alone, e.g.
+#   systemd-inhibit --what=sleep:idle:handle-lid-switch snakemake --use-conda --cores 16 bench
+rule bench:
+    input:
+        "results/bench/machine.txt",
+        f"results/bench/{config['bench']['chr21_input']}.md",
+        f"results/bench/{config['bench']['genome_input']}.md",
+        "results/bench/hg38_scaling.md",
+
+
+# Checks of the pinned cpgisle against the UCSC tables and the original tools
+# on hg38 (ports of scripts/from-cpgisle/validate_*.sh).
+rule validation:
+    input:
+        "results/validation/hg38_ucsc_chroms.md",
+        "results/validation/hg38_ucsc_genome.md",
+        "results/validation/hg38_ucsc_classified.tsv",
+        "results/validation/hg38_cpgcluster.md",
+        "results/validation/hg38_window.md",
+        "results/validation/hg38_hmm.md",
+
+
+# Analysis 1 on mouse and zebrafish: the whole assembly against the UCSC
+# tables and CpGcluster.pl (the per-chromosome comparison of all tools is in
+# `diff`).
+rule species:
+    input:
+        expand("results/validation/{asm}_ucsc_genome.md", asm=config["species_assemblies"]),
+        expand("results/validation/{asm}_ucsc_classified.tsv", asm=config["species_assemblies"]),
+        expand("results/cpgcluster/{asm}_per_sequence.tsv", asm=config["species_assemblies"]),
+        expand("results/cpgcluster/{asm}_rule_check.tsv", asm=["hg38"] + config["species_assemblies"]),
+
+
+checkpoint make_probes:
+    output:
+        directory("work/probes"),
+    params:
+        seed=config["probe_seed"],
+    shell:
+        "python3 -I scripts/make_probes.py {output} {params.seed}"
+
+
+def probe_names():
+    import csv
+    path = checkpoints.make_probes.get().output[0] + "/probes.tsv"
+    return [r["probe"] for r in csv.DictReader(open(path), delimiter="\t")]
+
+
+rule probe_input:
+    input:
+        "work/probes",
+    output:
+        "work/inputs/probe_{probe}.fa",
+    shell:
+        "cp {input}/{wildcards.probe}.fa {output}"
+
+
+rule probe_table:
+    input:
+        probes="work/probes",
+        norm=lambda w: expand("work/diff/probe_{probe}/norm/{run}.tsv", probe=probe_names(), run=RUNS),
+    output:
+        "results/probes/calls.tsv",
+    shell:
+        "python3 -I scripts/probe_table.py {config[runs_config]} {input.probes}/probes.tsv work/inputs work/diff {output}"
+
+
+rule install_tool:
+    output:
+        "data/tools/{tool}/INSTALLED.txt",
+    log:
+        "work/logs/install_{tool}.log",
+    shell:
+        "python3 -I scripts/install_tool.py {config[tools_config]} {wildcards.tool} data/tools/{wildcards.tool} > {log} 2>&1"
+
+
+ruleorder: fetch_genome > fetch_chrom
+ruleorder: soft_genome > uppercase_chrom
+ruleorder: soft_genome > faidx_input
+
+
+rule fetch_genome:
+    # Whole soft-masked assembly, checked against the MD5 that UCSC publishes
+    # (or, where it publishes none, the SHA-256 pinned in config).
+    output:
+        fa="data/{asm}/genome.fa.gz",
+        meta="data/{asm}/genome.fa.gz.meta",
+    params:
+        url=lambda w: config["assemblies"][w.asm]["genome_url"],
+        check=lambda w: (f"echo {config['assemblies'][w.asm]['genome_md5']}  data/{w.asm}/genome.fa.gz.part | md5sum -c --quiet"
+                         if "genome_md5" in config["assemblies"][w.asm] else
+                         f"echo {config['assemblies'][w.asm]['genome_sha256']}  data/{w.asm}/genome.fa.gz.part | sha256sum -c --quiet"),
+        md5=lambda w: config["assemblies"][w.asm].get("genome_md5", "none published"),
+    shell:
+        """
+        curl -sSfL --retry 3 -o {output.fa}.part {params.url}
+        {params.check}
+        mv {output.fa}.part {output.fa}
+        printf 'url\\t%s\\ndate\\t%s\\nmd5\\t%s\\nsha256\\t%s\\n' {params.url} "$(date -u +%FT%TZ)" \\
+            '{params.md5}' "$(sha256sum {output.fa} | cut -d' ' -f1)" > {output.meta}
+        """
+
+
+rule fetch_chrom:
+    output:
+        fa="data/{asm}/{chrom}.fa.gz",
+        meta="data/{asm}/{chrom}.fa.gz.meta",
+    params:
+        url=lambda w: config["assemblies"][w.asm]["chrom_url"].format(chrom=w.chrom),
+    shell:
+        """
+        curl -sSfL --retry 3 -o {output.fa} {params.url}
+        printf 'url\\t%s\\ndate\\t%s\\nsha256\\t%s\\n' {params.url} "$(date -u +%FT%TZ)" \
+            "$(sha256sum {output.fa} | cut -d' ' -f1)" > {output.meta}
+        """
+
+
+def chrom_source(w):
+    # An assembly without per-chromosome files at UCSC (danRer11): cut the
+    # chromosome from the indexed whole assembly. `genome` is the whole assembly.
+    if w.chrom == "genome" or "chrom_url" in config["assemblies"][w.asm]:
+        return {"gz": f"data/{w.asm}/{w.chrom}.fa.gz"}
+    return {"fa": f"work/inputs/{w.asm}_genome_soft.fa", "fai": f"work/inputs/{w.asm}_genome_soft.fa.fai"}
+
+
+rule uppercase_chrom:
+    # Uppercased (soft-masking removed) single-chromosome input, as in the cpgisle validation.
+    input:
+        unpack(chrom_source),
+    output:
+        "work/inputs/{asm}_{chrom}.fa",
+    wildcard_constraints:
+        chrom=r"(?!genome_soft$)[A-Za-z0-9_]+",
+    params:
+        read=lambda w, input: f"gzip -dc {input.gz}" if "gz" in input.keys() else f"samtools faidx {input.fa} {w.chrom}",
+    shell:
+        "{params.read} | awk '/^>/ {{ print; next }} {{ print toupper($0) }}' > {output}"
+
+
+# A tool that fails is recorded, not dropped: its log gets a "TOOL FAILED"
+# line and its output is left empty.
+RUN_SHELL = (
+    "if ( {params.cmd} ) 2> {log}; then :; else "
+    "echo \"TOOL FAILED: exit status $?\" >> {log}; : > {output.raw}; fi"
+)
+
+# Rules with a conda environment: snakemake activates it, but a bin directory
+# already on PATH (the workflow environment's, which runs snakemake) can still
+# come first, so `python` would not be the pinned one. Put the activated
+# environment first explicitly.
+ENV_RUN_SHELL = 'export PATH="$CONDA_PREFIX/bin:$PATH"; ' + RUN_SHELL
+
+
+def tool_install_input(wildcards):
+    tool = ALL_RUNS[wildcards.run]["tool"]
+    return [f"data/tools/{tool}/INSTALLED.txt"] if tool in INSTALLABLE else []
+
+
+rule run_tool:
+    input:
+        fa="work/inputs/{input}.fa",
+        tool=tool_install_input,
+    output:
+        raw="work/diff/{input}/raw/{run}.out",
+    log:
+        "work/diff/{input}/logs/{run}.log",
+    wildcard_constraints:
+        run="|".join(r.replace(".", r"\.") for r in ALL_RUNS if ALL_RUNS[r]["tool"] not in ENV_OF),
+    threads: config["threads"]
+    params:
+        cmd=run_cmd,
+    shell:
+        RUN_SHELL
+
+
+rule run_tool_emboss:
+    input:
+        fa="work/inputs/{input}.fa",
+    output:
+        raw="work/diff/{input}/raw/{run}.out",
+    log:
+        "work/diff/{input}/logs/{run}.log",
+    wildcard_constraints:
+        run="|".join(r.replace(".", r"\.") for r in RUNS if RUNS[r]["tool"] == "emboss"),
+    conda:
+        ENV_OF["emboss"]
+    params:
+        cmd=lambda w, input, output: run_cmd(w, input, output, 1),
+    resources:
+        # Peak RSS on hg38 chr21 (results/bench/hg38_chr21.md) scaled to the
+        # longest record of a genome (chr1, 5.3 times as long): cpgplot about
+        # 44 bytes per base, newcpgreport 16, cpgreport 8, newcpgseek 4.
+        mem_mb=lambda w: (2500 if not w.input.endswith("_genome") else
+                          12000 if "cpgplot" in w.run else 5000 if "newcpgreport" in w.run else 3000),
+    shell:
+        ENV_RUN_SHELL
+
+
+rule run_tool_cpgcluster:
+    input:
+        fa="work/inputs/{input}.fa",
+        tool="data/tools/cpgcluster/INSTALLED.txt",
+    output:
+        raw="work/diff/{input}/raw/{run}.out",
+    log:
+        "work/diff/{input}/logs/{run}.log",
+    wildcard_constraints:
+        run="|".join(r.replace(".", r"\.") for r in RUNS if RUNS[r]["tool"] == "cpgcluster"),
+    conda:
+        ENV_OF["cpgcluster"]
+    params:
+        cmd=lambda w, input, output: run_cmd(w, input, output, 1),
+    shell:
+        ENV_RUN_SHELL
+
+
+rule run_tool_cpgifinder:
+    input:
+        fa="work/inputs/{input}.fa",
+        tool="data/tools/cpgifinder/INSTALLED.txt",
+    output:
+        raw="work/diff/{input}/raw/{run}.out",
+    log:
+        "work/diff/{input}/logs/{run}.log",
+    wildcard_constraints:
+        run="|".join(r.replace(".", r"\.") for r in RUNS if RUNS[r]["tool"] == "cpgifinder"),
+    conda:
+        ENV_OF["cpgifinder"]
+    params:
+        cmd=lambda w, input, output: run_cmd(w, input, output, 1),
+    resources:
+        mem_mb=lambda w: 8000 if w.input.endswith("_genome") else 3000,
+    shell:
+        ENV_RUN_SHELL
+
+
+rule normalize:
+    input:
+        "work/diff/{input}/raw/{run}.out",
+    output:
+        "work/diff/{input}/norm/{run}.tsv",
+    params:
+        fmt=lambda w: ALL_RUNS[w.run]["format"],
+    shell:
+        "python3 -I scripts/normalize_output.py {params.fmt} {input} {output}"
+
+
+rule audit:
+    input:
+        fa="work/inputs/{input}.fa",
+        norm=expand("work/diff/{{input}}/norm/{run}.tsv", run=RUNS),
+    output:
+        summary="results/diff/{input}/summary.tsv",
+        jaccard="results/diff/{input}/jaccard.tsv",
+    params:
+        pairs=lambda w: " ".join(f"{r}=work/diff/{w.input}/norm/{r}.tsv" for r in RUNS),
+        outdir="work/diff/{input}/audit",
+    shell:
+        """
+        python3 -I scripts/audit_islands.py {input.fa} {config[runs_config]} {params.outdir} {params.pairs}
+        cp {params.outdir}/summary.tsv {output.summary}
+        cp {params.outdir}/jaccard.tsv {output.jaccard}
+        """
+
+
+rule summary_table:
+    input:
+        summary="results/diff/{input}/summary.tsv",
+        jaccard="results/diff/{input}/jaccard.tsv",
+    output:
+        "results/diff/{input}/summary.md",
+    shell:
+        "python3 -I scripts/summary_table.py {input.summary} {input.jaccard} {output}"
+
+
+# CpGcluster.pl vs cpgisle on every sequence of an assembly, and the
+# threshold rule of the script (docs/DEFECTS.md, cpgcluster-median).
+rule cpgcluster_thresholds:
+    input:
+        "work/inputs/{asm}_genome.fa",
+    output:
+        "results/cpgcluster/{asm}_thresholds.tsv",
+    shell:  # runs in the workflow environment (numpy)
+        "python3 -I scripts/cpgcluster_rule.py thresholds {input} 50 > {output}"
+
+
+rule cpgcluster_genome:
+    input:
+        fa="work/inputs/{asm}_genome.fa",
+        thr="results/cpgcluster/{asm}_thresholds.tsv",
+        tools=["data/tools/cpgcluster/INSTALLED.txt", "data/tools/cpgisle/INSTALLED.txt"],
+    output:
+        "results/cpgcluster/{asm}_per_sequence.tsv",
+    params:
+        pl=tool_bin("cpgcluster"),
+        cpgisle=tool_bin("cpgisle"),
+        work="work/cpgcluster_genome/{asm}",
+    threads: 16
+    log:
+        "work/logs/cpgcluster_genome_{asm}.log",
+    conda:
+        "../envs/cpgcluster.yaml"
+    resources:
+        mem_mb=20000,  # 6 jobs, about 3 GB each on the largest chromosomes
+    shell:
+        # perl from the cpgcluster env; python3 (standard library only) from the workflow env.
+        "python3 -I scripts/cpgcluster_genome.py {input.fa} $CONDA_PREFIX/bin/perl {params.pl} {params.cpgisle} "
+        "{params.work} 6 {input.thr} {output} > {log} 2>&1"
+
+
+# The inferred threshold rule against CpGcluster.pl's output on every sequence
+# (scripts/cpgcluster_rule.py verify).
+rule cpgcluster_rule_check:
+    input:
+        fa="work/inputs/{asm}_genome.fa",
+        per_seq="results/cpgcluster/{asm}_per_sequence.tsv",
+    output:
+        "results/cpgcluster/{asm}_rule_check.tsv",
+    shell:  # workflow environment (numpy)
+        "python3 -I scripts/cpgcluster_rule.py verify {input.fa} work/cpgcluster_genome/{wildcards.asm} 50 > {output}"
+
+
+# CPGIFinder on a whole input split at N runs (it rejects N, lowercase and
+# multi-record FASTA): one process per piece within a memory budget
+# (scripts/cpgifinder_genome.py). hg38: 1,649 pieces, the largest 131 Mb
+# (about 21 GB); about 10 h with 22 GB and 8 jobs.
+rule cpgifinder_genome:
+    input:
+        fa="work/inputs/{input}.fa",
+        tool="data/tools/cpgifinder/INSTALLED.txt",
+    output:
+        raw="work/cpgifinder_genome/{input}.out",
+        norm="work/cpgifinder_genome/{input}.tsv",
+        pieces="results/cpgifinder/{input}_pieces.tsv",
+    params:
+        bin=tool_bin("cpgifinder"),
+        work="work/cpgifinder_genome/{input}",
+        mem_gb=22,
+        jobs=8,
+    threads: 8
+    log:
+        "work/logs/cpgifinder_genome_{input}.log",
+    conda:
+        ENV_OF["cpgifinder"]
+    resources:
+        mem_mb=23000,  # the runner's own budget is 22 GB
+    shell:
+        # python (the pinned 3.8) from the cpgifinder env runs CPGIFinder; the
+        # runner and normalize_output.py use the standard library only.
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; (echo "python: $(command -v python)" && '
+        "python -I scripts/cpgifinder_genome.py {input.fa} $CONDA_PREFIX/bin/python {params.bin} {params.work} "
+        "{params.mem_gb} {params.jobs} {output.raw} {output.pieces} && "
+        "python -I scripts/normalize_output.py cpgifinder_split {output.raw} {output.norm}) > {log} 2>&1"
+
+
+# CpGProD's documented definition, computed independently (docs/DEFECTS.md,
+# cpgprod-thresholds).
+rule cpgprod_definition:
+    input:
+        fa="work/inputs/{input}.fa",
+        raw="work/diff/{input}/raw/cpgprod.out",
+    output:
+        "results/cpgprod/{input}_definition.tsv",
+    shell:
+        "python3 -I scripts/cpgprod_definition.py {input.fa} {input.raw} > {output}"
+
+
+# ---------------------------------------------------------------------------
+# Validation of the pinned cpgisle on hg38 (docs/cpgisle-0.3.1/validation/).
+
+rule fetch_ucsc_table:
+    output:
+        txt="data/{asm}/ucsc/{table}.txt.gz",
+        meta="data/{asm}/ucsc/{table}.txt.gz.meta",
+    wildcard_constraints:
+        table=r"[A-Za-z0-9]+",
+    params:
+        url=lambda w: config["assemblies"][w.asm]["table_url"].format(table=w.table),
+        sql=lambda w: config["assemblies"][w.asm]["table_url"].format(table=w.table).replace(".txt.gz", ".sql"),
+        sha=lambda w: config["assemblies"][w.asm]["tables"][w.table]["sha256"],
+    shell:
+        """
+        curl -sSfL --retry 3 -o {output.txt}.part {params.url}
+        echo "{params.sha}  {output.txt}.part" | sha256sum -c --quiet
+        curl -sSfL --retry 3 -o data/{wildcards.asm}/ucsc/{wildcards.table}.sql {params.sql}
+        mv {output.txt}.part {output.txt}
+        printf 'url\\t%s\\ndate\\t%s\\nsha256\\t%s\\n' {params.url} "$(date -u +%FT%TZ)" {params.sha} > {output.meta}
+        """
+
+
+rule soft_genome:
+    # The soft-masked assembly, uncompressed and indexed (random access for
+    # cpgisle; the HMM checks and the simulation need the .fai).
+    input:
+        "data/{asm}/genome.fa.gz",
+    output:
+        fa="work/inputs/{asm}_genome_soft.fa",
+        fai="work/inputs/{asm}_genome_soft.fa.fai",
+    shell:
+        "gzip -dc {input} > {output.fa}.part && mv {output.fa}.part {output.fa} && samtools faidx {output.fa}"
+
+
+def ucsc_tables(asm):
+    return [f"data/{asm}/ucsc/{t}.txt.gz" for t in ("cpgIslandExt", "cpgIslandExtUnmasked")]
+
+
+rule validate_ucsc_chroms:
+    input:
+        tables=ucsc_tables("hg38"),
+        fa=expand("data/hg38/{chrom}.fa.gz", chrom=config["validation_chroms"]),
+        tool="data/tools/cpgisle/INSTALLED.txt",
+    output:
+        "results/validation/hg38_ucsc_chroms.md",
+    params:
+        bin=tool_bin("cpgisle"),
+        chroms=",".join(config["validation_chroms"]),
+    shell:
+        "scripts/validation/ucsc.sh {params.bin} {params.chroms} work/validation/hg38/ucsc_chroms "
+        "{input.tables} {input.fa} > {output}"
+
+
+rule validate_ucsc_genome:
+    input:
+        tables=lambda w: ucsc_tables(w.asm),
+        fa="data/{asm}/genome.fa.gz",
+        tool="data/tools/cpgisle/INSTALLED.txt",
+    output:
+        "results/validation/{asm}_ucsc_genome.md",
+    params:
+        bin=tool_bin("cpgisle"),
+    shell:
+        "ASM={wildcards.asm} scripts/validation/ucsc.sh {params.bin} all work/validation/{wildcards.asm}/ucsc_genome "
+        "{input.tables} {input.fa} > {output}"
+
+
+rule classify_ucsc:
+    # Each island on one side only, recounted from the sequence and explained
+    # (scripts/validation/classify_ucsc.py).
+    input:
+        report="results/validation/{asm}_ucsc_genome.md",
+        fa="work/inputs/{asm}_genome_soft.fa",
+        fai="work/inputs/{asm}_genome_soft.fa.fai",
+        tables=lambda w: ucsc_tables(w.asm),
+    output:
+        "results/validation/{asm}_ucsc_classified.tsv",
+    params:
+        work="work/validation/{asm}/ucsc_genome",
+    shell:
+        "python3 -I scripts/validation/classify_ucsc.py {input.fa} {params.work}/ucsc_mask-soft.txt {input.tables[0]} "
+        "{params.work}/ucsc_mask-none.txt {input.tables[1]} > {output}"
+
+
+rule validate_cpgcluster:
+    input:
+        fa=expand("data/hg38/{chrom}.fa.gz", chrom=config["validation_chroms"]),
+        tools=["data/tools/cpgcluster/INSTALLED.txt", "data/tools/cpgisle/INSTALLED.txt"],
+    output:
+        "results/validation/hg38_cpgcluster.md",
+    params:
+        bin=tool_bin("cpgisle"),
+        pl=tool_bin("cpgcluster"),
+        pairs=" ".join(f"{c}=data/hg38/{c}.fa.gz" for c in config["validation_chroms"]),
+    log:
+        "work/logs/validate_cpgcluster_hg38.log",
+    conda:
+        ENV_OF["cpgcluster"]
+    shell:
+        # perl from the cpgcluster env; python3 (standard library only) from the workflow env.
+        "scripts/validation/cpgcluster.sh {params.bin} $CONDA_PREFIX/bin/perl {params.pl} "
+        "work/validation/hg38/cpgcluster {params.pairs} > {output} 2> {log}"
+
+
+rule validate_window:
+    input:
+        fa=f"work/inputs/hg38_{config['validation_window_chrom']}.fa",
+        unmasked="data/hg38/ucsc/cpgIslandExtUnmasked.txt.gz",
+        tools=["data/tools/cpgisle/INSTALLED.txt", "data/tools/marceelrf_cpg/INSTALLED.txt"],
+    output:
+        "results/validation/hg38_window.md",
+    params:
+        bin=tool_bin("cpgisle"),
+        cpg=tool_bin("marceelrf_cpg"),
+        chrom=config["validation_window_chrom"],
+    log:
+        "work/logs/validate_window_hg38.log",
+    conda:
+        ENV_OF["emboss"]
+    shell:
+        # newcpgreport from the EMBOSS env; python3 (standard library only) from the workflow env.
+        "scripts/validation/window.sh {params.bin} {params.cpg} {params.chrom} {input.fa} {input.unmasked} "
+        "work/validation/hg38/window > {output} 2> {log}"
+
+
+rule validate_hmm:
+    input:
+        fa="work/inputs/hg38_genome_soft.fa",
+        fai="work/inputs/hg38_genome_soft.fa.fai",
+        tables=ucsc_tables("hg38"),
+        tool="data/tools/cpgisle/INSTALLED.txt",
+    output:
+        "results/validation/hg38_hmm.md",
+    threads: config["threads"]
+    log:
+        "work/logs/validate_hmm_hg38.log",
+    conda:
+        "../envs/ucsc.yaml"
+    params:
+        bin=tool_bin("cpgisle"),
+    shell:
+        # bedGraphToBigWig from the ucsc env; python3 (standard library only) from the workflow env.
+        "scripts/validation/hmm.sh {params.bin} {input.fa} {input.tables} work/validation/hg38/hmm {threads} "
+        "$CONDA_PREFIX/bin/bedGraphToBigWig 1 > {output} 2> {log}"
+
+
+# ---------------------------------------------------------------------------
+# Benchmarks: hyperfine, one job at a time (every job takes all cores).
+
+from types import SimpleNamespace
+
+BENCH = config["bench"]
+CPGISLE_RUNS = [r for r in RUNS if RUNS[r]["tool"] == "cpgisle"]
+
+
+def bench_jobs(inp):
+    if inp == BENCH["chr21_input"]:
+        runs = [r for r in RUNS if r != "cpgifinder"]
+    else:
+        runs = BENCH["genome_runs"] + CPGISLE_RUNS
+    jobs = []
+    for r in runs:
+        tool = RUNS[r]["tool"]
+        ts = [1, config["threads"]] if tool == "cpgisle" else [config["threads"]] if tool == "marceelrf_cpg" else [1]
+        jobs += [(r, t) for t in ts]
+    return jobs
+
+
+def bench_reps(w):
+    if w.input == BENCH["genome_input"] and w.run in CPGISLE_RUNS and int(w.t) == 1:
+        s = BENCH["genome_cpgisle_1thread"]
+    else:
+        s = BENCH["slow"].get(w.run, BENCH)
+    return s
+
+
+def bench_cmd(w, input):
+    out = SimpleNamespace(raw=f"work/bench/{w.input}/{w.run}.t{w.t}.out")
+    return run_cmd(w, input, out, int(w.t))
+
+
+rule faidx_input:
+    input:
+        "work/inputs/{input}.fa",
+    output:
+        "work/inputs/{input}.fa.fai",
+    shell:
+        "samtools faidx {input}"
+
+
+rule bench_machine:
+    output:
+        "results/bench/machine.txt",
+    shell:
+        """
+        (echo "date: $(date -u +%FT%TZ)"
+         echo "cpu: $(lscpu | sed -n 's/^Model name: *//p'), $(nproc --all) logical cores"
+         echo "memory: $(free -g | awk '/^Mem:/ {{print $2}}') GB"
+         echo "kernel: $(uname -sr)"
+         echo "governor: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo unknown)"
+         echo "on mains power: $(cat /sys/class/power_supply/AC/online 2>/dev/null || echo unknown)"
+         echo "hyperfine: $(hyperfine --version)") > {output}
+        """
+
+
+BENCH_SHELL = (
+    "mkdir -p work/bench/{wildcards.input} && "
+    "printf '%s\\n' {params.cmd:q} > work/bench/{wildcards.input}/{wildcards.run}.t{wildcards.t}.sh && "
+    "scripts/bench/run.sh work/bench/{wildcards.input}/{wildcards.run}.t{wildcards.t}.sh "
+    "{params.warmup} {params.runs} {output.json} {output.rss} "
+    "work/bench/{wildcards.input}/{wildcards.run}.t{wildcards.t}.out > {log} 2>&1"
+)
+
+for _env in [None, "emboss", "cpgcluster", "cpgifinder"]:
+    _runs = [r for r in RUNS if (RUNS[r]["tool"] == _env if _env else RUNS[r]["tool"] not in ENV_OF)]
+
+    rule:
+        name:
+            f"bench_run_{_env or 'plain'}"
+        input:
+            fa="work/inputs/{input}.fa",
+            fai="work/inputs/{input}.fa.fai",
+            tool=tool_install_input,
+        output:
+            json="results/bench/{input}/{run}.t{t}.json",
+            rss="results/bench/{input}/{run}.t{t}.rss",
+        log:
+            "work/bench/{input}/{run}.t{t}.log",
+        wildcard_constraints:
+            run="|".join(r.replace(".", r"\.") for r in _runs),
+            t=r"[0-9]+",
+        threads: workflow.cores
+        params:
+            cmd=bench_cmd,
+            warmup=lambda w: bench_reps(w)["warmup"],
+            runs=lambda w: bench_reps(w)["runs"],
+        conda:
+            ENV_OF[_env] if _env else None
+        shell:
+            ('export PATH="$CONDA_PREFIX/bin:$PATH"; ' if _env else "") + BENCH_SHELL
+
+
+rule bench_table:
+    input:
+        lambda w: [f"results/bench/{w.input}/{r}.t{t}.{x}" for r, t in bench_jobs(w.input) for x in ("json", "rss")],
+    output:
+        "results/bench/{input}.md",
+    wildcard_constraints:
+        input="|".join([BENCH["chr21_input"], BENCH["genome_input"]]),
+    params:
+        specs=lambda w: " ".join(f"'{r} -t {t}=results/bench/{w.input}/{r}.t{t}'" for r, t in bench_jobs(w.input)),
+    shell:
+        "python3 -I scripts/bench/table.py {output} 'Benchmarks: {wildcards.input}' {params.specs}"
+
+
+rule bench_scaling:
+    input:
+        plain="work/inputs/hg38_genome_soft.fa",
+        fai="work/inputs/hg38_genome_soft.fa.fai",
+        gz="data/hg38/genome.fa.gz",
+        tool="data/tools/cpgisle/INSTALLED.txt",
+    output:
+        json=["results/bench/hg38_scaling/scaling_plain.json", "results/bench/hg38_scaling/scaling_gz.json"],
+        rss=["results/bench/hg38_scaling/scaling_plain.rss", "results/bench/hg38_scaling/scaling_gz.rss"],
+        det="results/bench/hg38_scaling/scaling_determinism.txt",
+    log:
+        "work/bench/hg38_scaling.log",
+    threads: workflow.cores
+    params:
+        bin=tool_bin("cpgisle"),
+        threads=" ".join(map(str, BENCH["scaling_threads"])),
+        warmup=BENCH["warmup"],
+        runs=BENCH["runs"],
+    shell:
+        "scripts/bench/scaling.sh {params.bin} {input.plain} {input.gz} {params.warmup} {params.runs} "
+        "results/bench/hg38_scaling work/bench/hg38_scaling {params.threads} > {log} 2>&1"
+
+
+rule bench_scaling_table:
+    input:
+        rules.bench_scaling.output,
+    output:
+        "results/bench/hg38_scaling.md",
+    shell:
+        "python3 -I scripts/bench/table.py {output} 'cpgisle detect ucsc on hg38: thread scaling' "
+        "'hg38.fa (+ .fai)=results/bench/hg38_scaling/scaling_plain:scaling' "
+        "'hg38.fa.gz=results/bench/hg38_scaling/scaling_gz:scaling'"
+
+
+# ---------------------------------------------------------------------------
+# Analysis 2: all runs on whole assemblies, scored against reference sets of
+# non-methylated regions (config `refsets`, `analysis2`; reports/refsets.md).
+#
+#   snakemake --use-conda --cores 16 --resources mem_mb=27000 refsets
+
+A2 = config["analysis2"]
+REFSETS = config["refsets"]
+
+
+def refsets_of(asm):
+    out = []
+    if any(v["asm"] == asm for v in REFSETS["biocap"]["samples"].values()):
+        out.append("biocap")
+    if REFSETS["hma"]["asm"] == asm:
+        out.append("hma")
+    return out
+
+
+A2_RUNS = [r for r in RUNS if r not in A2["skip_runs"]]
+
+
+A2_SCORES = [f"results/refsets/{asm}/{rs}.tsv" for asm in A2["assemblies"] for rs in refsets_of(asm)]
+A2_LABEL = {"biocap": "Bio-CAP", "hma": "HMA"}
+
+
+rule refsets:
+    input:
+        A2_SCORES,
+        "results/refsets/summary.md",
+        "results/refsets/hg38_hma_sets.md",
+
+
+rule refsets_summary:
+    input:
+        A2_SCORES,
+        [s.replace(".tsv", "_composition.tsv") for s in A2_SCORES],
+    output:
+        main="results/refsets/summary.md",
+        cells="results/refsets/hg38_hma_sets.md",
+    params:
+        specs=" ".join(f"'{k.split('/')[0]} {A2_LABEL[k.split('/')[1]]}=results/refsets/{k}.tsv={','.join(v)}'"
+                       for k, v in A2["main_sets"].items()),
+        comps=" ".join(f"--composition '{k.split('/')[0]} {A2_LABEL[k.split('/')[1]]}="
+                       f"results/refsets/{k}_composition.tsv={','.join(v)}'"
+                       for k, v in A2["main_sets"].items()),
+    shell:
+        "python3 -I scripts/refsets/summarize.py --celltypes {output.cells} "
+        "'hg38 HMA=results/refsets/hg38/hma.tsv=results/refsets/hg38/hma_composition.tsv' "
+        "{params.comps} {output.main} {params.specs}"
+
+
+rule refset_composition:
+    # GC, CpG density and o/e of each reference set against its genome, and
+    # how many regions meet the GGF and Takai–Jones criteria as a whole.
+    input:
+        fa="work/inputs/{asm}_genome.fa",
+        ref="work/refsets/{asm}/{refset}.bed",
+    output:
+        "results/refsets/{asm}/{refset}_composition.tsv",
+    wildcard_constraints:
+        refset="biocap|hma",
+    params:
+        regex=A2["universe"],
+    resources:
+        mem_mb=4000,
+    shell:
+        "python3 -I scripts/refsets/composition.py {input.fa} {input.ref} '{params.regex}' > {output}"
+
+
+rule fetch_biocap:
+    output:
+        bed="data/refsets/biocap/{sample}.bed.gz",
+        meta="data/refsets/biocap/{sample}.bed.gz.meta",
+    params:
+        url=lambda w: REFSETS["biocap"]["url"].format(**REFSETS["biocap"]["samples"][w.sample]),
+        sha=lambda w: REFSETS["biocap"]["samples"][w.sample]["sha256"],
+    shell:
+        """
+        curl -sSfL --retry 3 -o {output.bed}.part {params.url}
+        echo "{params.sha}  {output.bed}.part" | sha256sum -c --quiet
+        mv {output.bed}.part {output.bed}
+        printf 'url\\t%s\\ndate\\t%s\\nsha256\\t%s\\n' {params.url} "$(date -u +%FT%TZ)" {params.sha} > {output.meta}
+        """
+
+
+rule fetch_hma:
+    output:
+        bb="data/refsets/hma/hmaSummaryUnmethylated.bb",
+        meta="data/refsets/hma/hmaSummaryUnmethylated.bb.meta",
+    params:
+        url=REFSETS["hma"]["url"],
+        sha=REFSETS["hma"]["sha256"],
+    shell:
+        """
+        curl -sSfL --retry 3 -o {output.bb}.part {params.url}
+        echo "{params.sha}  {output.bb}.part" | sha256sum -c --quiet
+        mv {output.bb}.part {output.bb}
+        printf 'url\\t%s\\ndate\\t%s\\nsha256\\t%s\\n' {params.url} "$(date -u +%FT%TZ)" {params.sha} > {output.meta}
+        """
+
+
+rule refset_biocap:
+    # Every Bio-CAP sample of the assembly, one set per sample.
+    input:
+        lambda w: [f"data/refsets/biocap/{n}.bed.gz" for n, v in REFSETS["biocap"]["samples"].items() if v["asm"] == w.asm],
+    output:
+        "work/refsets/{asm}/biocap.bed",
+    params:
+        pairs=lambda w: " ".join(f"{n}:data/refsets/biocap/{n}.bed.gz"
+                                 for n, v in REFSETS["biocap"]["samples"].items() if v["asm"] == w.asm),
+    shell:
+        "for p in {params.pairs}; do python3 -I scripts/refsets/prepare.py biocap ${{p%%:*}} ${{p#*:}}; done > {output}"
+
+
+rule refset_hma:
+    # Sets `any`, `all` and one per cell type (scripts/refsets/prepare.py).
+    input:
+        "data/refsets/hma/hmaSummaryUnmethylated.bb",
+    output:
+        "work/refsets/hg38/hma.bed",
+    conda:
+        "../envs/ucsc.yaml"
+    shell:
+        # bigBedToBed from the ucsc env; python3 (standard library only) from the workflow env.
+        "$CONDA_PREFIX/bin/bigBedToBed {input} {output}.raw && "
+        "python3 -I scripts/refsets/prepare.py hma {output}.raw 'cell:*' > {output} && rm {output}.raw"
+
+
+rule universe:
+    input:
+        "work/inputs/{asm}_genome.fa",
+    output:
+        "work/refsets/{asm}/universe.bed",
+    params:
+        regex=A2["universe"],
+    shell:
+        "python3 -I scripts/refsets/acgt_bed.py {input} '{params.regex}' > {output}"
+
+
+# On whole assemblies CpGcluster.pl and CPGIFinder come from their
+# per-sequence runners (rules cpgcluster_genome, cpgifinder_genome): the
+# script takes one sequence per file and CPGIFinder one N-free record.
+ruleorder: genome_cpgcluster_pl > run_tool_cpgcluster
+ruleorder: genome_cpgifinder_split > run_tool_cpgifinder
+
+
+rule genome_cpgcluster_pl:
+    input:
+        "results/cpgcluster/{asm}_per_sequence.tsv",
+    output:
+        raw="work/diff/{asm}_genome/raw/cpgcluster_pl.out",
+    wildcard_constraints:
+        run="cpgcluster_pl",
+    shell:
+        # The run's own format: each line of CpGcluster.pl's table with the sequence name in front.
+        "tail -n +2 {input} | cut -f1 | while read -r n; do "
+        "sed \"s/^/$n\\t/\" work/cpgcluster_genome/{wildcards.asm}/$n/${{n}}_p50_CpGcluster.txt; done > {output.raw}"
+
+
+# CpGProD's 32-bit binary cannot open a file of 2 GiB or more (it prints an
+# error and exits 0; docs/DEFECTS.md, cpgprod-2gib), so on whole assemblies
+# it reads parts of at most 1 GiB, cut at record boundaries
+# (scripts/split_fasta_bytes.py), and the outputs are concatenated. Checked
+# on danRer7 (1.44 GB, two parts): identical islands to the whole-file run.
+# Peak RSS is about the part's size.
+ruleorder: genome_cpgprod_split > run_tool
+
+
+rule genome_cpgprod_split:
+    input:
+        fa="work/inputs/{asm}_genome.fa",
+        tool="data/tools/cpgprod/INSTALLED.txt",
+    output:
+        raw="work/diff/{asm}_genome/raw/cpgprod.out",
+    log:
+        "work/diff/{asm}_genome/logs/cpgprod.log",
+    params:
+        bin=tool_bin("cpgprod"),
+        work="work/cpgprod_genome/{asm}",
+    resources:
+        mem_mb=1500,
+    shell:
+        """
+        rm -rf {params.work}
+        mkdir -p {params.work}
+        python3 -I scripts/split_fasta_bytes.py {input.fa} {params.work} 1073741824 > {params.work}.parts
+        : > {output.raw}.part
+        while read -r p; do
+            {params.bin} "$p" "$p.out" > "$p.stdout" 2>> {log}
+            if [ ! -e "$p.out" ]; then echo "CpGProD wrote no output for $p:" >> {log}; cat "$p.stdout" >> {log}; exit 1; fi
+            cat "$p.out" >> {output.raw}.part
+        done < {params.work}.parts
+        mv {output.raw}.part {output.raw}
+        rm -rf {params.work} {params.work}.parts
+        """
+
+
+rule genome_cpgifinder_split:
+    input:
+        "work/cpgifinder_genome/{asm}_genome.out",
+    output:
+        raw="work/diff/{asm}_genome/raw/cpgifinder_split.out",
+    shell:
+        "cp {input} {output.raw}"
+
+
+rule score_refset:
+    input:
+        universe="work/refsets/{asm}/universe.bed",
+        ref="work/refsets/{asm}/{refset}.bed",
+        norm=lambda w: [f"work/diff/{w.asm}_genome/norm/{r}.tsv" for r in A2_RUNS],
+    output:
+        "results/refsets/{asm}/{refset}.tsv",
+    wildcard_constraints:
+        refset="biocap|hma",
+    params:
+        pairs=lambda w: " ".join(f"{r}=work/diff/{w.asm}_genome/norm/{r}.tsv" for r in A2_RUNS),
+    threads: 4
+    resources:
+        mem_mb=8000,
+    shell:  # workflow environment (numpy)
+        "python3 -I scripts/refsets/score.py {input.universe} {input.ref} {output} {params.pairs}"
+
+
+# Exploratory (config analysis2.gcfree): Bio-CAP scores without a GC criterion,
+# on zebrafish with human and mouse as controls.
+#
+#   snakemake --use-conda --cores 16 --resources mem_mb=27000 refsets_gcfree
+
+GCFREE = A2["gcfree"]
+GCFREE_SCORES = [f"results/refsets/{asm}/biocap_gcfree.tsv" for asm in GCFREE["assemblies"]]
+
+
+rule refsets_gcfree:
+    input:
+        GCFREE_SCORES,
+        "results/refsets/gcfree.md",
+
+
+rule score_refset_gcfree:
+    input:
+        universe="work/refsets/{asm}/universe.bed",
+        ref="work/refsets/{asm}/biocap.bed",
+        norm=lambda w: [f"work/diff/{w.asm}_genome/norm/{r}.tsv" for r in GCFREE["runs"]],
+    output:
+        "results/refsets/{asm}/biocap_gcfree.tsv",
+    params:
+        pairs=lambda w: " ".join(f"{r}=work/diff/{w.asm}_genome/norm/{r}.tsv" for r in GCFREE["runs"]),
+    threads: 4
+    resources:
+        mem_mb=8000,
+    shell:
+        "python3 -I scripts/refsets/score.py {input.universe} {input.ref} {output} {params.pairs}"
+
+
+rule refsets_gcfree_summary:
+    input:
+        GCFREE_SCORES,
+    output:
+        "results/refsets/gcfree.md",
+    params:
+        specs=" ".join(f"'{asm} Bio-CAP=results/refsets/{asm}/biocap_gcfree.tsv="
+                       f"{','.join(A2['main_sets'][asm + '/biocap'])}'" for asm in GCFREE["assemblies"]),
+    shell:
+        "python3 -I scripts/refsets/summarize.py --coverage --title 'Analysis 2, exploratory: "
+        "cpgisle GGF and Takai–Jones with and without their GC criterion' {output} {params.specs}"

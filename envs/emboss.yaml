@@ -1,0 +1,5 @@
+# EMBOSS 6.6.0: newcpgreport, cpgreport, cpgplot, newcpgseek (black-box oracles).
+name: cpgm-emboss
+channels: [conda-forge, bioconda]
+dependencies:
+  - emboss=6.6.0

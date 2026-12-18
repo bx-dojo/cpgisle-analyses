@@ -1,0 +1,8 @@
+# R and Bioconductor dependencies of makeCGI (the package itself is installed
+# from the archived tarball recorded in config/tools.yaml).
+name: cpgm-makecgi
+channels: [conda-forge, bioconda]
+dependencies:
+  - r-base=4.4
+  - bioconductor-biostrings
+  - bioconductor-bsgenome

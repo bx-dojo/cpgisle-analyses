@@ -1,0 +1,2 @@
+mask	side	chrom	start	end	length	C	G	CpG	gc	oe	reason
+none	ucsc_only	chr5	118375287	118375503	216	72	80	16	0.703704	0.600000	oe_equals_0.6

@@ -1,0 +1,8 @@
+newcpgreport -window 200:
+ID   p09_at_start  3300 BP.
+FT   CpG island       97..374
+ID   p10_at_end  3300 BP.
+FT   CpG island       2930..3195
+cpg_lh:
+p09_at_start	 2	 310
+p10_at_end	 3002	 3296

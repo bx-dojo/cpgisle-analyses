@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Markdown tables from the analysis-2 scores (score.py output).
+
+Usage: summarize.py [--title TITLE] [--coverage]
+                    [--celltypes CELLS.md LABEL=SCORES.tsv=COMPOSITION.tsv]
+                    [--composition LABEL=COMPOSITION.tsv=SET,SET...]...
+                    OUT.md LABEL=SCORES.tsv=SET,SET... [LABEL=SCORES.tsv=SET...]
+
+For each argument, one table per listed set: one row per run (in the order
+of SCORES.tsv), with islands, island recall and precision, bp sensitivity,
+precision, MCC and Jaccard. The reference set's size heads each table.
+With --composition (composition.py output), a table of the listed sets'
+sequence composition and the genome's. --title replaces the heading of
+OUT.md; --coverage adds a column with the fraction of the universe that a
+run's islands cover. With --celltypes, a supplement
+CELLS.md: MCC and island recall for every set of that score file (rows:
+sets, columns: runs) and the composition of every set.
+"""
+
+import csv
+import sys
+from collections import OrderedDict
+
+
+def load(path):
+    with open(path) as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    by = OrderedDict()
+    for r in rows:
+        by.setdefault(r["set"], OrderedDict())[r["run"]] = r
+    return by
+
+
+def n(x):
+    return f"{int(x):,}".replace(",", " ")
+
+
+def f3(x):
+    return f"{float(x):.3f}"
+
+
+def main_tables(out, label, path, sets, coverage=False):
+    by = load(path)
+    for st in sets:
+        rows = by[st]
+        first = next(iter(rows.values()))
+        out.append(f"### {label}: `{st}` ({n(first['ref_regions'])} regions, {n(first['ref_bp'])} bp)\n")
+        extra_h, extra_a = (" universe covered |", "---:|") if coverage else ("", "")
+        out.append("| run | islands | island recall | island precision | bp sensitivity | bp precision | MCC | bp Jaccard |"
+                   + extra_h)
+        out.append("|---|---:|---:|---:|---:|---:|---:|---:|" + extra_a)
+        for run, r in rows.items():
+            mark = " (no output)" if int(r["islands"]) == 0 else ""
+            extra = ""
+            if coverage:
+                universe = sum(int(r[k]) for k in ("TP", "FP", "FN", "TN"))
+                extra = f" {(int(r['TP']) + int(r['FP'])) / universe:.3f} |"
+            out.append(f"| {run}{mark} | {n(r['islands'])} | {f3(r['island_recall'])} | {f3(r['island_precision'])} | "
+                       f"{f3(r['sensitivity'])} | {f3(r['precision'])} | {f3(r['MCC'])} | {f3(r['jaccard'])} |" + extra)
+        out.append("")
+
+
+COMP_HEAD = ("| set | regions | bp | GC | CpG per kb | CpG o/e | median GC | median o/e | "
+             "meet GGF | meet Takai–Jones |")
+
+
+def comp_rows(path, sets=None):
+    with open(path) as f:
+        rows = {r["set"]: r for r in csv.DictReader(f, delimiter="\t")}
+    keep = (sets or [k for k in rows if k != "genome"]) + ["genome"]
+    out = []
+    for st in keep:
+        r = rows[st]
+        name = "genome (scored sequences; regions = sequences)" if st == "genome" else f"`{st}`"
+        vals = [r[k] if r[k] == "NA" else f3(r[k]) for k in ("median_gc", "median_oe", "frac_ggf", "frac_takai_jones")]
+        out.append(f"| {name} | {n(r['regions'])} | {n(r['bp'])} | {f3(r['gc'])} | {float(r['cpg_per_kb']):.1f} | "
+                   f"{f3(r['oe'])} | " + " | ".join(vals) + " |")
+    return out
+
+
+def comp_table(out, label, path, sets=None):
+    out.append(f"### {label}: composition\n")
+    out.append(COMP_HEAD)
+    out.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    out.extend(comp_rows(path, sets))
+    out.append("")
+
+
+def celltype_tables(out, label, path):
+    by = load(path)
+    runs = list(next(iter(by.values())).keys())
+    for metric, name in (("MCC", "MCC"), ("island_recall", "island recall")):
+        out.append(f"### {label}: {name} per set\n")
+        out.append("| set | regions | " + " | ".join(runs) + " |")
+        out.append("|---|---:|" + "---:|" * len(runs))
+        for st, rows in sorted(by.items(), key=lambda kv: int(next(iter(kv[1].values()))["ref_regions"])):
+            regions = next(iter(rows.values()))["ref_regions"]
+            out.append(f"| {st} | {n(regions)} | " + " | ".join(f3(rows[r][metric]) for r in runs) + " |")
+        out.append("")
+
+
+def main():
+    args = sys.argv[1:]
+    cells = None
+    comps = []
+    title = "Analysis 2: runs scored against reference sets"
+    coverage = False
+    while args[0].startswith("--"):
+        if args[0] == "--celltypes":
+            cells = (args[1], args[2])
+            args = args[3:]
+        elif args[0] == "--coverage":
+            coverage = True
+            args = args[1:]
+        elif args[0] == "--title":
+            title = args[1]
+            args = args[2:]
+        elif args[0] == "--composition":
+            comps.append(args[1])
+            args = args[2:]
+        else:
+            sys.exit(f"summarize.py: unknown option {args[0]}")
+    out_path, specs = args[0], args[1:]
+    out = ["<!-- generated by scripts/refsets/summarize.py; do not edit -->\n",
+           f"# {title}\n",
+           "Per base over the universe (non-N bases of the primary chromosomes) and per "
+           "island; definitions in `scripts/refsets/score.py`.\n"]
+    for spec in specs:
+        label, path, sets = spec.split("=")
+        main_tables(out, label, path, sets.split(","), coverage)
+    if comps:
+        out.append("## Composition of the reference sets\n")
+        out.append("Pooled over all bases of a set (L = A+C+G+T), medians over regions, and the "
+                   "fraction of regions that as a whole meet each definition; "
+                   "`scripts/refsets/composition.py`.\n")
+        for spec in comps:
+            label, path, sets = spec.split("=")
+            comp_table(out, label, path, sets.split(","))
+    with open(out_path, "w") as f:
+        f.write("\n".join(out))
+    if cells:
+        out_c, spec = cells
+        label, path, comp = spec.split("=")
+        lines = ["<!-- generated by scripts/refsets/summarize.py; do not edit -->\n",
+                 f"# Analysis 2 supplement: {label}, every set\n"]
+        celltype_tables(lines, label, path)
+        comp_table(lines, label, comp)
+        with open(out_c, "w") as f:
+            f.write("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()

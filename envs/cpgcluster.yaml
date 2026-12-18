@@ -1,0 +1,5 @@
+# Perl for CpGcluster.pl (the script itself is cloned by the workflow).
+name: cpgm-cpgcluster
+channels: [conda-forge]
+dependencies:
+  - perl=5.32

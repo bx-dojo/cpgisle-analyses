@@ -1,0 +1,3 @@
+clean: exit status 0; output: clean 1994 2296 
+one_N: exit status 1; output:  KeyError: 'N'
+lowercase_tail: exit status 1; output:  KeyError: 'a'

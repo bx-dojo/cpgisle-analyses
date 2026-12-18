@@ -1,0 +1,2 @@
+small file: exit status 0; islands: 1
+2^31-byte file: exit status 0; output file: none; stdout: ERROR: can't open the file big.fa.

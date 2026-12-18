@@ -1,0 +1,173 @@
+# Tool runs of the "differences" analysis (analysis 1).
+#
+# Each run: the tool, its command (placeholders: {bin} tool binary, {fa}
+# input FASTA, {out} raw output, {threads}), the format of its raw output, and
+# the criteria the tool states for the islands it reports (from its help text
+# or documentation), which the audit checks every island against as a whole.
+# Comparisons: ">=" or ">". GC as a fraction. "defaults" marks runs with the
+# tool's documented defaults; the others match published thresholds.
+#
+# Sources of the stated criteria:
+#   cpgisle: `cpgisle detect <alg> --help` and docs/cpgisle-0.3.1/ALGORITHMS.md
+#   cpg_lh: UCSC cpgIslandExt track description (length > 200, GC > 50%
+#           in behaviour, obs/exp > 0.6)
+#   CpGIScan: `cpgiscan` usage ("lower limit" for length, %GC and O/E)
+#   marceelrf/cpg: `cpg finder --help` (len >= 200, GC >= 50%, O/E >= 0.60;
+#           takai: len >= 500, GC >= 55%, O/E >= 0.65)
+#   EMBOSS newcpgreport/cpgplot: application documentation ("over an average
+#           of 10 windows and not less than 200 bases ... over 50% ... over 0.6")
+#   EMBOSS cpgreport/newcpgseek, CpGcluster.pl: no composition criteria
+
+cpgisle.ucsc:
+  tool: cpgisle
+  cmd: "{bin} detect ucsc --mask none -q -t {threads} -f tsv {fa} -o {out}"
+  format: cpgisle_tsv
+  defaults: true
+  criteria: {length: [">", 200], gc: [">", 0.5], oe: [">", 0.6]}
+cpgisle.ggf:
+  tool: cpgisle
+  cmd: "{bin} detect ggf --mask none -q -t {threads} -f tsv {fa} -o {out}"
+  format: cpgisle_tsv
+  defaults: true
+  window: 200
+  criteria: {length: [">=", 200], gc: [">=", 0.5], oe: [">", 0.6]}
+  per_window: true      # GGF criteria apply to each 200-bp window, not the union
+cpgisle.ggf_reevaluate:
+  tool: cpgisle
+  cmd: "{bin} detect ggf --reevaluate --mask none -q -t {threads} -f tsv {fa} -o {out}"
+  format: cpgisle_tsv
+  window: 200
+  criteria: {length: [">=", 200], gc: [">=", 0.5], oe: [">", 0.6]}
+cpgisle.takai_jones:
+  tool: cpgisle
+  cmd: "{bin} detect takai-jones --mask none -q -t {threads} -f tsv {fa} -o {out}"
+  format: cpgisle_tsv
+  defaults: true
+  window: 200
+  criteria: {length: [">=", 500], gc: [">=", 0.55], oe: [">=", 0.65]}
+cpgisle.cpgcluster:
+  tool: cpgisle
+  cmd: "{bin} detect cpgcluster --mask none -q -t {threads} -f tsv {fa} -o {out}"
+  format: cpgisle_tsv
+  defaults: true
+cpgisle.hmm:
+  tool: cpgisle
+  cmd: "{bin} detect hmm --mask none -q -t {threads} -f tsv {fa} -o {out}"
+  format: cpgisle_tsv
+  defaults: true
+
+cpg_lh:
+  tool: cpg_lh
+  cmd: "{bin} {fa} > {out}"
+  format: cpglh
+  defaults: true
+  criteria: {length: [">", 200], gc: [">", 0.5], oe: [">", 0.6]}
+
+cpgiscan.defaults:
+  tool: cpgiscan
+  cmd: "{bin} -G {out} {fa}"
+  format: cpgiscan_gff
+  defaults: true
+  criteria: {length: [">=", 500], gc: [">=", 0.55], oe: [">=", 0.65]}
+cpgiscan.ggf:
+  tool: cpgiscan
+  cmd: "{bin} --length 200 --gcc 50 --oe 0.6 -G {out} {fa}"
+  format: cpgiscan_gff
+  criteria: {length: [">=", 200], gc: [">=", 0.5], oe: [">=", 0.6]}
+
+marceelrf.gardiner:
+  tool: marceelrf_cpg
+  cmd: "{bin} finder -i {fa} --output tsv --criteria gardiner --threads {threads} > {out}"
+  format: marceelrf_tsv
+  defaults: true
+  criteria: {length: [">=", 200], gc: [">=", 0.5], oe: [">=", 0.6]}
+marceelrf.takai:
+  tool: marceelrf_cpg
+  cmd: "{bin} finder -i {fa} --output tsv --criteria takai --threads {threads} > {out}"
+  format: marceelrf_tsv
+  criteria: {length: [">=", 500], gc: [">=", 0.55], oe: [">=", 0.65]}
+marceelrf.gardiner_runningsum:
+  tool: marceelrf_cpg
+  cmd: "{bin} finder -i {fa} --output tsv --criteria gardiner --algorithm runningsum --threads {threads} > {out}"
+  format: marceelrf_tsv
+  criteria: {length: [">=", 200], gc: [">=", 0.5], oe: [">=", 0.6]}
+
+emboss.newcpgreport:
+  tool: emboss
+  cmd: "newcpgreport -sequence {fa} -outfile {out} -auto"
+  format: emboss_embl
+  defaults: true
+  window: 100
+  criteria: {length: [">=", 200], gc: [">", 0.5], oe: [">", 0.6]}
+emboss.newcpgreport_w200:
+  tool: emboss
+  cmd: "newcpgreport -sequence {fa} -window 200 -shift 1 -minlen 200 -minoe 0.6 -minpc 50 -outfile {out} -auto"
+  format: emboss_embl
+  window: 200
+  criteria: {length: [">=", 200], gc: [">", 0.5], oe: [">", 0.6]}
+emboss.cpgplot:
+  tool: emboss
+  cmd: "cpgplot -sequence {fa} -outfile /dev/null -outfeat {out} -graph none -auto"
+  format: gff
+  defaults: true
+  window: 100
+  criteria: {length: [">=", 200], gc: [">", 0.5], oe: [">", 0.6]}
+emboss.cpgplot_w200:
+  tool: emboss
+  cmd: "cpgplot -sequence {fa} -window 200 -minlen 200 -minoe 0.6 -minpc 50 -outfile /dev/null -outfeat {out} -graph none -auto"
+  format: gff
+  window: 200
+  criteria: {length: [">=", 200], gc: [">", 0.5], oe: [">", 0.6]}
+emboss.cpgreport:
+  tool: emboss
+  cmd: "cpgreport -sequence {fa} -outfile {out} -outfeat /dev/null -auto"
+  format: emboss_cpgreport   # the text report; the GFF (-outfeat, discarded) mislabels multi-record input
+  defaults: true
+emboss.newcpgseek:
+  tool: emboss
+  cmd: "newcpgseek -sequence {fa} -outfile {out} -auto"
+  format: emboss_seek
+  defaults: true
+
+cpgcluster_pl:
+  tool: cpgcluster
+  # The script takes a directory of FASTA files and writes
+  # <name>_p50_CpGcluster.txt next to each; 50 = median distance, 1E-5 = p-value.
+  # The directory path must not contain a dot: with one, the script writes no
+  # output and exits with status 2 without a message (docs/DEFECTS.md).
+  cmd: "echo \"perl: $(command -v perl)\" >&2 && d=$(realpath $(mktemp -d $(dirname {out})/cpgclusterXXXXXX)) && ln -s $(realpath {fa}) $d/{name}.fa && (cd $d && perl {bin} $d 50 1E-5 > run.log 2>&1) && sed 's/^/{name}\t/' $d/{name}_p50_CpGcluster.txt > {out} && rm -rf $d"
+  format: cpgcluster
+  defaults: true
+
+cpgifinder:
+  tool: cpgifinder
+  # Durbin-style 8-state HMM, Viterbi; no options. Run from its repository
+  # directory, as the README does (it reads probability_matricies/ there).
+  # On a file with more than one record it prints "Incorrect file format" on
+  # stdout and exits 0, so the run fails unless the output has its header.
+  cmd: "fa=$(realpath {fa}) && out=$(realpath -m {out}) && cd $(dirname {bin}) && echo \"python: $(command -v python)\" >&2 && python {bin} $fa > $out && head -1 $out | grep -q '^#SequenceID'"
+  format: cpgifinder
+  defaults: true
+
+cpgprod:
+  tool: cpgprod
+  # 500-nt windows at step 1; moving-average GC > 0.5 and CpG o/e > 0.6;
+  # islands longer than 500 nt; islands less than 200 nt apart are joined
+  # (doua.prabi.fr/software/cpgprod, read 2026-12-12). Its documented input is
+  # RepeatMasker-masked sequence; here the same uppercased input as every tool.
+  # "hum" (default) and "-mus" change only the start-p and strand columns.
+  cmd: "{bin} {fa} {out} > /dev/null"
+  format: cpgprod
+  defaults: true
+  window: 500
+  basis: acgt
+  criteria: {length: [">", 500], gc: [">", 0.5], oe: [">", 0.6]}
+
+cpgifinder_split:
+  tool: cpgifinder
+  # Not a default run: CPGIFinder stops at the first N or lowercase base
+  # (docs/DEFECTS.md, cpgifinder-n-lowercase). Here the input is split at N
+  # runs into uppercase pieces (scripts/split_at_n.py) and coordinates are
+  # mapped back; islands cannot cross an N run.
+  cmd: "d=$(realpath -m {out}_pieces) && out=$(realpath -m {out}) && rm -rf $d && python3 -I scripts/split_at_n.py {fa} $d && cd $(dirname {bin}) && echo \"python: $(command -v python)\" >&2 && python {bin} $d/*.fa > $out && head -1 $out | grep -q '^#SequenceID' && rm -rf $d"
+  format: cpgifinder_split

@@ -1,0 +1,7 @@
+runningsum:
+seq_id	start	end	length	cg_count	gc_percent	obs_exp
+slidingwindow:
+seq_id	start	end	length	cg_count	gc_percent	obs_exp
+p01_single	1854	2936	1082	65	50.0000	0.9685
+cpg_lh:
+p01_single	 1996	 2296

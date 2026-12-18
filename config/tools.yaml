@@ -1,0 +1,70 @@
+# Pinned tools. One place for versions, sources and checksums.
+# Downloaded into data/tools/<id>/ (gitignored) by the workflow.
+# Retrieved and checked on 2026-12-10 unless a date says otherwise.
+
+cpgisle:
+  version: "0.3.1"
+  url: https://github.com/bx-dojo/cpgisle/releases/download/v0.3.1/cpgisle-v0.3.1-x86_64-unknown-linux-gnu.tar.gz
+  checksums_url: https://github.com/bx-dojo/cpgisle/releases/download/v0.3.1/SHA256SUMS
+  binary: cpgisle-v0.3.1-x86_64-unknown-linux-gnu/cpgisle
+  binary_sha256: 98e7a478ffbd67ce82bddd3599c68fa9b78bb57debabf01586a6fff851a0daff
+
+cpg_lh:
+  version: none            # unversioned UCSC binary; identified by checksum
+  url: https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/cpg_lh
+  last_modified: "2026-11-23T20:46:50Z"   # HTTP Last-Modified on 2026-12-10
+  binary: cpg_lh
+  binary_sha256: fb68bfca83bdaee94d39cdac1cb4b71fefed0db8c30ade7dc7bf1e37a0f9360c
+
+cpgcluster:
+  version: "2.0 (11/30/11)"   # as printed by the script
+  repo: https://github.com/bioinfoUGR/cpgcluster
+  commit: 248b42d4384368fe6823ceb5ef63a6d74ec87451
+  binary: repo/CpGcluster.pl
+  binary_sha256: 9013fae13d634127c1fb02799b3d6f8bf33aa8c7413adb739ac5e15dcab99d7a
+  env: envs/cpgcluster.yaml
+
+cpgifinder:
+  version: "commit 8ea67de (2020-01-21)"   # no releases or version string
+  repo: https://github.com/Jearce/CPGIFinder
+  commit: 8ea67decae617c3efc859338ca3bb568ef876f29
+  binary: repo/CPGIFinder.py
+  binary_sha256: e8af4c53a8e234aa131002912a886ac755e0a5d51aca9b228cfa9edd0a342167
+  env: envs/cpgifinder.yaml
+  status: included 2026-12-13 (added for evaluation 2026-12-12; kept, user decision)
+
+cpgprod:
+  version: "Linux binary dated 2001-09-07 (no version string)"
+  url: ftp://pbil.univ-lyon1.fr/pub/mol_phylogeny/cpgprod/CpGProD_Linux
+  binary: CpGProD_Linux
+  binary_sha256: 5fec382c39e3e8b4933db10cf6df41c96d0ab400e43363f831357a68a8db26d8
+  # 32-bit i386 ELF (libc.so.6, libm.so.6, GLIBC_2.0/2.1); needs a 32-bit
+  # loader and libc (Ubuntu: libc6-i386). Reproduces the authors' example
+  # output (example/example.CpG on the FTP site) byte for byte.
+  status: included 2026-12-13 (added for evaluation 2026-12-12; kept, user decision)
+
+cpgiscan:
+  version: "1.0"
+  url: https://github.com/jianzuoyi/CpGIScan/raw/931ce17cf15240692365a419b41b018a21bdb995/bin/cpgiscan-1.0-linux-x86_64.zip
+  commit: 931ce17cf15240692365a419b41b018a21bdb995
+  binary: cpgiscan
+  binary_sha256: 5f66ce6fe78bd684ba6ccc6ec8abc0110a294543c39a335ef231b878eefabc18
+
+marceelrf_cpg:
+  version: "0.3.1"
+  url: https://github.com/marceelrf/cpg/releases/download/v0.3.1/cpg-linux-x86_64
+  binary: cpg
+  binary_sha256: 2d3a0d80d10979d9aaa825dd9529963c04d99d44b70953b53c0109fa23837a42
+
+emboss:
+  version: "6.6.0.0"         # embossversion
+  source: bioconda emboss=6.6.0
+  env: envs/emboss.yaml
+  programs: [newcpgreport, cpgreport, cpgplot, newcpgseek]
+
+makecgi:
+  version: "1.0"             # only version still retrievable; 1.1 and 1.2 are linked from the archived page but not archived
+  url: http://web.archive.org/web/20100621091830id_/http://rafalab.jhsph.edu/CGI/makeCGI_1.0.tar.gz
+  sha256: 715c3248819f9dc6a241fe6fdb12723e08882bfebc0a43a690e1615f0d65cd5c
+  env: envs/makecgi.yaml
+  status: excluded 2026-12-12 (only available from the Internet Archive; user decision). Installs on R 4.4 with scripts/install_makecgi.sh, kept as a record

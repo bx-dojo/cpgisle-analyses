@@ -1,0 +1,7 @@
+CpGProD (begin..end, 1-based; length):
+gc_exactly_half 1999..3000 1002
+oe_exactly_0.6 1751..3250 1500
+one_window_500 2001..2500 500
+gc_exactly_half: as documented (>) []; inclusive (>=) [(1999, 3000)]
+oe_exactly_0.6: as documented (>) [(1752, 3249)]; inclusive (>=) [(1751, 3250)]
+one_window_500: as documented (>) []; inclusive (>=) [(2001, 2500)]

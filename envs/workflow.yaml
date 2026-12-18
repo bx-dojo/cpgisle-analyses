@@ -1,0 +1,13 @@
+# Snakemake and the shared command-line helpers used by the workflow.
+name: cpgm-workflow
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.12
+  - numpy=2
+  - snakemake-minimal=9
+  - hyperfine
+  - bedtools=2.31
+  - samtools=1.22
+  - htslib=1.22
+  - ucsc-fatotwobit
+  - ucsc-twobittofa

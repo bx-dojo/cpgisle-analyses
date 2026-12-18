@@ -1,0 +1,4 @@
+set	regions	bp	gc	cpg_per_kb	oe	median_gc	median_oe	frac_ggf	frac_takai_jones
+hs_liver	35325	68547478	0.5591	45.02	0.5760	0.5494	0.5151	0.3265	0.1725
+hs_testes	40697	83481185	0.5403	43.15	0.5912	0.5255	0.5400	0.2661	0.1148
+genome	24	2861327131	0.4090	9.86	0.2358	NA	NA	NA	NA

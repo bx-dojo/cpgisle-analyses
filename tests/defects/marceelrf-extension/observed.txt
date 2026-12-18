@@ -1,0 +1,4 @@
+seq_id	start	end	length	cg_count	gc_percent	obs_exp
+p01_single	1854	2936	1082	65	50.0000	0.9685
+cpgisle ggf (union of qualifying 200-bp windows):
+p01_single	1854	2455

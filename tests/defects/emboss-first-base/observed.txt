@@ -1,0 +1,8 @@
+FT   CpG island       665..996
+FT                    /size=332
+FT                    /Sum C+G=181
+FT                    /Percent CG=54.52
+FT                    /ObsExp=0.78
+first base of 665..996: C
+recomputed over 665..996 (length 332): Sum C+G=182 Percent CG=54.82 ObsExp=0.7663
+counts over 666..996, divided by length 332: Sum C+G=181 Percent CG=54.52 ObsExp=0.7755

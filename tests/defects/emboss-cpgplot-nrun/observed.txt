@@ -1,0 +1,6 @@
+newcpgreport:
+FT   CpG island       1928..2281
+FT   CpG island       2409..2762
+cpgplot:
+p08_nrun100	cpgplot	sequence_feature	1928	2762	.	+	.	ID=p08_nrun100.1
+N run (1-based): 2301 .. 2400

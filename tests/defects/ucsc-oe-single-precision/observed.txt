@@ -1,0 +1,6 @@
+cpg_lh (1-based start):
+chr5_56397516_56398365	 301	 549	 112	 CpG: 20	 73.5	 0.77	 0.60
+cpgisle detect ucsc (0-based):
+(none)
+island [300,549): length 249, C 83, G 100, CpG 20; exact obs/exp CpG*L/(C*G) = 3/5
+the same ratio rounded to single precision: 0.6000000238418579 (> 0.6: True)

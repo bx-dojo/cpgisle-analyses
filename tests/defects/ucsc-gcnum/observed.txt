@@ -1,0 +1,5 @@
+cpg_lh:
+chr21_44349604_44351365	 301	 1461	 1378	 CpG: 141	 75.5	 0.82	 0.90
+documented post-processing (gcNum is column 8):
+chr21_44349604_44351365	300	1461	CpG: 141	1161	141	877	24.3	75.5	0.90
+island [300,1461): length 1161, C+G 876

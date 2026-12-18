@@ -1,0 +1,9 @@
+CpGcluster.pl percentile 49 (1-based From..To): 2002 2146
+CpGcluster.pl percentile 50 (1-based From..To): 1982 2146
+cpgisle --distance-percentile 50 (0-based [start,end)): 2001 2146
+cpgisle --distance-percentile 53 (0-based [start,end)): 1981 2146
+66 distances (d = x[i+1] - x[i] - 1); sorted values at ranks 33, 34, 35: 16, 18, 19
+interpolated median: 17.0; distance between the CpGs at 0-based 1981 and 2001: 19
+seq	n_distances	script_threshold	interpolated	differ
+p06_len150	66	19	17	1
+rule reproduces CpGcluster.pl on 99 of 99 random sequences (seed 1)

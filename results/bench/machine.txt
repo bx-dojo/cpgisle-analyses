@@ -1,0 +1,7 @@
+date: 2026-12-16T20:11:11Z
+cpu: Intel(R) Core(TM) Ultra 7 255H, 16 logical cores
+memory: 30 GB
+kernel: Linux 7.0.0-44-generic
+governor: powersave
+on mains power: 1
+hyperfine: hyperfine 2.0.0

@@ -1,0 +1,4 @@
+with.dot: exit status 2
+with.dot: files: p01.fa 
+nodot: exit status 0
+nodot: files: p01.fa p01_p50_CpGcluster.txt p01_p50_CpGcluster.txt-log.txt 

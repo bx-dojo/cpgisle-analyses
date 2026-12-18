@@ -1,0 +1,21 @@
+# Exploratory runs of analysis 2 (reports/refsets.md, "Zebrafish without a
+# GC criterion"), approved 2026-12-18. Same layout as config/runs.yaml. They
+# are not part of analysis 1 nor of the main analysis-2 tables: each is a
+# cpgisle method with its published thresholds, except that the GC
+# criterion is switched off (--min-gc 0). Takai–Jones keeps its window
+# condition of at least 7 CpGs per 200 bp, so it still has a CpG density
+# floor; GGF without GC is o/e and length only.
+
+cpgisle.ggf_nogc:
+  tool: cpgisle
+  cmd: "{bin} detect ggf --min-gc 0 --mask none -q -t {threads} -f tsv {fa} -o {out}"
+  format: cpgisle_tsv
+  window: 200
+  criteria: {length: [">=", 200], oe: [">", 0.6]}
+  per_window: true
+cpgisle.takai_jones_nogc:
+  tool: cpgisle
+  cmd: "{bin} detect takai-jones --min-gc 0 --mask none -q -t {threads} -f tsv {fa} -o {out}"
+  format: cpgisle_tsv
+  window: 200
+  criteria: {length: [">=", 500], oe: [">=", 0.65]}

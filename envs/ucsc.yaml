@@ -1,0 +1,8 @@
+# UCSC utilities (not compared tools): bedGraphToBigWig checks that cpgisle's
+# bedGraph track is valid for the UCSC browser and IGV; bigBedToBed reads the
+# Human Methylation Atlas regions (analysis 2).
+name: cpgm-ucsc
+channels: [conda-forge, bioconda]
+dependencies:
+  - ucsc-bedgraphtobigwig=502
+  - ucsc-bigbedtobed=502

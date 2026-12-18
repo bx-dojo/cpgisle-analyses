@@ -1,0 +1,82 @@
+# Scripts
+
+Copied from cpgisle at tag `v0.3.1` (MIT, same author), 2026-12-10.
+
+## Ready to use (standard library Python, no cpgisle build needed)
+
+| script | what it does |
+|---|---|
+| `compare_regions.py LABEL A.bed B.bed [--header]` | one Markdown row: n A, n B, exact matches, A hit by B, B hit by A, bp Jaccard |
+| `score_islands.py SIZES TRUTH.bed PRED.bed [LABEL]` | per-base sensitivity, specificity, precision, F1, MCC; per-island recall and precision |
+| `compare_islands.py OURS THEIRS CHROM,...\|all` | cpgisle `-f ucsc` vs a UCSC `cpgIslandExt`-style table, column by column |
+| `compare_cpgcluster.py OURS.tsv CHROM=ORACLE.txt ...` | cpgisle `cpgcluster -f tsv` vs `CpGcluster.pl` tables (coordinates, CpG counts, p-values) |
+| `simulate_islands.py markov\|genome ...` | synthetic genomes with planted islands and a truth BED |
+
+Run them with `python3 -I` when they read downloaded files.
+
+## Written here (workflow helpers)
+
+| script | what it does |
+|---|---|
+| `install_tool.py TOOLS_YAML ID DEST` | download one pinned tool and verify its SHA-256 (`config/tools.yaml`) |
+| `normalize_output.py FORMAT RAW OUT` | convert a tool's native island output to one 0-based table with the values it printed |
+| `audit_islands.py FASTA RUNS OUTDIR RUN=TSV ...` | recompute every island from the sequence; check stated criteria, printed values, GGF and Takai–Jones window unions; pairwise bp Jaccard |
+| `summary_table.py SUMMARY JACCARD OUT.md` | Markdown rendering of the audit summary |
+| `make_probes.py OUTDIR [SEED]` | synthetic probes (exact-threshold blocks, lengths, gaps, N runs, edges, lowercase) |
+| `probe_table.py ...` | calls of every run on every probe next to the reference window unions |
+| `check_defects.sh [--record]` | rerun the minimal reproductions in `tests/defects/` |
+| `extract_region.py GENOME CHROM START END upper\|hardmask` | cut a region (0-based half-open) out of a FASTA for a minimal defect input |
+| `cpgcluster_rule.py thresholds\|predict\|check\|verify ...` | CpGcluster.pl's distance threshold rule (with its treatment of N runs), inferred from black-box runs; per-sequence threshold vs interpolated median; check of the rule against the script on random sequences (`check`) and on its output for a whole genome (`verify`) |
+| `cpgcluster_genome.py ...` | CpGcluster.pl (per sequence) and cpgisle `cpgcluster` on a whole genome, compared per sequence |
+| `cpgprod_definition.py FASTA CPGPROD_OUT` | CpGProD's documented definition computed independently (strict and inclusive thresholds), compared with its output |
+| `split_at_n.py IN.fa OUTDIR` | N-free uppercase pieces, one file each, for CPGIFinder |
+| `split_fasta_bytes.py IN.fa OUTDIR LIMIT` | parts smaller than LIMIT bytes, cut at record boundaries, for CpGProD (cannot open 2 GiB) |
+| `install_makecgi.sh R_BIN TARBALL LIB` | makeCGI 1.0 on current R (excluded tool; kept as a record of the install test) |
+
+## `refsets/`: analysis 2
+
+Called by the workflow targets `refsets` and `refsets_gcfree` (exploratory) (`results/refsets/`).
+
+| script | does |
+|---|---|
+| `refsets/acgt_bed.py GENOME.fa REGEX` | the scoring universe: non-N bases of the sequences matching REGEX (primary chromosomes) |
+| `refsets/prepare.py biocap NAME IN.bed.gz` / `hma IN.bed CELLTYPE...` | reference regions as `chrom start end set` (Bio-CAP sample; atlas sets `any`, `all` and per cell type) |
+| `refsets/score.py UNIVERSE REF OUT RUN=NORM...` | per-base and per-island scores of each run against each set (numpy interval arithmetic; agrees with `score_islands.py` on hg38 chr21) |
+| `refsets/composition.py GENOME.fa REF.bed REGEX` | GC, CpG per kb and CpG o/e of each reference set (pooled and median per region) against its genome, and the fraction of regions that as a whole meet the GGF and Takai–Jones criteria |
+| `refsets/summarize.py [--title T] [--coverage] [--celltypes CELLS.md LABEL=SCORES=COMP] [--composition LABEL=COMP=SET,...] OUT.md LABEL=SCORES=SET,...` | Markdown tables of the scores and compositions: main sets (`analysis2.main_sets`) and, for the supplement, MCC, island recall and composition of every atlas set; `--coverage` adds the fraction of the universe each run covers |
+
+## `validation/`: ported from `from-cpgisle/`
+
+Called by the workflow targets `validation` (hg38) and `species` (mm39,
+danRer11; `results/validation/`); each takes the pinned binaries and input
+paths as arguments and prints a Markdown report. `ucsc.sh` takes the
+assembly name for its heading from `ASM` (default hg38).
+
+| script | port of |
+|---|---|
+| `validation/ucsc.sh BIN CHROMS\|all WORKDIR MASKED UNMASKED INPUT...` | `validate_ucsc.sh` |
+| `validation/cpgcluster.sh BIN PERL CPGCLUSTER_PL WORKDIR CHROM=SEQ...` | `validate_cpgcluster.sh` |
+| `validation/window.sh BIN MARCEELRF_CPG CHROM UPPER.fa UNMASKED WORKDIR [GAPS]` | `validate_window.sh` |
+| `validation/hmm.sh BIN GENOME.fa MASKED UNMASKED WORKDIR THREADS BEDGRAPHTOBIGWIG [BW_HG38]` | `validate_hmm.sh` |
+| `validation/classify_ucsc.py GENOME_SOFT.fa OURS_SOFT MASKED OURS_NONE UNMASKED` | new: explains each island on one side only (sequence absent from the FASTA, exact obs/exp 3/5, other); TSV on stdout |
+
+## `from-cpgisle/`: to port
+
+The shell pipelines that produced the numbers in `docs/cpgisle-0.3.1/`. They
+assume the cpgisle repository layout (`$ROOT/Cargo.toml`, `validation/`,
+`target/release/cpgisle`) and will not run here as they are. Port them into
+the workflow: use the pinned cpgisle binary instead of `cargo build`, take
+paths from `config/`, and write to `data/`, `work/` and `results/`.
+
+| script | produced |
+|---|---|
+| `fetch_validation_data.sh` | hg38 FASTA and the UCSC CpG island tables (ported: rules `fetch_genome`, `fetch_chrom`, `fetch_ucsc_table`) |
+| `validate_ucsc.sh` | `validation/ucsc_m1.md` (ported: `validation/ucsc.sh`) |
+| `validate_cpgcluster.sh` | `validation/cpgcluster_m3.md` (ported: `validation/cpgcluster.sh`) |
+| `validate_window.sh` | `validation/window_m3.md` (ported: `validation/window.sh`) |
+| `validate_hmm.sh` | `validation/hmm_m7.md` (ported: `validation/hmm.sh`) |
+| `bench_tools.sh` | `BENCHMARKS.md` M8 (speed and agreement vs the other tools) |
+| `bench_genome.sh` | `BENCHMARKS.md` M2 (hg38 wall time, peak RSS, determinism) |
+
+Upstream copies keep evolving in `../cpgisle/scripts/`; these are frozen at
+0.3.1. If a helper is fixed in one place, fix it in the other.

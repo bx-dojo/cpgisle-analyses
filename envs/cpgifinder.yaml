@@ -1,0 +1,10 @@
+# Python and the packages CPGIFinder's README lists (numpy, pandas,
+# biopython), at versions released before its last commit (2020-01-21).
+# The script itself is cloned by the workflow (config/tools.yaml).
+name: cpgm-cpgifinder
+channels: [conda-forge]
+dependencies:
+  - python=3.8
+  - numpy=1.18
+  - pandas=1.0
+  - biopython=1.76

@@ -1,0 +1,4 @@
+p04_oe065	1931	2138	LENGTH=208; GCC=55.7; ObsCpG/ExpCpG=0.63; CpGNum=10; 
+p04_oe065	2139	2621	LENGTH=483; GCC=65; ObsCpG/ExpCpG=0.624; CpGNum=30; 
+cpgisle ggf (0-based, half-open):
+p04_oe065	1930	2723

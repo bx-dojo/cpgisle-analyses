@@ -1,0 +1,3 @@
+Length: 4600
+Length without Ns: 4700
+recomputed: length 4700, N 100, length without N 4600
