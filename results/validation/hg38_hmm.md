@@ -1,4 +1,4 @@
-cpgisle 0.3.1, 16 threads, 16 logical cores, Linux 7.0.0-44-generic
+cpgisle 0.3.2, 16 threads, 16 logical cores, Linux 7.0.0-44-generic
 
 # Simulation: markov (1763 planted islands, 100 Mb)
 
@@ -43,11 +43,11 @@ cpgisle 0.3.1, 16 threads, 16 logical cores, Linux 7.0.0-44-generic
 
 | run | wall time, peak RSS | islands |
 |---|---|---|
-| viterbi | 3.16 s, 2459 MB | 61777 |
-| posterior | 9.34 s, 2491 MB | 122616 |
-| viterbi + track | 12.84 s, 2777 MB | 61777 |
-| viterbi, unmasked | 4.33 s, 2614 MB | 87392 |
-| ucsc | 1.49 s, 2141 MB | 30476 |
+| viterbi | 3.09 s, 2451 MB | 61777 |
+| posterior | 8.85 s, 2491 MB | 122616 |
+| viterbi + track | 12.24 s, 2756 MB | 61777 |
+| viterbi, unmasked | 4.16 s, 2643 MB | 87392 |
+| ucsc | 1.41 s, 2155 MB | 30476 |
 
 Agreement with the UCSC tables (UCSC = reference):
 
@@ -63,13 +63,13 @@ bedGraphToBigWig: ok (105M bigWig)
 
 # Baum–Welch on hg38 (--mask soft, from Durbin)
 
-196.65 s, 2564 MB
+184.70 s, 2565 MB
 
  INFO Baum–Welch iteration 20: log-likelihood -1922601878.679663 (-1.31996619 per base); island length 216.2, background length 533.7
  INFO Baum–Welch iteration 21: log-likelihood -1922601727.366355 (-1.31996608 per base); island length 215.4, background length 531.0
  INFO Baum–Welch iteration 22: log-likelihood -1922601626.377341 (-1.31996601 per base); island length 214.7, background length 528.8
 
-# cpgisle 0.3.1 hmm-fit baum_welch params=embedded max_iterations=100 tolerance=1e-7 genome=hg38_genome_soft.fa mask=soft break_n=1000 pseudocount=1
+# cpgisle 0.3.2 hmm-fit baum_welch params=embedded max_iterations=100 tolerance=1e-7 genome=hg38_genome_soft.fa mask=soft break_n=1000 pseudocount=1
 # Baum–Welch converged after 22 iterations (gain below 1e-7 per base); last log-likelihood -1922601626.377341
 
 

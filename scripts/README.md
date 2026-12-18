@@ -26,7 +26,7 @@ Run them with `python3 -I` when they read downloaded files.
 | `probe_table.py ...` | calls of every run on every probe next to the reference window unions |
 | `check_defects.sh [--record]` | rerun the minimal reproductions in `tests/defects/` |
 | `extract_region.py GENOME CHROM START END upper\|hardmask` | cut a region (0-based half-open) out of a FASTA for a minimal defect input |
-| `cpgcluster_rule.py thresholds\|predict\|check\|verify ...` | CpGcluster.pl's distance threshold rule (with its treatment of N runs), inferred from black-box runs; per-sequence threshold vs interpolated median; check of the rule against the script on random sequences (`check`) and on its output for a whole genome (`verify`) |
+| `cpgcluster_rule.py thresholds\|predict\|check\|verify ...` | CpGcluster.pl's distance threshold rule (with its treatment of N runs), inferred from black-box runs; per-sequence threshold vs cpgisle 0.3.2's interpolated median (distances across N runs left out); check of the rule against the script on random sequences (`check`) and on its output for a whole genome (`verify`) |
 | `cpgcluster_genome.py ...` | CpGcluster.pl (per sequence) and cpgisle `cpgcluster` on a whole genome, compared per sequence |
 | `cpgprod_definition.py FASTA CPGPROD_OUT` | CpGProD's documented definition computed independently (strict and inclusive thresholds), compared with its output |
 | `split_at_n.py IN.fa OUTDIR` | N-free uppercase pieces, one file each, for CPGIFinder |

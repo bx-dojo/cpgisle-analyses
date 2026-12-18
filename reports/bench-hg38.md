@@ -1,7 +1,8 @@
 # Benchmarks: hg38 chr21, whole hg38 and cpgisle thread scaling
 
 Date: 2026-12-16. Branch `analysis/setup`. Tools as pinned in
-`config/tools.yaml`; commands as in `config/runs.yaml` (the runs of
+`config/tools.yaml` on that date, cpgisle 0.3.1 (not rerun with 0.3.2,
+pinned since 2026-12-18); commands as in `config/runs.yaml` (the runs of
 `reports/diff-chr21.md`). Machine (`results/bench/machine.txt`): Intel Core
 Ultra 7 255H, 16 logical cores, 30 GB RAM, Linux 7.0.0, CPU governor
 `powersave` (the default), on mains power. hyperfine 2.0.0.

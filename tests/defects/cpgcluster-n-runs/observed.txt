@@ -7,6 +7,6 @@ cpgisle internal_N (1-based From..To): 66-76 107-111 123-146 165-184
 cpgisle leading_A (1-based From..To): 60-69 97-110 135-139
 cpgisle leading_N (1-based From..To): 60-69 97-110 135-139
 internal_A	14	11	10.5	1
-internal_N	14	10	10.5	0
+internal_N	14	10	10	0
 leading_A	6	25	12.5	1
 leading_N	6	14	12.5	1
