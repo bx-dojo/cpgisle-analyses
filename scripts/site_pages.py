@@ -10,7 +10,8 @@ the mdBook in site/ (build: mdbook build site; the Pages workflow does both).
 
 Each page is its report with these changes only:
 - a note under the title naming the report, the commit and the cpgisle
-  version the numbers were measured with;
+  version the numbers were measured with (the pinned one unless PAGES
+  names another; none for a page without measurements);
 - the branch the work was done on ("Branch `analysis/...`.") is left out,
   and so are the sections in DROP_SECTIONS (work items, not results);
 - a backticked path that exists in the repository at that commit becomes a
@@ -23,7 +24,9 @@ import sys
 from pathlib import Path
 
 REPO = "https://github.com/bx-dojo/cpgisle-analyses"
-PAGES = [  # report, page, one line for the index
+PAGES = [  # report, page, one line for the index[, cpgisle version of its numbers: None for no measurements]
+    ("reports/tools.md", "tools.md",
+     "what each tool is, the method it implements, how it is run here, with links", None),
     ("reports/validation-hg38.md", "validation-hg38.md",
      "the pinned cpgisle release against the UCSC tables and the original tools on hg38"),
     ("reports/diff-chr21.md", "tools-hg38-chr21.md",
@@ -31,7 +34,7 @@ PAGES = [  # report, page, one line for the index
     ("reports/species-mm39-danRer11.md", "tools-mouse-zebrafish.md",
      "the same comparisons on mouse (mm39) and zebrafish (danRer11)"),
     ("reports/bench-hg38.md", "speed-memory.md",
-     "speed and memory on hg38 chr21 and the whole of hg38, and cpgisle's thread scaling"),
+     "speed and memory on hg38 chr21 and the whole of hg38, and cpgisle's thread scaling", "0.3.1"),
     ("reports/refsets.md", "reference-sets.md",
      "every tool against reference sets of non-methylated regions in human, mouse and zebrafish"),
 ]
@@ -84,7 +87,7 @@ def main():
 
     files = set(f for f in git("ls-files", "-z").split("\0") if f)
     dirs = {str(Path(*Path(f).parts[:i])) for f in files for i in range(1, len(Path(f).parts))}
-    pages = {src: page for src, page, _ in PAGES}
+    pages = {src: page for src, page, *_ in PAGES}
     tools = (root / "config/tools.yaml").read_text()
     version = re.search(r'^cpgisle:\n\s+version: "([^"]+)"', tools, re.M).group(1)
     short = commit[:7]
@@ -94,26 +97,29 @@ def main():
         "# Comparisons\n\n",
         f"These pages are the reports of [cpgisle-analyses]({REPO}), made at commit "
         f"[`{short}`]({REPO}/tree/{commit}). The numbers were measured with cpgisle "
-        f"{version} and the tool versions each page names; every number comes from the "
+        f"{version} (unless a page names another) and the tool versions each page names; "
+        "every number comes from the "
         "workflow and scripts there, and each page gives the commands that reproduce it. "
         "cpgisle's own documentation is at <https://bx-dojo.github.io/cpgisle/>.\n\n",
         "| page | what it holds |\n|---|---|\n",
     ]
-    for src, page, blurb in PAGES:
+    for src, page, blurb, *v in PAGES:
+        measured = v[0] if v else version
         text = (root / src).read_text()
         title, rest = text.split("\n", 1)
         rest = re.sub(r"Branch\s+`analysis/[^`]+`\.\s?", "", rest)
         rest = drop_sections(rest)
         rest = link_paths(rest, commit, files, dirs, pages)
         note = (f"\n> Made from [`{src}`]({REPO}/blob/{commit}/{src}) at commit "
-                f"[`{short}`]({REPO}/tree/{commit}) of cpgisle-analyses; measured with "
-                f"cpgisle {version}. Later releases of cpgisle or of the other tools may differ.\n")
+                f"[`{short}`]({REPO}/tree/{commit}) of cpgisle-analyses"
+                + (f"; measured with cpgisle {measured}" if measured else "")
+                + ". Later releases of cpgisle or of the other tools may differ.\n")
         (out / page).write_text(title + "\n" + note + rest)
         index.append(f"| [{title.lstrip('# ').strip()}]({page}) | {blurb} |\n")
     (out / "index.md").write_text("".join(index))
     summary = ["# Summary\n\n[Comparisons](index.md)\n\n"]
     summary += [f"- [{(root / src).read_text().split(chr(10), 1)[0].lstrip('# ').strip()}]({page})\n"
-                for src, page, _ in PAGES]
+                for src, page, *_ in PAGES]
     (out / "SUMMARY.md").write_text("".join(summary))
     print(f"{len(PAGES) + 1} pages and SUMMARY.md from {short} in {out}")
 
