@@ -10,10 +10,13 @@ repository started from an export of its state.
 ## State of the analyses
 
 All analyses agreed so far are done, reviewed by the user and merged.
+On 2026-12-18 all of them except `bench` were rerun with cpgisle 0.3.2
+(branch `analysis/cpgisle-0.3.2`, not yet reviewed or merged); only the
+`cpgcluster` results on assemblies with N runs changed (see open point 1).
 
 | report | analysis | status |
 |---|---|---|
-| `reports/validation-hg38.md` | the pinned cpgisle 0.3.1 against the UCSC tables and the original tools on hg38 | done 2026-12-16; every number of the cpgisle validation reproduces |
+| `reports/validation-hg38.md` | the pinned cpgisle against the UCSC tables and the original tools on hg38 | done 2026-12-16 with 0.3.1; every number of the cpgisle validation reproduces |
 | `reports/diff-chr21.md` | all installable tools on hg38 chr21 and 25 synthetic probes, islands audited against each tool's criteria | done 2026-12-10, extended to 2026-12-17 |
 | `reports/species-mm39-danRer11.md` | analysis 1 on mm39 and danRer11 | done 2026-12-17 |
 | `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16 |
@@ -21,8 +24,9 @@ All analyses agreed so far are done, reviewed by the user and merged.
 | `docs/DEFECTS.md` | 19 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 19 (2026-12-18, after the move) |
 
 Goal 3 of `CLAUDE.md` was decided on 2026-12-18: no further analyses for
-now; writing starts once the `cpgcluster` change (open point 1) is
-released in cpgisle and the analyses are rerun with it.
+now; writing starts once the `cpgcluster` change is released in cpgisle
+and the analyses are rerun with it. Both happened on 2026-12-18; the
+rerun waits for the user's review (open point 1).
 
 ## Decisions by the user (do not re-ask)
 
@@ -77,24 +81,33 @@ released in cpgisle and the analyses are rerun with it.
 
 ## Open points
 
-1. **Rerun with cpgisle 0.3.2.** The `cpgcluster` change (see Decisions)
-   is in cpgisle 0.3.2 (released 2026-12-18), pinned here on 2026-12-18
-   (approved by the user) and installed in `data/tools/cpgisle/`;
-   `scripts/check_defects.sh` gives `same` for all 19 with it. Not yet
-   rerun: the dry run of `validation diff probes species refsets
-   refsets_gcfree` has 445 jobs (every cpgisle run and its scoring;
-   CpGcluster.pl is not rerun, `scripts/cpgcluster_genome.py` reuses its
-   per-sequence outputs in `work/cpgcluster_genome/`). `bench` (29 jobs)
-   only if the user wants 0.3.2 timed. Ask before starting. Afterwards:
-   update `cpgcluster-median`, `cpgcluster-n-runs`, the reports and the
-   0.3.1 references in them. Until then every committed result is from
-   cpgisle 0.3.1.
+1. **Review the rerun with cpgisle 0.3.2** (branch
+   `analysis/cpgisle-0.3.2`). The `cpgcluster` change (see Decisions) is
+   in cpgisle 0.3.2 (released 2026-12-18), pinned here on 2026-12-18
+   (approved by the user). Rerun on 2026-12-18 with the user's approval:
+   `validation diff probes species refsets refsets_gcfree` (445 jobs,
+   56 min; CpGcluster.pl is not rerun, `scripts/cpgcluster_genome.py`
+   reuses its per-sequence outputs in `work/cpgcluster_genome/`), then
+   `scripts/cpgcluster_rule.py` changed so its interpolated median follows
+   0.3.2 and its tables recomputed (`-R cpgcluster_thresholds`, 34 jobs,
+   44 min). Logs: `work/logs/rerun-cpgisle-0.3.2.log`,
+   `work/logs/rerun-cpgcluster-thresholds-0.3.2.log`. Only the
+   `cpgcluster` results on assemblies with N runs changed, plus version
+   lines and the single-run HMM timings; `scripts/check_defects.sh` gives
+   `same` for all 19 (the `internal_N` threshold line of
+   `cpgcluster-n-runs` was rerecorded, 10.5 to 10). Updated:
+   `cpgcluster-median`, `cpgcluster-n-runs`, the reports, README.
+   `bench` stays on 0.3.1 (left out of the rerun as recommended on
+   2026-12-18; rerun only if the user asks). `docs/cpgisle-0.3.1/` stays as the snapshot the validation
+   was checked against; whether to add a 0.3.2 snapshot is not decided.
 2. **Making this repository public**, with the website. Steps: make it
    public; Settings > Pages > Source: GitHub Actions (possible only once
    public on the free plan); push or run the Pages workflow; in the cpgisle
    session, add a "Comparisons" link to bx-dojo.github.io/cpgisle-analyses/
    in cpgisle's book. Before that, check that no committed file holds a
-   personal detail or an absolute local path.
+   personal detail or an absolute local path. The user decided on
+   2026-12-18 to make it public only after `analysis/cpgisle-0.3.2` is
+   merged, so that the public results are those of 0.3.2.
 3. **Not run** (`reports/species-mm39-danRer11.md`, "Not run here"):
    CPGIFinder on the whole of mm39 and danRer11; timings outside hg38.
    Ask before adding either.

@@ -1,4 +1,4 @@
-# Validation of the pinned cpgisle 0.3.1 on hg38
+# Validation of the pinned cpgisle on hg38
 
 Date: 2026-12-16. Branch `analysis/setup`. cpgisle 0.3.1 release binary as
 pinned in `config/tools.yaml` (not built from source). Oracles as pinned there:
@@ -10,6 +10,12 @@ This is the first check of the analyses: the
 validation pipelines that produced `docs/cpgisle-0.3.1/validation/` were
 ported into the workflow (`scripts/validation/`, see `scripts/README.md`)
 and rerun here with the pinned binary.
+
+Rerun on 2026-12-18 with cpgisle 0.3.2, pinned since that day (branch
+`analysis/cpgisle-0.3.2`): every comparison gives the same result as with
+0.3.1, and only the version lines and the single-run timings in
+`results/validation/` changed (see Timings). The rest of this report
+describes the 0.3.1 run of 2026-12-16.
 
 ## Reproduce
 
@@ -70,6 +76,8 @@ uncompressed `hg38.fa` with `.fai`, page cache warm from the preceding steps).
 They are close to the snapshot: for example viterbi `--mask soft` 3.16 s
 and 2,459 MB (snapshot 2.96 s, 2,461 MB), `ucsc --mask soft` 1.49 s and
 2,141 MB (1.43 s, 2,284 MB), Baum–Welch 197 s and 2,564 MB (177 s, 2.5 GB).
+With 0.3.2 (rerun 2026-12-18) the same runs took 3.09 s and 2,451 MB,
+1.41 s and 2,155 MB, and 185 s and 2,565 MB.
 The snapshot ran on the same laptop under an older kernel. Neither run
 controlled for other load on the machine. Repeated timings with hyperfine are
 the next step and will replace these numbers in the manuscript.

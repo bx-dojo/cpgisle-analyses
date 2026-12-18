@@ -1,7 +1,8 @@
 # Differences among the installable tools: hg38 chr21 and synthetic probes
 
 Date: 2026-12-10. Branch `analysis/setup`. Tools as pinned in
-`config/tools.yaml` (cpgisle 0.3.1, UCSC `cpg_lh` SHA-256 `fb68bfca…`,
+`config/tools.yaml` (cpgisle 0.3.1; rerun with 0.3.2 on 2026-12-18, which
+left every table of this report unchanged; UCSC `cpg_lh` SHA-256 `fb68bfca…`,
 CpGIScan 1.0, marceelrf/cpg 0.3.1, EMBOSS 6.6.0.0, CpGcluster.pl 2.0;
 added 2026-12-12 and kept 2026-12-13: CpGProD (2001 Linux binary) and CPGIFinder
 (commit `8ea67de`)). makeCGI is excluded (see "Not run"). Machine: Intel Core Ultra 7

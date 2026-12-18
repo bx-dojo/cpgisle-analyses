@@ -30,8 +30,8 @@ Coordinates: 1-based inclusive when quoting a tool's own output; otherwise
 | [cpgiscan-split](#cpgiscan-split) | CpGIScan 1.0 | difference | one qualifying region reported as touching pieces, and partly missed | 2026-12-10 |
 | [marceelrf-runningsum](#marceelrf-runningsum) | marceelrf/cpg 0.3.1 | defect | `--algorithm runningsum` misses a clear 300-bp island; on chr21 no island ends with a CpG | 2026-12-10 |
 | [marceelrf-extension](#marceelrf-extension) | marceelrf/cpg 0.3.1 | difference | islands extend into CpG-poor flanks while the whole region still passes | 2026-12-10 |
-| [cpgcluster-median](#cpgcluster-median) | CpGcluster.pl 2.0 vs cpgisle 0.3.1 | open | "median" distance: the script takes a value one or two ranks above the median; whole hg38: 208 079 of 208 087 clusters identical, all differences on 8 non-primary contigs | 2026-12-10 |
-| [cpgcluster-n-runs](#cpgcluster-n-runs) | CpGcluster.pl 2.0 vs cpgisle 0.3.1 | open | the script leaves distances that span an N run (and the start term after a leading N) out of its percentile; danRer11 chr9: threshold 24 vs 25, 734 vs 866 clusters differ | 2026-12-17 |
+| [cpgcluster-median](#cpgcluster-median) | CpGcluster.pl 2.0 vs cpgisle 0.3.1, 0.3.2 | open | "median" distance: the script takes a value one or two ranks above the median; whole hg38: 208 079 of 208 087 clusters identical, all differences on 8 non-primary contigs; cpgisle keeps the median (decided 2026-12-18) | 2026-12-10 |
+| [cpgcluster-n-runs](#cpgcluster-n-runs) | CpGcluster.pl 2.0 vs cpgisle 0.3.1, 0.3.2 | open | the script leaves distances that span an N run (and the start term after a leading N) out of its percentile; danRer11 chr9 with cpgisle 0.3.1: threshold 24 vs 25, 734 vs 866 clusters differ; cpgisle 0.3.2 also leaves those distances out (chr9: all 6 453 identical) | 2026-12-17 |
 | [ucsc-oe-single-precision](#ucsc-oe-single-precision) | UCSC `cpg_lh` | defect | islands with obs/exp exactly 0.6 are reported, although the criterion is "> 0.6" | 2026-11-30 (cpgisle), reproduced 2026-12-11 |
 | [ucsc-gc50-text](#ucsc-gc50-text) | UCSC CpG Islands track | difference | the track description says GC "50% or greater"; `cpg_lh` and the tables use "> 50%" | 2026-11-30 (cpgisle), reproduced 2026-12-11 |
 | [ucsc-gcnum](#ucsc-gcnum) | UCSC CpG Islands tables | defect | `gcNum` is not the C+G count but is computed back from the GC percentage rounded to one decimal | 2026-11-30 (cpgisle), reproduced 2026-12-11 |
@@ -187,7 +187,8 @@ Coordinates: 1-based inclusive when quoting a tool's own output; otherwise
 
 ### cpgcluster-median
 
-- **Tools**: CpGcluster.pl 2.0 and cpgisle 0.3.1 `detect cpgcluster`.
+- **Tools**: CpGcluster.pl 2.0 and cpgisle 0.3.1 `detect cpgcluster`;
+  cpgisle 0.3.2 (pinned since 2026-12-18) gives the same result.
 - **Input**: `p06_len150` (a 150-bp CpG-rich block in 4.15 kb).
 - **Observed**: 66 CpG distances (`d = x[i+1] − x[i] − 1`), sorted values
   16, 18, 19 at ranks 33–35. CpGcluster.pl at percentile 50 joins the CpGs
@@ -225,35 +226,56 @@ Coordinates: 1-based inclusive when quoting a tool's own output; otherwise
   on a chromosome that starts with a telomere gap (`cpgcluster-n-runs`).
 - **Extent on hg38** (`bigZips/hg38.fa.gz`, 455 sequences, uppercased,
   p = 50; workflow targets `results/cpgcluster/hg38_thresholds.tsv` and
-  `results/cpgcluster/hg38_per_sequence.tsv`): on all 25 primary
+  `results/cpgcluster/hg38_per_sequence.tsv`; cpgisle 0.3.2, rerun
+  2026-12-18, with the same clusters as 0.3.1): on all 25 primary
   chromosomes (including chrM) the script's threshold equals the
   interpolated median, and both tools report the same 198 445 clusters with
-  identical coordinates. The thresholds differ on 100 of the 430 alt,
-  random and unplaced contigs (102 before the N-run treatment was known);
-  there both tools report 9 642 clusters, 9 634 identical, and the 8 that
-  differ are on 8 of those 100 contigs (none on the 330 contigs where the
-  thresholds agree). Whole assembly: 208 079 of 208 087 clusters identical.
+  identical coordinates. The thresholds differ on 102 of the 430 alt,
+  random and unplaced contigs (100 against the 0.3.1 median of all
+  distances); there both tools report 9 642 clusters, 9 634 identical, and
+  the 8 that differ are on 8 of those 102 contigs (none on the 328 contigs
+  where the thresholds agree). Whole assembly: 208 079 of 208 087 clusters identical.
   The rule accounts for all 208 087 of the script's clusters
   (`results/cpgcluster/hg38_rule_check.tsv`).
 - **Extent on mm39 and danRer11** (2026-12-17, same targets with `mm39`,
-  `danRer11`; `reports/species-mm39-danRer11.md`): mm39, 61 sequences:
-  123 642 of 123 643 clusters identical; the thresholds differ on 14
-  sequences (one primary, chrM, without effect on its clusters), the one
-  differing cluster is on `chrUn_GL456387v1`. danRer11, 1 923 sequences:
-  189 055 identical of 189 927 (CpGcluster.pl) and 190 060 (cpgisle); the
-  thresholds differ on 292 sequences, one of them primary (chr9, by the N
-  runs alone, `cpgcluster-n-runs`), and every sequence with a differing
-  cluster is among these 292. The rule accounts for every cluster of the
-  script on both assemblies (`results/cpgcluster/{mm39,danRer11}_rule_check.tsv`).
+  `danRer11`; rerun with cpgisle 0.3.2 on 2026-12-18;
+  `reports/species-mm39-danRer11.md`): mm39, 61 sequences: 123 642 of
+  123 643 clusters identical; the thresholds differ on 16 sequences (one
+  primary, chrM, without effect on its clusters), the one differing
+  cluster is on `chrUn_GL456378v1`. danRer11, 1 923 sequences: 189 775 of
+  189 927 clusters identical (both tools report 189 927); the thresholds
+  differ on 350 sequences, none of them primary, and the 77 sequences with
+  a differing cluster are all among these 350. With cpgisle 0.3.1: mm39
+  the same counts (thresholds differing on 14, the differing cluster on
+  `chrUn_GL456387v1`); danRer11 189 055 identical of 189 927
+  (CpGcluster.pl) and 190 060 (cpgisle), thresholds differing on 292,
+  among them chr9 by the N runs alone (`cpgcluster-n-runs`). The rule
+  accounts for every cluster of the script on both assemblies
+  (`results/cpgcluster/{mm39,danRer11}_rule_check.tsv`).
+- **Extent on hg19, mm9 and danRer7** (the Bio-CAP assemblies of
+  `reports/refsets.md`, `results/cpgcluster/{hg19,mm9,danRer7}_per_sequence.tsv`,
+  cpgisle 0.3.2): 203 655 of 203 663 clusters identical (cpgisle
+  203 664), 122 350 of 122 351, and 161 581 of 161 647 (cpgisle
+  161 640). The thresholds differ on 16, 3 and 370 sequences, the only
+  primary one chrM of mm9, and every sequence with a differing cluster is
+  among them. With 0.3.1 they also differed on danRer7 chr11 and chr15, by
+  the N runs alone.
 - **Decided 2026-12-18 by the user**: cpgisle keeps the interpolated median
   (the paper's word, an accepted convention). The script's index rule, with
   its start term, is not a median of the CpG distances and is not adopted;
   the remaining differences are reported as a difference in CpGcluster.pl.
   The treatment of N runs was decided separately (`cpgcluster-n-runs`).
+  cpgisle 0.3.2 keeps the interpolated median. Since the N runs no longer
+  raise it, 29 unplaced contigs of danRer11 and 30 of danRer7 that matched
+  with 0.3.1 now differ (14 and 22 sequences went the other way): on each,
+  the script's threshold is above the 0.3.2 median (compare `results/cpgcluster/danRer11_per_sequence.tsv`
+  with its version at commit `269f466`, which holds the 0.3.1 results).
 
 ### cpgcluster-n-runs
 
-- **Tools**: CpGcluster.pl 2.0 and cpgisle 0.3.1 `detect cpgcluster`.
+- **Tools**: CpGcluster.pl 2.0 and cpgisle 0.3.1 `detect cpgcluster`;
+  cpgisle 0.3.2 (pinned since 2026-12-18) gives the same clusters on these
+  inputs.
 - **Input**: two pairs of sequences that differ only in a run of 10 A
   versus 10 N, so the CpG positions and all distances `d_i` are identical
   (`tests/defects/cpgcluster-n-runs/`): `internal_A` / `internal_N`
@@ -281,12 +303,17 @@ Coordinates: 1-based inclusive when quoting a tool's own output; otherwise
   clusters, `results/cpgcluster/*_rule_check.tsv`).
 - **Extent**: on danRer11 chr9 (699 N runs, mostly 100 N; 986 247
   distances) the median (0-based rank 493 123) lies 266 ranks above the last distance of 24.
-  Without the 699 spanning distances the script's threshold is 24; cpgisle's
-  interpolated median of all distances is 25. CpGcluster.pl reports 6 453
-  clusters, cpgisle 6 585, 5 719 identical; cpgisle at
-  `--distance-percentile 49` reproduces all 6 453. This is the only primary
-  chromosome of the three assemblies where the N runs change the threshold;
-  they change it on 4 hg38, 9 mm39 and 156 danRer11 sequences in all.
+  Without the 679 distances that span an N run the script's threshold is
+  24; cpgisle 0.3.1's interpolated median of all distances is 25.
+  CpGcluster.pl reports 6 453 clusters, cpgisle 0.3.1 6 585, 5 719
+  identical; cpgisle 0.3.1 at `--distance-percentile 49` reproduces all
+  6 453. This is the only primary chromosome of the three assemblies where
+  the N runs change the threshold; they change it on 4 hg38, 9 mm39 and
+  156 danRer11 sequences in all. With cpgisle 0.3.2 (rerun 2026-12-18)
+  the median on chr9 is 24 and both tools report the same 6 453 clusters;
+  the thresholds now differ on no primary chromosome of hg38, mm39,
+  danRer11, hg19, mm9 or danRer7 except chrM of mm39 and mm9
+  (`cpgcluster-median`).
 - **The paper**: distances between consecutive CpGs "in the chromosome
   sequence"; assembly gaps are not mentioned. cpgisle's specification
   (ALGORITHMS §3) takes every distance between consecutive CpGs of a
@@ -304,8 +331,8 @@ Coordinates: 1-based inclusive when quoting a tool's own output; otherwise
   choice, its ALGORITHMS §3 and §7). Two records that differ only in
   10 A vs 10 N, with distances 5, 8, 5, 8, 30 (the 30 across the run):
   cpgisle 0.3.1 gives 21-52 for both, 0.3.2 gives 21-52 and 21-28 36-43
-  (1-based; threshold 8 and 6.5). The numbers above are from 0.3.1 until
-  the analyses are rerun with 0.3.2.
+  (1-based; threshold 8 and 6.5). The analyses were rerun with 0.3.2 on
+  2026-12-18 (Extent above, and `cpgcluster-median`).
 ### ucsc-oe-single-precision
 
 - **Tool**: UCSC `cpg_lh` (binary SHA-256 `fb68bfca…`, `config/tools.yaml`).
