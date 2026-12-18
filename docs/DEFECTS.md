@@ -295,12 +295,17 @@ Coordinates: 1-based inclusive when quoting a tool's own output; otherwise
 - **Decided 2026-12-18 by the user**: cpgisle will leave the distances
   across N runs out of the percentile. An N run of an assembly gap has a
   conventional length (100 N in danRer11), so a distance across it is not a
-  measured CpG distance. The change is made in the cpgisle session and needs
-  a new release; until the pin here is bumped, every number above is from
-  cpgisle 0.3.1. On danRer11 chr9 (679 of 986 247 distances cross an N run)
-  the interpolated median without them is 24, the script's threshold, against
-  25 with them (computed 2026-12-18 from `work/inputs/danRer11_genome.fa`;
-  not yet checked with a cpgisle build).
+  measured CpG distance. On danRer11 chr9 (679 of 986 247 distances cross
+  an N run) the interpolated median without them is 24, the script's
+  threshold, against 25 with them (computed 2026-12-18 from
+  `work/inputs/danRer11_genome.fa`). Released in cpgisle 0.3.2
+  (2026-12-18), pinned here the same day; CpGs with an N between them are
+  still joined when their distance is within the threshold (cpgisle's
+  choice, its ALGORITHMS §3 and §7). Two records that differ only in
+  10 A vs 10 N, with distances 5, 8, 5, 8, 30 (the 30 across the run):
+  cpgisle 0.3.1 gives 21-52 for both, 0.3.2 gives 21-52 and 21-28 36-43
+  (1-based; threshold 8 and 6.5). The numbers above are from 0.3.1 until
+  the analyses are rerun with 0.3.2.
 ### ucsc-oe-single-precision
 
 - **Tool**: UCSC `cpg_lh` (binary SHA-256 `fb68bfca…`, `config/tools.yaml`).

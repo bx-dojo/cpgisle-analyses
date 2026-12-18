@@ -77,13 +77,18 @@ released in cpgisle and the analyses are rerun with it.
 
 ## Open points
 
-1. **cpgisle `cpgcluster` change, decided 2026-12-18 (see Decisions):**
-   made in the cpgisle session, released there. Then, after the user
-   approves the bump: pin the new release in `config/tools.yaml`, rerun the
-   targets that use cpgisle (`validation`, `diff`, `probes`, `species`,
-   `refsets`, `refsets_gcfree`; `bench` only if the user wants the new
-   binary timed), update `cpgcluster-median`, `cpgcluster-n-runs` and the
-   reports. Until then the paper's numbers are not final for `cpgcluster`.
+1. **Rerun with cpgisle 0.3.2.** The `cpgcluster` change (see Decisions)
+   is in cpgisle 0.3.2 (released 2026-12-18), pinned here on 2026-12-18
+   (approved by the user) and installed in `data/tools/cpgisle/`;
+   `scripts/check_defects.sh` gives `same` for all 19 with it. Not yet
+   rerun: the dry run of `validation diff probes species refsets
+   refsets_gcfree` has 445 jobs (every cpgisle run and its scoring;
+   CpGcluster.pl is not rerun, `scripts/cpgcluster_genome.py` reuses its
+   per-sequence outputs in `work/cpgcluster_genome/`). `bench` (29 jobs)
+   only if the user wants 0.3.2 timed. Ask before starting. Afterwards:
+   update `cpgcluster-median`, `cpgcluster-n-runs`, the reports and the
+   0.3.1 references in them. Until then every committed result is from
+   cpgisle 0.3.1.
 2. **Making this repository public**, with the website. Steps: make it
    public; Settings > Pages > Source: GitHub Actions (possible only once
    public on the free plan); push or run the Pages workflow; in the cpgisle

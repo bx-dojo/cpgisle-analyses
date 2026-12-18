@@ -17,7 +17,7 @@ envbin() {  # bin directory of the Snakemake conda env built from envs/$1.yaml
     echo "conda env for envs/$1.yaml not found; run the workflow first" >&2; exit 1
 }
 T="$ROOT/data/tools"
-export CPGISLE="$T/cpgisle/cpgisle-v0.3.1-x86_64-unknown-linux-gnu/cpgisle"
+export CPGISLE="$T/cpgisle/cpgisle-v0.3.2-x86_64-unknown-linux-gnu/cpgisle"
 export CPG_LH="$T/cpg_lh/cpg_lh"
 export CPGISCAN="$T/cpgiscan/cpgiscan"
 export MARCEELRF="$T/marceelrf_cpg/cpg"

@@ -3,11 +3,13 @@
 # Retrieved and checked on 2026-12-10 unless a date says otherwise.
 
 cpgisle:
-  version: "0.3.1"
-  url: https://github.com/bx-dojo/cpgisle/releases/download/v0.3.1/cpgisle-v0.3.1-x86_64-unknown-linux-gnu.tar.gz
-  checksums_url: https://github.com/bx-dojo/cpgisle/releases/download/v0.3.1/SHA256SUMS
-  binary: cpgisle-v0.3.1-x86_64-unknown-linux-gnu/cpgisle
-  binary_sha256: 98e7a478ffbd67ce82bddd3599c68fa9b78bb57debabf01586a6fff851a0daff
+  version: "0.3.2"            # bumped from 0.3.1 on 2026-12-18 (user decision; docs/HANDOFF.md)
+  url: https://github.com/bx-dojo/cpgisle/releases/download/v0.3.2/cpgisle-v0.3.2-x86_64-unknown-linux-gnu.tar.gz
+  checksums_url: https://github.com/bx-dojo/cpgisle/releases/download/v0.3.2/SHA256SUMS
+  binary: cpgisle-v0.3.2-x86_64-unknown-linux-gnu/cpgisle
+  binary_sha256: c0c996e9b3358a4704724fa6432701933ec913c7f6c0adf4e37507d43f99b825
+  # retrieved and checked on 2026-12-18: tarball SHA-256 ebca9be3… matches
+  # SHA256SUMS; `cpgisle --version` prints "cpgisle 0.3.2".
 
 cpg_lh:
   version: none            # unversioned UCSC binary; identified by checksum
