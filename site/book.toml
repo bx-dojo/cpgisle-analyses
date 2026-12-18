@@ -1,0 +1,22 @@
+# Website of the analyses (mdBook, https://rust-lang.github.io/mdBook/),
+# served at https://bx-dojo.github.io/cpgisle-analyses/. The chapters in
+# src/ are generated from reports/ by scripts/site_pages.py (not committed);
+# build: python3 -I scripts/site_pages.py site/src && mdbook build site.
+# The settings follow cpgisle's own book (bx-dojo/cpgisle, book/book.toml).
+
+[book]
+title = "cpgisle comparisons"
+description = "cpgisle compared with the original CpG island tools and with reference sets of non-methylated regions"
+authors = ["Takaya Saito"]
+language = "en"
+
+[build]
+build-dir = "../work/site-html"
+create-missing = false
+
+[output.html]
+site-url = "/cpgisle-analyses/"
+git-repository-url = "https://github.com/bx-dojo/cpgisle-analyses"
+default-theme = "light"
+preferred-dark-theme = "navy"
+no-section-label = true

@@ -1,0 +1,57 @@
+name: Pages
+
+# Builds the website of the analyses (mdBook, site/) from the reports
+# (scripts/site_pages.py) and deploys it to GitHub Pages whenever main
+# changes. Repository setting needed once: Settings > Pages > Source:
+# GitHub Actions (Pages needs a public repository on the free plan).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Skipped while the repository is private (no Pages on the free plan).
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # site_pages.py checks that HEAD is on a remote branch
+      - name: Install mdBook
+        env:
+          MDBOOK_VERSION: v0.5.4  # as in bx-dojo/cpgisle
+          MDBOOK_SHA256: 3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7
+        run: |
+          set -euo pipefail
+          bin="$HOME/.local/bin"; mkdir -p "$bin"; cd "$RUNNER_TEMP"
+          f="mdbook-${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          curl -sSfLO "https://github.com/rust-lang/mdBook/releases/download/${MDBOOK_VERSION}/$f"
+          echo "${MDBOOK_SHA256}  $f" | sha256sum -c -
+          tar xzf "$f" -C "$bin"
+          echo "$bin" >> "$GITHUB_PATH"
+      - run: python3 -I scripts/site_pages.py site/src
+      - run: mdbook build site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: work/site-html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -5,7 +5,8 @@ Usage: python3 -I scripts/site_pages.py OUTDIR
 
 Run in a clean clone of https://github.com/bx-dojo/cpgisle-analyses whose
 HEAD is pushed: every page links its files to that commit. OUTDIR receives
-index.md and one page per report in PAGES, as plain Markdown for mdBook.
+index.md, one page per report in PAGES and SUMMARY.md, the chapter list of
+the mdBook in site/ (build: mdbook build site; the Pages workflow does both).
 
 Each page is its report with these changes only:
 - a note under the title naming the report, the commit and the cpgisle
@@ -94,7 +95,8 @@ def main():
         f"These pages are the reports of [cpgisle-analyses]({REPO}), made at commit "
         f"[`{short}`]({REPO}/tree/{commit}). The numbers were measured with cpgisle "
         f"{version} and the tool versions each page names; every number comes from the "
-        "workflow and scripts there, and each page gives the commands that reproduce it.\n\n",
+        "workflow and scripts there, and each page gives the commands that reproduce it. "
+        "cpgisle's own documentation is at <https://bx-dojo.github.io/cpgisle/>.\n\n",
         "| page | what it holds |\n|---|---|\n",
     ]
     for src, page, blurb in PAGES:
@@ -109,7 +111,11 @@ def main():
         (out / page).write_text(title + "\n" + note + rest)
         index.append(f"| [{title.lstrip('# ').strip()}]({page}) | {blurb} |\n")
     (out / "index.md").write_text("".join(index))
-    print(f"{len(PAGES) + 1} pages from {short} in {out}")
+    summary = ["# Summary\n\n[Comparisons](index.md)\n\n"]
+    summary += [f"- [{(root / src).read_text().split(chr(10), 1)[0].lstrip('# ').strip()}]({page})\n"
+                for src, page, _ in PAGES]
+    (out / "SUMMARY.md").write_text("".join(summary))
+    print(f"{len(PAGES) + 1} pages and SUMMARY.md from {short} in {out}")
 
 
 if __name__ == "__main__":

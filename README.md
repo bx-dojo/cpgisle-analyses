@@ -6,6 +6,10 @@ the original tools and with experimentally defined reference sets. They
 support a paper in preparation. Every number in the reports comes from the
 workflow and scripts here.
 
+Website: <https://bx-dojo.github.io/cpgisle-analyses/>, the reports as
+pages, built from this repository by `.github/workflows/pages.yml`
+(`scripts/site_pages.py`, `site/`).
+
 ## Reports
 
 Analysis 1: cpgisle compared with the original tools.

@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 .Rhistory
 .RData
+/site/src/
