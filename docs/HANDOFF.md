@@ -15,7 +15,7 @@ On 2026-12-18 all of them except `bench` were rerun with cpgisle 0.3.2
 `main` on 2026-12-18); only the `cpgcluster` results on assemblies with N
 runs changed (see open point 1). On 2026-12-19 no result of any analysis
 changed; the pages and documents did (all merged into `main` and pushed,
-last merge `e99d5e6`, site rebuilt):
+last merge `a851db4`, site rebuilt):
 - tools page (`reports/tools.md`): tables of the methods per tool and of
   the tools not compared, the four rules for inclusion with a reason per
   tool, and the input and output formats of each tool (tested by
@@ -29,7 +29,8 @@ last merge `e99d5e6`, site rebuilt):
 - validation page: the reasons for the datasets, and results in one
   section per method, each with a compact table, notes and the reasons for
   the differences per tool; what the planted islands of the simulated
-  genomes are.
+  genomes are;
+- website menu: short names (see Decisions).
 
 | report | analysis | status |
 |---|---|---|
@@ -160,6 +161,11 @@ rerun is merged, so the evidence for writing is complete.
   scores measure agreement with UCSC's definition. Use the same pattern
   (short cells, details in the text, grouped by method) for other pages
   when their tables get long.
+- **2026-12-19, short menu names on the website.** Each page has a menu
+  name in `PAGES` of `scripts/site_pages.py` (Tools, Validation on hg38,
+  hg38 chr21 and probes, Mouse and zebrafish, Speed and memory, Reference
+  sets); page titles and the index keep the reports' full titles. A new
+  report added to the site gets a short menu name the same way.
 - **2026-12-19, other tools' own methods in cpgisle.** Asked whether
   cpgisle should reproduce marceelrf/cpg, EMBOSS and CpGProD: none is
   reproduced exactly today; implementing them was not recommended
