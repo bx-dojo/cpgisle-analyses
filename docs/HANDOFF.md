@@ -13,20 +13,30 @@ All analyses agreed so far are done, reviewed by the user and merged.
 On 2026-12-18 all of them except `bench` were rerun with cpgisle 0.3.2
 (branch `analysis/cpgisle-0.3.2`, reviewed by the user and merged into
 `main` on 2026-12-18); only the `cpgcluster` results on assemblies with N
-runs changed (see open point 1). On 2026-12-19 only the tools page and
-the tool inventory changed: the tables of methods and of tools not
-compared, the rules for inclusion, and makeCGI tried and not included
-(merges `8bae9c6` and `d562a68`, pushed; no result of any analysis
-changed, `scripts/check_defects.sh` gives `same` for all 19).
+runs changed (see open point 1). On 2026-12-19 no result of any analysis
+changed; the pages and documents did (all merged into `main` and pushed,
+last merge `8363e3d`, site rebuilt):
+- tools page (`reports/tools.md`): tables of the methods per tool and of
+  the tools not compared, the four rules for inclusion with a reason per
+  tool, and the input and output formats of each tool (tested by
+  `scripts/format_probe.py`, `results/formats/inputs.tsv`);
+- makeCGI tried on hg38 chr21 and the probes and not included (merge
+  `8bae9c6`, reverted by `d562a68`);
+- a new defect, `ucsc-iupac-shift` (20 entries, `scripts/check_defects.sh`
+  gives `same` for all 20);
+- every report: comparisons between cpgisle versions moved into a final
+  "Version checks" section, which the website leaves out;
+- validation page: the reasons for the datasets, a compact results table
+  with notes, and a section "Why they differ".
 
 | report | analysis | status |
 |---|---|---|
-| `reports/validation-hg38.md` | the pinned cpgisle against the UCSC tables and the original tools on hg38 | done 2026-12-16 with 0.3.1, rerun with 0.3.2 on 2026-12-18 (same results); page rewritten 2026-12-19 |
+| `reports/validation-hg38.md` | the pinned cpgisle against the UCSC tables and the original tools on hg38 | done 2026-12-16 with 0.3.1, rerun with 0.3.2 on 2026-12-18 (same results); page restructured 2026-12-19 |
 | `reports/diff-chr21.md` | all installable tools on hg38 chr21 and 25 synthetic probes, islands audited against each tool's criteria | done 2026-12-10, extended to 2026-12-17 |
 | `reports/species-mm39-danRer11.md` | analysis 1 on mm39 and danRer11 | done 2026-12-17 |
 | `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16 |
 | `reports/refsets.md` | analysis 2: every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18 |
-| `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `ucsc-iupac-shift` added; branch `analysis/tools-formats`) |
+| `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `ucsc-iupac-shift` added) |
 
 Goal 3 of `CLAUDE.md` was decided on 2026-12-18: no further analyses for
 now; writing starts once the `cpgcluster` change is released in cpgisle
@@ -135,6 +145,20 @@ rerun is merged, so the evidence for writing is complete.
   `scripts/format_probe.py` (`results/formats/inputs.tsv`): file formats
   and the letters each tool accepts. It found `ucsc-iupac-shift`; none of
   the six assemblies used contains an IUPAC code other than N.
+- **2026-12-19, layout of the validation page.** Inputs table without
+  reasons; the reason for each dataset in the text below it ("Why these
+  datasets"). Results table: check, cpgisle algorithm, compared with,
+  data, and a short result; the numbers in numbered notes under the table,
+  and a section "Why they differ" with the explanation of each difference.
+  Use the same pattern (short cells, details in the text) for other
+  tables when they get long.
+- **2026-12-19, other tools' own methods in cpgisle.** Asked whether
+  cpgisle should reproduce marceelrf/cpg, EMBOSS and CpGProD: none is
+  reproduced exactly today; implementing them was not recommended
+  (marceelrf/cpg has no published method of its own, EMBOSS's window
+  procedure is described in one sentence and its output carries defects,
+  CpGProD's documented thresholds give 565 of its 1 256 chr21 islands). No
+  change was asked for; it would be a decision for the cpgisle session.
 
 ## Open points
 
