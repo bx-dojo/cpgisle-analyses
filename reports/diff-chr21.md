@@ -132,11 +132,14 @@ are planted at 2 000 (most probes) in background with 40% GC and O/E ≈ 0.25.
 
 ## Not run
 
-- **makeCGI**: excluded (2026-12-12): only version 1.0 (2008) can still be
-  downloaded, from the Internet Archive (`docs/TOOLS.md`).
+- **makeCGI**: excluded on 2026-12-12 (only version 1.0, 2008, can still
+  be downloaded, from the Internet Archive) and again on 2026-12-19 after a
+  trial: it runs on current R only with changes of ours (`reports/tools.md`,
+  "Checked, not compared").
 - **Web tools** (CpG Island Searcher, MethPrimer, gCluster, the CpGProD web
-  form; not tested): to be probed with the inputs above if the differences
-  warrant it (decision 2026-12-10: installable tools first).
+  form; not tested): installable tools only (decision 2026-12-10; reasons
+  and the status of each on 2026-12-19 in `reports/tools.md`, "Checked, not
+  compared").
 
 ## Open for cpgisle
 

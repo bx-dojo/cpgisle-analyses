@@ -220,23 +220,48 @@ method. Related entries: `cpgifinder-n-lowercase`,
 
 ## Checked, not compared
 
-Tools that were looked for but are not in the comparison. Status checked
-on 2026-12-19 (HTTP requests and the GitHub API); the first check, on
-2026-12-10, is in `docs/TOOLS.md`. Until 2026-12-19, tools available
-only from the Internet Archive were left out. On 2026-12-19 such tools
-were reconsidered, if their setup could be documented; makeCGI was tried
-and not included, since it runs on current R only with changes of ours
-(user decision, 2026-12-19).
+Tools that were looked for but are not in the comparison, and why. Status
+checked on 2026-12-19 (HTTP requests and the GitHub API); the first check,
+on 2026-12-10, is in `docs/TOOLS.md`.
+
+### What a tool needs to be compared
+
+1. **It can be obtained**: a download from a working site, a package
+   repository, or the Internet Archive.
+2. **It runs as distributed** on current software. Documented installation
+   steps and preparation of the input are allowed; changes to the tool's
+   code, or to the language runtime it needs, are not, since most users
+   could not repeat them. Within this rule: CpGProD's 2001 binary runs with
+   the system's 32-bit C library, and CPGIFinder gets its input split at N
+   runs, since it stops at the first N (both described above). Outside it:
+   makeCGI.
+3. **It is a program, not a web form.** A web form cannot be pinned to a
+   version, run on the same machine as the other tools, given whole
+   genomes, or timed (decision of 2026-12-10: installable tools first).
+4. **It detects islands itself**, and is not covered by a tool already
+   compared: precomputed island sets, wrappers of another tool, and
+   generalizations of a method that is compared through its authors' own
+   program are left out.
+
+Until 2026-12-19 tools available only from the Internet Archive were left
+out; since then they meet rule 1. makeCGI was then tried on hg38 chr21 and
+the synthetic probes and not included (rule 2; user decision,
+2026-12-19).
 
 | tool | method | where it can be obtained | status on 2026-12-19 | why not compared |
 |---|---|---|---|---|
-| makeCGI | [Wu et al. (2010)](#wu-et-al-2010) | version 1.0 (2008) from the Internet Archive ([page of 2015-08-12](http://web.archive.org/web/20150812225631/http://rafalab.jhsph.edu:80/CGI/)) | the original page `rafalab.jhsph.edu/CGI/` presents a TLS certificate for `biostat.jhsph.edu`; `bioconductor.org/packages/makeCGI/` leads to Bioconductor's list of removed packages, which does not name it; the package needs two build-time additions to install on R 4.4 (`scripts/install_makecgi.sh`), and to run it needs a substitute for an R routine removed in R 3.0.0 (trial of 2026-12-19, `docs/TOOLS.md`) | excluded on 2026-12-12 (available only from the Internet Archive) and again on 2026-12-19 after the trial (runs on current R only with changes of ours) |
-| CgiHunter (Bock et al.) | | no download found | the host `cgihunter.bioinf.mpi-inf.mpg.de` does not resolve; the Internet Archive holds the front page only ([2019](https://web.archive.org/web/2019/https://cgihunter.bioinf.mpi-inf.mpg.de/)) | not obtainable |
-| CpGIE | sliding window | no download found | `bioinfo.hku.hk/cpgieintro.html` returns HTTP 404 | not obtainable |
-| gCluster | [CpGcluster](#cpgcluster-hackenberg-et-al-2006), generalized to any DNA word | its page, `bioinfo2.ugr.es/gCluster/` | over HTTPS the page presents an expired TLS certificate; over HTTP it returns 500 (HTTP 200 on 2026-12-10) | not reachable |
-| GenomeCluster | [CpGcluster](#cpgcluster-hackenberg-et-al-2006), generalized to any DNA word | [bioinfoUGR/genomecluster](https://github.com/bioinfoUGR/genomecluster) (Java) | last commit 2014-08-29; no license file | not run; the CpGcluster method is compared through CpGcluster.pl, the authors' own script |
-| CpG-Islander | uses makeCGI | [bioinf/CpG-Islander](https://github.com/bioinf/CpG-Islander) (R scripts, GPL-2.0) | last commit 2014-02-27 | depends on makeCGI |
-| CpGislandDB | precomputed CpGcluster islands (a database, not a tool) | `http://bioinfo2.ugr.es/CpGislandDB/` | HTTP 500 | not a tool, and not reachable |
+| makeCGI | [Wu et al. (2010)](#wu-et-al-2010) | version 1.0 (2008) from the Internet Archive ([page of 2015-08-12](http://web.archive.org/web/20150812225631/http://rafalab.jhsph.edu:80/CGI/)) | the original page `rafalab.jhsph.edu/CGI/` presents a TLS certificate for `biostat.jhsph.edu`; `bioconductor.org/packages/makeCGI/` leads to Bioconductor's list of removed packages, which does not name it | rule 2: on R 4.4 it installs only with two additions to the package (`scripts/install_makecgi.sh`), and it runs only with a substitute for an R routine removed in R 3.0.0 (trial of 2026-12-19, `docs/TOOLS.md`) |
+| CgiHunter (Bock et al.) | | no download found | the host `cgihunter.bioinf.mpi-inf.mpg.de` does not resolve; the Internet Archive holds the front page only ([2019](https://web.archive.org/web/2019/https://cgihunter.bioinf.mpi-inf.mpg.de/)) | rule 1: not obtainable |
+| CpGIE | sliding window | no download found | `bioinfo.hku.hk/cpgieintro.html` returns HTTP 404 | rule 1: not obtainable |
+| CpG Island Searcher (Takai and Jones) | [Takai–Jones](#takai-and-jones-2002) | its web form, `cpgislands.usc.edu` | over HTTP it redirects to HTTPS, where the TLS handshake fails (`unrecognized name`) | rule 3: a web form, and not reachable; the Takai–Jones criteria are compared through cpgisle, CpGIScan and marceelrf/cpg |
+| MethPrimer | CpG island prediction beside primer design (method not checked) | its web form, `www.urogene.org/methprimer/`, which redirects to <https://methprimer.com/> | the page answers (HTTP 200) and offers "CpG island Prediction"; no download found on it | rule 3: a web form |
+| gCluster | [CpGcluster](#cpgcluster-hackenberg-et-al-2006), generalized to any DNA word | its web form, `bioinfo2.ugr.es/gCluster/` | over HTTPS the page presents an expired TLS certificate; over HTTP it returns 500 (HTTP 200 on 2026-12-10) | rule 3: a web form, and not reachable |
+| GenomeCluster | [CpGcluster](#cpgcluster-hackenberg-et-al-2006), generalized to any DNA word | [bioinfoUGR/genomecluster](https://github.com/bioinfoUGR/genomecluster) (Java) | last commit 2014-08-29; no license file | rule 4: the CpGcluster method is compared through CpGcluster.pl, the authors' own script |
+| CpG-Islander | uses makeCGI | [bioinf/CpG-Islander](https://github.com/bioinf/CpG-Islander) (R scripts, GPL-2.0) | last commit 2014-02-27 | rule 4: a wrapper of makeCGI, which is not compared (rule 2) |
+| CpGislandDB | precomputed CpGcluster islands | `http://bioinfo2.ugr.es/CpGislandDB/` | HTTP 500 | rule 4: a database, not a tool; also not reachable |
+
+CpGProD also has a web server, which its page describes as "useful for a
+small dataset"; CpGProD is compared through its standalone binary.
 
 ## Software used to run the comparisons
 

@@ -105,9 +105,13 @@ Notes:
 
 ## Checked, not in the comparison
 
-Rechecked on 2026-12-19: `reports/tools.md`, "Checked, not compared"
+Rechecked on 2026-12-19: `reports/tools.md`, "Checked, not compared",
+which also states the rules for inclusion and the reason for each tool
 (CgiHunter's host no longer resolves; gCluster's page presents an expired
-TLS certificate and returns HTTP 500 over HTTP).
+TLS certificate and returns HTTP 500 over HTTP). Web tools first checked
+on 2026-12-19: CpG Island Searcher (`cpgislands.usc.edu`, TLS handshake
+fails) and MethPrimer (`www.urogene.org/methprimer/` redirects to
+`methprimer.com`, which answers).
 
 | tool | status on 2026-12-10 | link |
 |---|---|---|
