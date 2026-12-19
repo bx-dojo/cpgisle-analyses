@@ -91,6 +91,13 @@ rerun is merged, so the evidence for writing is complete.
   example scripts in the archived test tarballs (`test-celegans.tgz`,
   `test-ecoli.tgz`), as usage documentation; the package's R and C source
   stays unread.
+- **2026-12-19, makeCGI not included.** After the trial (run on hg38
+  chr21 and the probes, briefly merged and pushed as `8bae9c6`, then
+  reverted) the user decided against it: a tool that runs on current
+  software only with changes of ours (here a substitute for an R routine
+  removed in R 3.0.0) is one most users could not run. The analyses do
+  not aim to rebuild tools that are no longer maintained. Facts of the
+  trial: `docs/TOOLS.md`.
 
 ## Open points
 

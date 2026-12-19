@@ -223,12 +223,14 @@ method. Related entries: `cpgifinder-n-lowercase`,
 Tools that were looked for but are not in the comparison. Status checked
 on 2026-12-19 (HTTP requests and the GitHub API); the first check, on
 2026-12-10, is in `docs/TOOLS.md`. Until 2026-12-19, tools available
-only from the Internet Archive were left out; such a tool can be compared
-if its setup can be documented, which is being tried for makeCGI.
+only from the Internet Archive were left out. On 2026-12-19 such tools
+were reconsidered, if their setup could be documented; makeCGI was tried
+and not included, since it runs on current R only with changes of ours
+(user decision, 2026-12-19).
 
 | tool | method | where it can be obtained | status on 2026-12-19 | why not compared |
 |---|---|---|---|---|
-| makeCGI | [Wu et al. (2010)](#wu-et-al-2010) | version 1.0 (2008) from the Internet Archive ([page of 2015-08-12](http://web.archive.org/web/20150812225631/http://rafalab.jhsph.edu:80/CGI/)) | the original page `rafalab.jhsph.edu/CGI/` presents a TLS certificate for `biostat.jhsph.edu`; `bioconductor.org/packages/makeCGI/` leads to Bioconductor's list of removed packages, which does not name it; the package needs two build-time additions to install on R 4.4 (`scripts/install_makecgi.sh`) | excluded on 2026-12-12 (available only from the Internet Archive); a trial on hg38 chr21 and the synthetic probes was started on 2026-12-19 |
+| makeCGI | [Wu et al. (2010)](#wu-et-al-2010) | version 1.0 (2008) from the Internet Archive ([page of 2015-08-12](http://web.archive.org/web/20150812225631/http://rafalab.jhsph.edu:80/CGI/)) | the original page `rafalab.jhsph.edu/CGI/` presents a TLS certificate for `biostat.jhsph.edu`; `bioconductor.org/packages/makeCGI/` leads to Bioconductor's list of removed packages, which does not name it; the package needs two build-time additions to install on R 4.4 (`scripts/install_makecgi.sh`), and to run it needs a substitute for an R routine removed in R 3.0.0 (trial of 2026-12-19, `docs/TOOLS.md`) | excluded on 2026-12-12 (available only from the Internet Archive) and again on 2026-12-19 after the trial (runs on current R only with changes of ours) |
 | CgiHunter (Bock et al.) | | no download found | the host `cgihunter.bioinf.mpi-inf.mpg.de` does not resolve; the Internet Archive holds the front page only ([2019](https://web.archive.org/web/2019/https://cgihunter.bioinf.mpi-inf.mpg.de/)) | not obtainable |
 | CpGIE | sliding window | no download found | `bioinfo.hku.hk/cpgieintro.html` returns HTTP 404 | not obtainable |
 | gCluster | [CpGcluster](#cpgcluster-hackenberg-et-al-2006), generalized to any DNA word | its page, `bioinfo2.ugr.es/gCluster/` | over HTTPS the page presents an expired TLS certificate; over HTTP it returns 500 (HTTP 200 on 2026-12-10) | not reachable |

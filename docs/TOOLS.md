@@ -43,11 +43,21 @@ Notes:
   and an empty `R_ext/RConverters.h` on the include path (its C code
   includes this header, which current R no longer ships; observed from the
   compiler error). gcc 16 compiles it without warnings, so nothing from that
-  header is used, and the package loads (49 objects). Not run yet: the
-  archived README (2010 snapshot) describes three steps (`count.CG`,
-  `calc.postprob`, `makeCGI`) configured through `.CGIoptions`, but the
-  settings are documented only in the example scripts of `test-celegans.tgz`
-  and `test-ecoli.tgz`. The 2010 snapshot of the page lists precomputed
+  header is used, and the package loads (49 objects). The archived README
+  (2010 snapshot) describes three steps (`count.CG`, `calc.postprob`,
+  `makeCGI`) configured through `.CGIoptions`; the settings are documented
+  only in the example scripts of `test-celegans.tgz` and `test-ecoli.tgz`.
+  Trial of 2026-12-19 (hg38 chr21 and the probes, outside the workflow):
+  the README and both example tarballs were retrieved from the Internet
+  Archive. `count.CG` stops on R 4.4.3 with `"R_tabulate" not available
+  for .C()`: it calls an internal R routine that R 3.0.0 replaced (R NEWS
+  3.0.0). With a substitute for that call it ran (chr21: 2 min 28 s,
+  2.0 GB, one run), its text reader takes a FASTA header as sequence, and
+  at a cutoff no bin reaches it stops with an R error instead of reporting
+  no islands. **Not included (user decision, 2026-12-19)**: a tool that
+  runs on current software only with changes of ours is one most users
+  could not run, so it is not compared; the trial's code is in the history
+  of `main` (commits `fcce6a4`, `c5da890`, reverted). The 2010 snapshot of the page lists precomputed
   islands for hg18 and mm8 (and 9 other species); the 2015 snapshot lists
   hg19, mm9 and danRer6.
 
@@ -107,7 +117,7 @@ TLS certificate and returns HTTP 500 over HTTP).
 | GenomeCluster | last commit 2014-08-29, no license file | [bioinfoUGR/genomecluster](https://github.com/bioinfoUGR/genomecluster) |
 | CpGIE | `bioinfo.hku.hk/cpgieintro.html` returns 404 | |
 | CpG-Islander | last push 2014-02-27, GPL-2.0, R scripts that use makeCGI | [bioinf/CpG-Islander](https://github.com/bioinf/CpG-Islander) |
-| makeCGI (Wu et al. 2010) | excluded 2026-12-12 (user decision: no tools that are only available from the Internet Archive). The original page fails (TLS certificate for another host); only version 1.0 (2008) is archived; see the note below for the install test | [archived page, 2015-08-12](http://web.archive.org/web/20150812225631/http://rafalab.jhsph.edu:80/CGI/) |
+| makeCGI (Wu et al. 2010) | excluded 2026-12-12 (user decision: no tools that are only available from the Internet Archive); tried and excluded again 2026-12-19 (user decision: runs on current R only with changes of ours). The original page fails (TLS certificate for another host); only version 1.0 (2008) is archived; see the note below for the install test | [archived page, 2015-08-12](http://web.archive.org/web/20150812225631/http://rafalab.jhsph.edu:80/CGI/) |
 
 ## Helpers (not compared)
 

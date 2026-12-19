@@ -69,4 +69,4 @@ makecgi:
   url: http://web.archive.org/web/20100621091830id_/http://rafalab.jhsph.edu/CGI/makeCGI_1.0.tar.gz
   sha256: 715c3248819f9dc6a241fe6fdb12723e08882bfebc0a43a690e1615f0d65cd5c
   env: envs/makecgi.yaml
-  status: excluded 2026-12-12 (only available from the Internet Archive; user decision). Installs on R 4.4 with scripts/install_makecgi.sh, kept as a record
+  status: excluded 2026-12-12 (only available from the Internet Archive; user decision); tried and excluded again 2026-12-19 (runs on R 4.4 only with a substitute for the R_tabulate routine removed in R 3.0.0; user decision). Installs on R 4.4 with scripts/install_makecgi.sh, kept as a record
