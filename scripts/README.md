@@ -32,6 +32,7 @@ Run them with `python3 -I` when they read downloaded files.
 | `split_at_n.py IN.fa OUTDIR` | N-free uppercase pieces, one file each, for CPGIFinder |
 | `split_fasta_bytes.py IN.fa OUTDIR LIMIT` | parts smaller than LIMIT bytes, cut at record boundaries, for CpGProD (cannot open 2 GiB) |
 | `site_pages.py OUTDIR` | pages for the cpgisle website made from the reports, linked to the public repository's commit (run in a clean, pushed clone of it) |
+| `format_probe.py OUT.tsv` | which input formats each tool reads (multi-record FASTA, gzip, 2bit, standard input), tested on two synthetic probes against their one-record runs; for the tools page |
 | `install_makecgi.sh R_BIN TARBALL LIB` | makeCGI 1.0 on current R (excluded tool; kept as a record of the install test) |
 
 ## `refsets/`: analysis 2

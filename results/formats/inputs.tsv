@@ -1,0 +1,65 @@
+tool	input	result	detail
+cpgisle	single	yes	2 islands in the two one-record files
+cpgisle	multi	yes	
+cpgisle	gzip	yes	
+cpgisle	2bit	yes	
+cpgisle	stdin	yes	
+cpgisle	lowercase	yes	
+cpgisle	N	yes	
+cpgisle	IUPAC	yes	
+cpg_lh	single	yes	2 islands in the two one-record files
+cpg_lh	multi	yes	
+cpg_lh	gzip	no	exit 139 (segmentation fault): Bad char 0x1f = '?' at line 1, base 0, sequence 
+cpg_lh	2bit	no	exit 139 (segmentation fault): Bad char 0x27 = ''' at line 1, base 1, sequence 
+cpg_lh	stdin	no	exit 255: cpg_lh - calculate CpG Island data for cpgIslandExt tracks
+cpg_lh	lowercase	yes	
+cpg_lh	N	yes	
+cpg_lh	IUPAC	no	islands at 1986-2286 in records named p01_single; expected 1996-2296 in records p01_single
+CpGIScan	single	yes	2 islands in the two one-record files
+CpGIScan	multi	yes	
+CpGIScan	gzip	no	exit 0, no islands
+CpGIScan	2bit	no	exit 0, no islands
+CpGIScan	stdin	no	exit 0, no output file
+CpGIScan	lowercase	yes	
+CpGIScan	N	yes	
+CpGIScan	IUPAC	yes	
+marceelrf/cpg	single	yes	3 islands in the two one-record files
+marceelrf/cpg	multi	yes	
+marceelrf/cpg	gzip	no	exit 1: Error: stream did not contain valid UTF-8
+marceelrf/cpg	2bit	no	exit 1: Error: Expected > at record start.
+marceelrf/cpg	stdin	no	exit 1: Error: No such file or directory (os error 2)
+marceelrf/cpg	lowercase	yes	
+marceelrf/cpg	N	yes	
+marceelrf/cpg	IUPAC	yes	
+EMBOSS newcpgreport	single	yes	2 islands in the two one-record files
+EMBOSS newcpgreport	multi	yes	
+EMBOSS newcpgreport	gzip	no	exit 1: Error: Unable to read sequence 'work/formats/multi.fa.gz'
+EMBOSS newcpgreport	2bit	no	exit 1: Error: Unable to read sequence 'work/formats/multi.2bit'
+EMBOSS newcpgreport	stdin	yes	
+EMBOSS newcpgreport	lowercase	yes	
+EMBOSS newcpgreport	N	yes	
+EMBOSS newcpgreport	IUPAC	yes	
+CpGcluster.pl	single	yes	2 islands in the two one-record files
+CpGcluster.pl	multi	no	islands at 1996-2296, 6305-6801 in records named multi; expected 1996-2296, 2000-2496 in records p01_single, p06_len500
+CpGcluster.pl	gzip	no	exit 1, no output
+CpGcluster.pl	2bit	no	exit 1, no output
+CpGcluster.pl	stdin	n/a	takes a directory of FASTA files
+CpGcluster.pl	lowercase	yes	islands as expected; the output names the file, not the record
+CpGcluster.pl	N	yes	islands as expected; the output names the file, not the record
+CpGcluster.pl	IUPAC	yes	islands as expected; the output names the file, not the record
+CPGIFinder	single	yes	2 islands in the two one-record files
+CPGIFinder	multi	no	exit 0, no islands
+CPGIFinder	gzip	no	exit 0, no islands
+CPGIFinder	2bit	no	exit 0, no islands
+CPGIFinder	stdin	no	exit 1: FileNotFoundError: [Errno 2] No such file or directory: '-'
+CPGIFinder	lowercase	no	exit 1: KeyError: 't'
+CPGIFinder	N	no	exit 1: KeyError: 'N'
+CPGIFinder	IUPAC	no	exit 1: KeyError: 'R'
+CpGProD	single	yes	2 islands in the two one-record files
+CpGProD	multi	yes	
+CpGProD	gzip	no	exit 0, no islands
+CpGProD	2bit	no	exit 0, no islands
+CpGProD	stdin	no	exit 0, no output file
+CpGProD	lowercase	yes	
+CpGProD	N	yes	
+CpGProD	IUPAC	yes	

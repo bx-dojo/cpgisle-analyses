@@ -35,6 +35,7 @@ Coordinates: 1-based inclusive when quoting a tool's own output; otherwise
 | [ucsc-oe-single-precision](#ucsc-oe-single-precision) | UCSC `cpg_lh` | defect | islands with obs/exp exactly 0.6 are reported, although the criterion is "> 0.6" | 2026-11-30 (cpgisle), reproduced 2026-12-11 |
 | [ucsc-gc50-text](#ucsc-gc50-text) | UCSC CpG Islands track | difference | the track description says GC "50% or greater"; `cpg_lh` and the tables use "> 50%" | 2026-11-30 (cpgisle), reproduced 2026-12-11 |
 | [ucsc-gcnum](#ucsc-gcnum) | UCSC CpG Islands tables | defect | `gcNum` is not the C+G count but is computed back from the GC percentage rounded to one decimal | 2026-11-30 (cpgisle), reproduced 2026-12-11 |
+| [ucsc-iupac-shift](#ucsc-iupac-shift) | UCSC `cpg_lh` | defect | an IUPAC code other than N is dropped with a warning, so every later coordinate of its sequence moves 1 bp toward the start; exit status 0 | 2026-12-19 |
 | [cpgcluster-log-labels](#cpgcluster-log-labels) | CpGcluster.pl 2.0 | defect | the log swaps "Length" and "Length without Ns" | 2026-11-30 (cpgisle), reproduced 2026-12-11 |
 | [cpgprod-thresholds](#cpgprod-thresholds) | CpGProD (2001 binary) | difference | documented "above 0.5", "greater than 0.6", "longer than 500"; behaviour is ≥ 0.5, ≥ 0.6, ≥ 500 | 2026-12-12 |
 | [cpgprod-2gib](#cpgprod-2gib) | CpGProD (2001 binary) | defect | cannot open an input file of 2 GiB or more: error message on stdout, exit status 0, no output file | 2026-12-17 |
@@ -397,6 +398,32 @@ Coordinates: 1-based inclusive when quoting a tool's own output; otherwise
 - **Extent**: 46 of the chr21 rows of `cpgIslandExtUnmasked`; genome-wide
   about 5–7% of rows, usually by ±1, up to ±16 on long islands (cpgisle
   validation, finding 6). cpgisle writes the true count.
+
+### ucsc-iupac-shift
+
+- **Tool**: UCSC `cpg_lh` (SHA-256 `fb68bfca…`, `config/tools.yaml`).
+- **Input**: probe `p01_single`, bases 1501–2800 (one planted island), as
+  four records of 1 300 bases each: as given, with base 101 replaced by
+  the IUPAC code `R`, with base 101 replaced by `N`, and with base 601
+  (inside the island) replaced by `Y`
+  (`tests/defects/ucsc-iupac-shift/input.fa`).
+- **Command**: `cpg_lh input.fa`
+- **Observed**: for `R` and `Y`, `Bad char 0x52 = 'R' at line 26, base 100`
+  (and the same for `Y`) on standard error, exit status 0. The island is
+  496–796 as given and with `N`, 495–795 with `R` before it, and 496–795
+  (299 bp) with `Y` inside it: the letter is left out of the sequence, so
+  each later position moves 1 bp toward the start.
+- **Expected**: the coordinates of the sequence as given (496–796), as with
+  `N`; any treatment of the letter itself (as N, or an error) would keep the
+  positions.
+- **Impact**: wrong coordinates after any IUPAC code in a sequence, with
+  only a warning; the shift grows with each such letter. Found with
+  `scripts/format_probe.py` (10 codes before the island moved it by 10 bp).
+  No result here is affected: the six assemblies used (hg38, mm39,
+  danRer11, hg19, mm9, danRer7, UCSC FASTA, uppercased) contain no letter
+  other than A, C, G, T and N (counted 2026-12-19). Sequences from other
+  sources can contain such codes. cpgisle treats every letter other than A,
+  C, G and T as N.
 
 ### cpgcluster-log-labels
 
