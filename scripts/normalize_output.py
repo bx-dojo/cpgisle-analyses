@@ -23,9 +23,6 @@ Formats:
                  input (docs/DEFECTS.md, emboss-cpgreport-gff-names), so the text
                  report is read; the record name comes from its "CPGREPORT of" line.
   cpgcluster     CpGcluster.pl table with the sequence name prepended (1-based inclusive)
-  makecgi        makeCGI's data frame as written by scripts/makecgi_run.R (chr, start,
-                 end 1-based inclusive; length, CpGcount, GCcontent, pctGC as a
-                 fraction, obsExp)
 """
 import re
 import sys
@@ -172,15 +169,6 @@ def rows_cpgifinder_split(lines):
     for chrom, start, end, *rest in rows_cpgifinder(lines):
         name, off = chrom.rsplit("__", 1)
         yield (name, start + int(off), end + int(off), *rest)
-
-
-def rows_makecgi(lines):
-    for line in lines:
-        f = line.rstrip("\n").split("\t")
-        if len(f) < 8 or f[0] == "chr":
-            continue
-        # chr, start, end, length, CpGcount, GCcontent, pctGC, obsExp
-        yield f[0], int(float(f[1])) - 1, int(float(f[2])), f[3], f[6], f[7], f[4]
 
 
 def main():

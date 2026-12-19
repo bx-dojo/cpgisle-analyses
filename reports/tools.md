@@ -25,7 +25,6 @@ that reproduces it.
 | [EMBOSS](#emboss) | 6.6.0 (bioconda) | GPL | `emboss.newcpgreport`, `emboss.newcpgreport_w200`, `emboss.cpgplot`, `emboss.cpgplot_w200`, `emboss.cpgreport`, `emboss.newcpgseek` |
 | [CpGProD](#cpgprod) | Linux binary of 2001 (SHA-256 pinned) | not stated | `cpgprod` |
 | [CPGIFinder](#cpgifinder) | commit `8ea67de` | GPL-3.0 | `cpgifinder`, `cpgifinder_split` |
-| [makeCGI](#makecgi) | 1.0 (2008), archived tarball | none declared | `makecgi.p095`, `makecgi.p099` (hg38 chr21 and the synthetic probes only) |
 
 ## Methods supported by each tool
 
@@ -36,18 +35,17 @@ the method's thresholds within its own search procedure, which may differ
 from the one the paper describes. The last column holds methods of the
 tool's own that none of the papers describes.
 
-| tool | [GGF](#gardiner-garden-and-frommer-1987) | [Takai–Jones](#takai-and-jones-2002) | [UCSC](#ucsc-running-score) | [CpGcluster](#cpgcluster-hackenberg-et-al-2006) | [HMM](#hidden-markov-model-durbin-et-al-1998) | [Wu et al.](#wu-et-al-2010) | own method |
-|---|---|---|---|---|---|---|---|
-| [cpgisle](#cpgisle) | `detect ggf` | `detect takai-jones` | `detect ucsc` | `detect cpgcluster` | `detect hmm` (two-state form, Durbin's tables) | | |
-| [UCSC `cpg_lh`](#ucsc-cpg_lh) | | | default (the program behind the UCSC tables) | | | | |
-| [CpGcluster.pl](#cpgclusterpl) | | | | default (the authors' script) | | | |
-| [CpGIScan](#cpgiscan) | criteria, by options (`--length 200 --gcc 50 --oe 0.6`) | criteria, default | | | | | |
-| [marceelrf/cpg](#marceelrfcpg) | criteria, `--criteria gardiner` (default) | criteria, `--criteria takai` | | | | | `--algorithm runningsum` |
-| [EMBOSS](#emboss) `newcpgreport`, `cpgplot` | criteria over a moving window, default | | | | | | |
-| [EMBOSS](#emboss) `cpgreport`, `newcpgseek` | | | | | | | running-sum score, no composition criteria |
-| [CpGProD](#cpgprod) | | | | | | | 500-nt windows, GC above 0.5, o/e above 0.6, islands longer than 500 nt |
-| [CPGIFinder](#cpgifinder) | | | | | 8-state model with its own parameters, default | | |
-| [makeCGI](#makecgi) | | | | | | `count.CG()`, `calc.postprob()`, `makeCGI(cutoff)` | |
+| tool | [GGF](#gardiner-garden-and-frommer-1987) | [Takai–Jones](#takai-and-jones-2002) | [UCSC](#ucsc-running-score) | [CpGcluster](#cpgcluster-hackenberg-et-al-2006) | [HMM](#hidden-markov-model-durbin-et-al-1998) | own method |
+|---|---|---|---|---|---|---|
+| [cpgisle](#cpgisle) | `detect ggf` | `detect takai-jones` | `detect ucsc` | `detect cpgcluster` | `detect hmm` (two-state form, Durbin's tables) | |
+| [UCSC `cpg_lh`](#ucsc-cpg_lh) | | | default (the program behind the UCSC tables) | | | |
+| [CpGcluster.pl](#cpgclusterpl) | | | | default (the authors' script) | | |
+| [CpGIScan](#cpgiscan) | criteria, by options (`--length 200 --gcc 50 --oe 0.6`) | criteria, default | | | | |
+| [marceelrf/cpg](#marceelrfcpg) | criteria, `--criteria gardiner` (default) | criteria, `--criteria takai` | | | | `--algorithm runningsum` |
+| [EMBOSS](#emboss) `newcpgreport`, `cpgplot` | criteria over a moving window, default | | | | | |
+| [EMBOSS](#emboss) `cpgreport`, `newcpgseek` | | | | | | running-sum score, no composition criteria |
+| [CpGProD](#cpgprod) | | | | | | 500-nt windows, GC above 0.5, o/e above 0.6, islands longer than 500 nt |
+| [CPGIFinder](#cpgifinder) | | | | | 8-state model with its own parameters, default | |
 
 ## The methods
 
@@ -99,9 +97,9 @@ a posterior probability of being an island. It is meant to define islands
 in the same way across species. Wu, Caffo, Jaffee, Irizarry and Feinberg,
 *Biostatistics* 11:499–514, <https://doi.org/10.1093/biostatistics/kxq005>;
 Irizarry, Wu and Feinberg, *Mammalian Genome* 20:674–680 (2009),
-<https://doi.org/10.1007/s00335-009-9222-5>. Implemented by
-[makeCGI](#makecgi), the authors' R package; cpgisle does not implement
-it.
+<https://doi.org/10.1007/s00335-009-9222-5>. Implemented by makeCGI
+([Checked, not compared](#checked-not-compared)); cpgisle does not
+implement it.
 
 ## cpgisle
 
@@ -220,73 +218,50 @@ method. Related entries: `cpgifinder-n-lowercase`,
 
 - Source: <https://github.com/Jearce/CPGIFinder>
 
-## makeCGI
-
-The authors' R package for the method of Wu et al. (2010). Its page is
-gone (the original address `rafalab.jhsph.edu/CGI/` presents a TLS
-certificate for another host, 2026-12-19) and only version 1.0 (tarball
-dated 2008-12-24) can be retrieved, from the Internet Archive; versions
-1.1 and 1.2 are linked from the archived page but were not archived. It is
-compared on hg38 chr21 and the synthetic probes since 2026-12-19; whether
-to run it on whole genomes (analysis 2) is decided separately. The
-archived page also lists the authors' islands for hg18, mm8 and other
-assemblies; they are not used here.
-
-**Setup** (everything below is in this repository, and every step was
-taken from what the package documents or from what R reports):
-
-- The settings come from the archived README and the two example scripts
-  (`test-ecoli.tgz`, `test-celegans.tgz`; URLs and SHA-256 in
-  `config/tools.yaml`): sequence as text files (`rawdat.type "txt"`), no
-  repeat file, bins of `L = 16` bp, then `count.CG()`, `calc.postprob()`
-  and `makeCGI(cutoff)` (`scripts/makecgi_run.R`). The cutoff is a
-  posterior probability; the example scripts use 0.95 (run
-  `makecgi.p095`, marked as the default) and the authors' published lists
-  0.99 (`makecgi.p099`).
-- Installation on R 4.4.3 (`envs/makecgi.yaml`, rule `install_makecgi`,
-  `scripts/install_makecgi.sh`) needs two build-time additions, with no
-  change to the package's files: a generic `NAMESPACE` (R has required one
-  since 3.0.0) and an empty `R_ext/RConverters.h` (a header current R no
-  longer ships).
-- At run time `count.CG()` calls an internal R routine, `R_tabulate`, that
-  R 3.0.0 replaced. `scripts/makecgi_shim.R` answers that one call with
-  R's `tabulate()`, which counts the same; every other call is unchanged.
-  The check: makeCGI's counts of C, G, N and CpG in each of the
-  2 919 374 bins of hg38 chr21 equal counts made independently from the
-  sequence (`results/makecgi/hg38_chr21_count_check.tsv`, all bins equal).
-- The text reader takes a FASTA header line as sequence, so each record is
-  written without it. makeCGI fits its model to all sequences of a run
-  together (on the probes, a probe's island ends change when it is run
-  with others), so each input is one run.
-
-**Limitations accepted**: the results come from a 2008 package on a
-current R with the additions above, not from the environment it was
-written for; they were not compared with the authors' published islands
-(those are for hg18 and fitted to the whole genome, while the runs here are
-on single chromosomes). makeCGI stops with an error instead of reporting
-no islands when nothing reaches the cutoff (`makecgi-no-island-error` in
-`docs/DEFECTS.md`). Its DESCRIPTION declares no license.
-
-- Archived page (2010):
-  <http://web.archive.org/web/20100621072227/http://rafalab.jhsph.edu/CGI/>
-- Paper: <https://doi.org/10.1093/biostatistics/kxq005>
-
 ## Checked, not compared
 
-Tools that were looked for but are not in the comparison. Status checked
-on 2026-12-19 (HTTP requests and the GitHub API); the first check, on
-2026-12-10, is in `docs/TOOLS.md`. Until 2026-12-19, tools available
-only from the Internet Archive were left out; since then such a tool can be
-compared if its setup can be documented, as for [makeCGI](#makecgi).
+Tools that were looked for but are not in the comparison, and why. Status
+checked on 2026-12-19 (HTTP requests and the GitHub API); the first check,
+on 2026-12-10, is in `docs/TOOLS.md`.
+
+### What a tool needs to be compared
+
+1. **It can be obtained**: a download from a working site, a package
+   repository, or the Internet Archive.
+2. **It runs as distributed** on current software. Documented installation
+   steps and preparation of the input are allowed; changes to the tool's
+   code, or to the language runtime it needs, are not, since most users
+   could not repeat them. Within this rule: CpGProD's 2001 binary runs with
+   the system's 32-bit C library, and CPGIFinder gets its input split at N
+   runs, since it stops at the first N (both described above). Outside it:
+   makeCGI.
+3. **It is a program, not a web form.** A web form cannot be pinned to a
+   version, run on the same machine as the other tools, given whole
+   genomes, or timed (decision of 2026-12-10: installable tools first).
+4. **It detects islands itself**, and is not covered by a tool already
+   compared: precomputed island sets, wrappers of another tool, and
+   generalizations of a method that is compared through its authors' own
+   program are left out.
+
+Until 2026-12-19 tools available only from the Internet Archive were left
+out; since then they meet rule 1. makeCGI was then tried on hg38 chr21 and
+the synthetic probes and not included (rule 2; user decision,
+2026-12-19).
 
 | tool | method | where it can be obtained | status on 2026-12-19 | why not compared |
 |---|---|---|---|---|
-| CgiHunter (Bock et al.) | | no download found | the host `cgihunter.bioinf.mpi-inf.mpg.de` does not resolve; the Internet Archive holds the front page only ([2019](https://web.archive.org/web/2019/https://cgihunter.bioinf.mpi-inf.mpg.de/)) | not obtainable |
-| CpGIE | sliding window | no download found | `bioinfo.hku.hk/cpgieintro.html` returns HTTP 404 | not obtainable |
-| gCluster | [CpGcluster](#cpgcluster-hackenberg-et-al-2006), generalized to any DNA word | its page, `bioinfo2.ugr.es/gCluster/` | over HTTPS the page presents an expired TLS certificate; over HTTP it returns 500 (HTTP 200 on 2026-12-10) | not reachable |
-| GenomeCluster | [CpGcluster](#cpgcluster-hackenberg-et-al-2006), generalized to any DNA word | [bioinfoUGR/genomecluster](https://github.com/bioinfoUGR/genomecluster) (Java) | last commit 2014-08-29; no license file | not run; the CpGcluster method is compared through CpGcluster.pl, the authors' own script |
-| CpG-Islander | uses makeCGI | [bioinf/CpG-Islander](https://github.com/bioinf/CpG-Islander) (R scripts, GPL-2.0) | last commit 2014-02-27 | depends on makeCGI |
-| CpGislandDB | precomputed CpGcluster islands (a database, not a tool) | `http://bioinfo2.ugr.es/CpGislandDB/` | HTTP 500 | not a tool, and not reachable |
+| makeCGI | [Wu et al. (2010)](#wu-et-al-2010) | version 1.0 (2008) from the Internet Archive ([page of 2015-08-12](http://web.archive.org/web/20150812225631/http://rafalab.jhsph.edu:80/CGI/)) | the original page `rafalab.jhsph.edu/CGI/` presents a TLS certificate for `biostat.jhsph.edu`; `bioconductor.org/packages/makeCGI/` leads to Bioconductor's list of removed packages, which does not name it | rule 2: on R 4.4 it installs only with two additions to the package (`scripts/install_makecgi.sh`), and it runs only with a substitute for an R routine removed in R 3.0.0 (trial of 2026-12-19, `docs/TOOLS.md`) |
+| CgiHunter (Bock et al.) | | no download found | the host `cgihunter.bioinf.mpi-inf.mpg.de` does not resolve; the Internet Archive holds the front page only ([2019](https://web.archive.org/web/2019/https://cgihunter.bioinf.mpi-inf.mpg.de/)) | rule 1: not obtainable |
+| CpGIE | sliding window | no download found | `bioinfo.hku.hk/cpgieintro.html` returns HTTP 404 | rule 1: not obtainable |
+| CpG Island Searcher (Takai and Jones) | [Takai–Jones](#takai-and-jones-2002) | its web form, `cpgislands.usc.edu` | over HTTP it redirects to HTTPS, where the TLS handshake fails (`unrecognized name`) | rule 3: a web form, and not reachable; the Takai–Jones criteria are compared through cpgisle, CpGIScan and marceelrf/cpg |
+| MethPrimer | CpG island prediction beside primer design (method not checked) | its web form, `www.urogene.org/methprimer/`, which redirects to <https://methprimer.com/> | the page answers (HTTP 200) and offers "CpG island Prediction"; no download found on it | rule 3: a web form |
+| gCluster | [CpGcluster](#cpgcluster-hackenberg-et-al-2006), generalized to any DNA word | its web form, `bioinfo2.ugr.es/gCluster/` | over HTTPS the page presents an expired TLS certificate; over HTTP it returns 500 (HTTP 200 on 2026-12-10) | rule 3: a web form, and not reachable |
+| GenomeCluster | [CpGcluster](#cpgcluster-hackenberg-et-al-2006), generalized to any DNA word | [bioinfoUGR/genomecluster](https://github.com/bioinfoUGR/genomecluster) (Java) | last commit 2014-08-29; no license file | rule 4: the CpGcluster method is compared through CpGcluster.pl, the authors' own script |
+| CpG-Islander | uses makeCGI | [bioinf/CpG-Islander](https://github.com/bioinf/CpG-Islander) (R scripts, GPL-2.0) | last commit 2014-02-27 | rule 4: a wrapper of makeCGI, which is not compared (rule 2) |
+| CpGislandDB | precomputed CpGcluster islands | `http://bioinfo2.ugr.es/CpGislandDB/` | HTTP 500 | rule 4: a database, not a tool; also not reachable |
+
+CpGProD also has a web server, which its page describes as "useful for a
+small dataset"; CpGProD is compared through its standalone binary.
 
 ## Software used to run the comparisons
 

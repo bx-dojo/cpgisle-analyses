@@ -5,8 +5,7 @@ Date: 2026-12-10. Branch `analysis/setup`. Tools as pinned in
 left every table of this report unchanged; UCSC `cpg_lh` SHA-256 `fb68bfca…`,
 CpGIScan 1.0, marceelrf/cpg 0.3.1, EMBOSS 6.6.0.0, CpGcluster.pl 2.0;
 added 2026-12-12 and kept 2026-12-13: CpGProD (2001 Linux binary) and CPGIFinder
-(commit `8ea67de`); added 2026-12-19 on chr21 and the probes only: makeCGI 1.0
-(archived tarball, run as in `reports/tools.md`, makeCGI)). Machine: Intel Core Ultra 7
+(commit `8ea67de`)). makeCGI is excluded (see "Not run"). Machine: Intel Core Ultra 7
 255H, 16 logical cores, 30 GB RAM, Linux 6.17. No timings in this report.
 
 ## Reproduce
@@ -23,7 +22,7 @@ uppercased, so soft-masking plays no role; 25 synthetic probes from
 `scripts/make_probes.py` (seed 1). Runs and the criteria each tool states for
 its islands: `config/runs.yaml` (every tool with its documented
 defaults, and with thresholds matched to the published method; 22 runs
-since 2026-12-12, and makeCGI's two since 2026-12-19).
+since 2026-12-12).
 
 ## Method of the audit
 
@@ -62,8 +61,6 @@ there and above). Main rows:
 | CpGProD (defaults) | 1 256 | 1 362 303 | 0.029 | 0.458 | 0.793 | 0/1256 ¹ |
 | CPGIFinder (defaults) | failed (`KeyError: 'N'`) | | | | | |
 | CPGIFinder, input split at N runs | 1 444 | 935 386 | 0.519 | 0.264 | 0.665 | n/a |
-| makeCGI, cutoff 0.95 (example scripts) | 3 916 | 1 747 770 | 0.065 | 0.533 | 0.719 | 0/3916 |
-| makeCGI, cutoff 0.99 (authors' lists) | 2 980 | 1 132 611 | 0.067 | 0.399 | 0.830 | 0/2980 |
 
 ¹ Over A, C, G and T, as CpGProD documents (`basis: acgt` in `config/runs.yaml`).
 
@@ -112,20 +109,11 @@ Reading:
    (`docs/TOOLS.md`); every island starts with C and ends with G. Its time
    and memory grow linearly (31.5 s and 155 MB per Mb on 1 and 4 Mb of
    chr21); timings of all tools follow in a separate benchmark.
-9. **makeCGI is a model of its own** (added 2026-12-19; Wu et al. 2010,
-   setup in `reports/tools.md`). Every island starts with a CpG and about
-   6.6% end with one; its printed length, GC, o/e and CpG count match the
-   audit for every island. bp Jaccard at cutoff 0.99 (0.95): with `cpg_lh`
-   0.422 (0.298), cpgisle `cpgcluster` 0.455 (0.362), CPGIFinder split at N
-   runs 0.443 (0.380), cpgisle `hmm` 0.396 (0.383), cpgisle `ggf` 0.369
-   (0.441). Its per-bin counts, the step that goes through the run-time
-   shim, equal independent counts in all 2 919 374 bins of chr21
-   (`results/makecgi/hg38_chr21_count_check.tsv`).
 
 ## Synthetic probes
 
 Table: `results/probes/calls.tsv` (each probe, the four reference window
-unions `ref.*`, and the calls of all 24 runs, 0-based half-open). Islands
+unions `ref.*`, and the calls of all 19 runs, 0-based half-open). Islands
 are planted at 2 000 (most probes) in background with 40% GC and O/E ≈ 0.25.
 
 | behaviour | probes | observation |
@@ -140,19 +128,18 @@ are planted at 2 000 (most probes) in background with 40% GC and O/E ≈ 0.25.
 | N runs | p08_nrun1 … nrun1000 | EMBOSS cpgplot and newcpgreport disagree at N runs (`emboss-cpgplot-nrun`); cpgisle `hmm` bridges a 1 000-N run (one island 1994–3598). |
 | Sequence edges | p09, p10 | EMBOSS loses about 100 bp of an island at a sequence edge (`emboss-sequence-edges`); `cpg_lh` and CpGIScan do not. |
 | Lowercase | p11 | Every tool that reports the island in uppercase also reports it in lowercase (cpgisle run with `--mask none`). |
-| makeCGI | all | On 21 of the 23 probes where cpgisle `cpgcluster` finds islands, makeCGI's last island ends 4 to 41 bp before the cluster's last CpG (p01: cpgisle `cpgcluster` 1995–2296, makeCGI 2001–2258 at cutoff 0.99, 2001–2275 at 0.95); on p02 and p05 (GC exactly 50% and 55%) it reaches up to 55 bp beyond. A 1 000-N run separates two islands. p03 gives no island at either cutoff; on p04, which has no CpGcluster island, it reports one at 0.95 and fails at 0.99 instead of reporting none (`makecgi-no-island-error`). |
 | Isolated strong 120-bp block | p12 | GGF-type window tools report about 430 bp; length-filtered methods (`ucsc`, Takai–Jones, EMBOSS defaults) report nothing; CpGcluster reports the 115-bp cluster. |
 
 ## Not run
 
-- **makeCGI on the other inputs** (mm39 chr19, danRer11 chr21 and the
-  whole assemblies of analysis 2): it is run on hg38 chr21 and the probes
-  only (decision 2026-12-19); the other inputs are decided separately. It
-  was excluded from 2026-12-12 to 2026-12-19 as available only from the
-  Internet Archive (`docs/TOOLS.md`).
+- **makeCGI**: excluded on 2026-12-12 (only version 1.0, 2008, can still
+  be downloaded, from the Internet Archive) and again on 2026-12-19 after a
+  trial: it runs on current R only with changes of ours (`reports/tools.md`,
+  "Checked, not compared").
 - **Web tools** (CpG Island Searcher, MethPrimer, gCluster, the CpGProD web
-  form; not tested): to be probed with the inputs above if the differences
-  warrant it (decision 2026-12-10: installable tools first).
+  form; not tested): installable tools only (decision 2026-12-10; reasons
+  and the status of each on 2026-12-19 in `reports/tools.md`, "Checked, not
+  compared").
 
 ## Open for cpgisle
 

@@ -45,9 +45,7 @@ def intervals(mask):
 
 def main():
     runs_yaml, probes_tsv, input_dir, norm_dir, out = sys.argv[1:6]
-    spec = yaml.safe_load(open(runs_yaml))
-    # A run with `inputs:` (config/runs.yaml) is in the table only if it names the probes.
-    runs = [r for r in spec if "probes" in spec[r].get("inputs", ["probes"])]
+    runs = list(yaml.safe_load(open(runs_yaml)))
     probes = [line.split("\t")[0] for line in list(open(probes_tsv))[1:]]
     with open(out, "w") as o:
         o.write("probe\t" + "\t".join(REFS) + "\t" + "\t".join(runs) + "\n")

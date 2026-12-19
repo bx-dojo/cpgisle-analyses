@@ -17,7 +17,6 @@ the default branch.
 | EMBOSS (`newcpgreport`, `cpgreport`, `cpgplot`, `newcpgseek`) | 6.6.0.0 (bioconda `emboss=6.6.0`) | GPL | 6.6.0 (the FTP's `emboss-latest.tar.gz` is dated 2016-07-13; the SourceForge front page still announces 6.5.0, 2012-07-15) | n/a | n/a | [emboss.sourceforge.net](https://emboss.sourceforge.net/), [FTP](ftp://emboss.open-bio.org/pub/EMBOSS/) |
 | CpGProD | Linux binary dated 2001-09-07, SHA-256 `5fec382c…` (32-bit i386) | not stated | none named; FTP files dated 2001 | n/a | n/a | [page](https://doua.prabi.fr/software/cpgprod) ("Last modification on Sept 2022"), [FTP](ftp://pbil.univ-lyon1.fr/pub/mol_phylogeny/cpgprod/) |
 | CPGIFinder | commit `8ea67de` (2020-01-21), script SHA-256 `e8af4c53…` | GPL-3.0 | none | 2020-01-21 (17 commits, all on 2020-01-20/21) | 0 | [Jearce/CPGIFinder](https://github.com/Jearce/CPGIFinder) |
-| makeCGI (since 2026-12-19; hg38 chr21 and the probes) | 1.0, archived tarball (file dated 2008-12-24), SHA-256 `715c3248…` | none declared (DESCRIPTION `License:` empty) | 1.0 is the only version archived; 1.1 and 1.2 are linked from the archived page but not archived | n/a | n/a | [archived page, 2010](http://web.archive.org/web/20100621072227/http://rafalab.jhsph.edu/CGI/) (the original page presents a TLS certificate for another host, as of 2026-12-19) |
 
 Notes:
 
@@ -28,21 +27,7 @@ Notes:
   (default `slidingwindow`); the `runningsum` mode is described in issue #2
   as the "Tablebrowser strategy". The earlier comparison only ran
   `slidingwindow`.
-- **makeCGI** (excluded 2026-12-12; in the comparison since 2026-12-19,
-  user decision, on hg38 chr21 and the probes; setup and limitations in
-  `reports/tools.md`, makeCGI). 2026-12-19: the README and the two example
-  scripts were retrieved from the Internet Archive (`config/tools.yaml`)
-  and give the settings; makeCGI runs on R 4.4.3 with the two build-time
-  additions below and a run-time shim for the `R_tabulate` entry point
-  that R 3.0.0 replaced (`scripts/makecgi_shim.R`), checked bin by bin
-  against independent counts (`results/makecgi/hg38_chr21_count_check.tsv`).
-  hg38 chr21: 2 min 28 s and 2.0 GB peak memory per run (a single
-  `/usr/bin/time` run on 2026-12-19, not a benchmark). The workflow's
-  environment (`.snakemake/conda/`, built from `envs/makecgi.yaml` on
-  2026-12-19) differs from `envs/makecgi.lock.txt` in 29 builds
-  (compilers, system libraries, Python, `r-curl`); R 4.4.3 and every
-  Bioconductor package are the locked builds.
-  Earlier notes (2026-12-10 to 2026-12-12): the original page `rafalab.jhsph.edu/CGI/` answers with a TLS
+- **makeCGI** (excluded 2026-12-12, see above): the original page `rafalab.jhsph.edu/CGI/` answers with a TLS
   certificate for another host (2026-12-10); the Internet Archive records it
   returning 404 from 2021-01-18. makeCGI was in Bioconductor at some point
   (Bioconductor's download statistics page says it "doesn't belong to the
@@ -58,11 +43,21 @@ Notes:
   and an empty `R_ext/RConverters.h` on the include path (its C code
   includes this header, which current R no longer ships; observed from the
   compiler error). gcc 16 compiles it without warnings, so nothing from that
-  header is used, and the package loads (49 objects). Not run yet: the
-  archived README (2010 snapshot) describes three steps (`count.CG`,
-  `calc.postprob`, `makeCGI`) configured through `.CGIoptions`, but the
-  settings are documented only in the example scripts of `test-celegans.tgz`
-  and `test-ecoli.tgz`. The 2010 snapshot of the page lists precomputed
+  header is used, and the package loads (49 objects). The archived README
+  (2010 snapshot) describes three steps (`count.CG`, `calc.postprob`,
+  `makeCGI`) configured through `.CGIoptions`; the settings are documented
+  only in the example scripts of `test-celegans.tgz` and `test-ecoli.tgz`.
+  Trial of 2026-12-19 (hg38 chr21 and the probes, outside the workflow):
+  the README and both example tarballs were retrieved from the Internet
+  Archive. `count.CG` stops on R 4.4.3 with `"R_tabulate" not available
+  for .C()`: it calls an internal R routine that R 3.0.0 replaced (R NEWS
+  3.0.0). With a substitute for that call it ran (chr21: 2 min 28 s,
+  2.0 GB, one run), its text reader takes a FASTA header as sequence, and
+  at a cutoff no bin reaches it stops with an R error instead of reporting
+  no islands. **Not included (user decision, 2026-12-19)**: a tool that
+  runs on current software only with changes of ours is one most users
+  could not run, so it is not compared; the trial's code is in the history
+  of `main` (commits `fcce6a4`, `c5da890`, reverted). The 2010 snapshot of the page lists precomputed
   islands for hg18 and mm8 (and 9 other species); the 2015 snapshot lists
   hg19, mm9 and danRer6.
 
@@ -110,9 +105,13 @@ Notes:
 
 ## Checked, not in the comparison
 
-Rechecked on 2026-12-19: `reports/tools.md`, "Checked, not compared"
+Rechecked on 2026-12-19: `reports/tools.md`, "Checked, not compared",
+which also states the rules for inclusion and the reason for each tool
 (CgiHunter's host no longer resolves; gCluster's page presents an expired
-TLS certificate and returns HTTP 500 over HTTP).
+TLS certificate and returns HTTP 500 over HTTP). Web tools first checked
+on 2026-12-19: CpG Island Searcher (`cpgislands.usc.edu`, TLS handshake
+fails) and MethPrimer (`www.urogene.org/methprimer/` redirects to
+`methprimer.com`, which answers).
 
 | tool | status on 2026-12-10 | link |
 |---|---|---|
@@ -122,6 +121,7 @@ TLS certificate and returns HTTP 500 over HTTP).
 | GenomeCluster | last commit 2014-08-29, no license file | [bioinfoUGR/genomecluster](https://github.com/bioinfoUGR/genomecluster) |
 | CpGIE | `bioinfo.hku.hk/cpgieintro.html` returns 404 | |
 | CpG-Islander | last push 2014-02-27, GPL-2.0, R scripts that use makeCGI | [bioinf/CpG-Islander](https://github.com/bioinf/CpG-Islander) |
+| makeCGI (Wu et al. 2010) | excluded 2026-12-12 (user decision: no tools that are only available from the Internet Archive); tried and excluded again 2026-12-19 (user decision: runs on current R only with changes of ours). The original page fails (TLS certificate for another host); only version 1.0 (2008) is archived; see the note below for the install test | [archived page, 2015-08-12](http://web.archive.org/web/20150812225631/http://rafalab.jhsph.edu:80/CGI/) |
 
 ## Helpers (not compared)
 
