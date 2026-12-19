@@ -34,7 +34,8 @@ last merge `d3df9a7` on 2026-12-20, site rebuilt):
 - every report reorganised for readers (layout of the reports, see
   Decisions);
 - Tool differences page: the measures of the audit in a table with short
-  names, used as the column names of the chr21 table, which also gained
+  names, one row per column of the chr21 table and in its order (section
+  "Every tool on human chr21", formerly "chr21 (46.7 Mb)"), which gained
   the "fail whole" column (from `results/diff/hg38_chr21/summary.md`);
 - website: numbers with space-separated digit groups (`582 323`) are kept
   on one line (narrow no-break space, `keep_numbers_whole` in
@@ -194,9 +195,10 @@ rerun is merged, so the evidence for writing is complete.
     result files come after it, as links for interested readers ("Code:
     …"), never as the subject of the explanation;
   - a page that uses several measures defines them once in a table with
-    short names (question and measure), and later tables use those names
-    as column headings (example: "Method of the audit" on the Tool
-    differences page).
+    short names (question and measure), one row per column of the later
+    table and in its order, and that table uses those names as column
+    headings (example: "Method of the audit" on the Tool differences
+    page).
   Keep this layout for new reports and new sections.
 - **2026-12-19, other tools' own methods in cpgisle.** Asked whether
   cpgisle should reproduce marceelrf/cpg, EMBOSS and CpGProD: none is

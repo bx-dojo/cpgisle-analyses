@@ -12,35 +12,38 @@ The tools write their islands in different layouts and coordinate
 conventions; all are first converted to one table with 0-based half-open
 coordinates. For each island the audit then counts its length L and its
 C, G and CpG, and computes GC = (C+G)/L and O/E = CpG·L/(C·G)
-(Gardiner-Garden & Frommer). The measures, with the short names used
-below:
+(Gardiner-Garden & Frommer). The measures, named as the columns of the
+table below and in the same order:
 
-| name | question | measure |
+| column | question | measure |
 |---|---|---|
-| islands, bp | How much does a run call? | number of islands and of bases |
+| islands | How many islands does a run call? | number of islands |
+| bp | How much sequence does a run call? | number of bases in its islands |
 | ends CG | Do the islands end on a CpG? | fraction of islands that end with CG |
 | fail whole | Does each island meet its tool's criteria as a whole? | islands that fail ¹ |
-| GC wrong | Are the printed values right? | islands with a wrong printed GC ² |
-| covered | How much of the qualifying sequence does a run find? | fraction of the GGF region called ³ |
-| inside | How much of a run is qualifying sequence? | fraction of its bases in the GGF region ³ |
-| Jaccard | How similar are two runs? | bases both call / bases either calls |
+| covered | How much of the qualifying sequence does a run find? | fraction of the GGF region called ² |
+| inside | How much of a run is qualifying sequence? | fraction of its bases in the GGF region ² |
+| GC wrong | Are the printed values right? | islands with a wrong printed GC ³ |
 
 1. Exact comparisons (fractions, not rounded decimals).
-2. Compared with GC recomputed for the interval the tool reports,
-   allowing for rounding or truncation to the printed digits. O/E, CpG
-   count and length are checked in the same way (full table).
-3. The GGF region is the union of every 200-bp window (step 1) that
+2. The GGF region is the union of every 200-bp window (step 1) that
    passes the GGF criteria (GC ≥ 50%, O/E > 0.6). The full table also
    has the region of the Takai–Jones thresholds (GC ≥ 55%, O/E ≥ 0.65).
+3. Compared with GC recomputed for the interval the tool reports,
+   allowing for rounding or truncation to the printed digits. O/E, CpG
+   count and length are checked in the same way (full table).
+
+Two runs are compared by their bp Jaccard index: the bases both call,
+divided by the bases either calls (1 means identical islands).
 
 Code: `scripts/normalize_output.py` (conversion) and
 `scripts/audit_islands.py` (audit).
 
-## chr21 (46.7 Mb)
+## Every tool on human chr21
 
-The main rows, with the measures of the audit above. Full table, with
-every run and the Jaccard index of every pair:
-`results/diff/hg38_chr21/summary.md`.
+hg38 chromosome 21 (46.7 Mb). The main rows, with the measures of the
+audit above. Full table, with every run and the Jaccard index of every
+pair: `results/diff/hg38_chr21/summary.md`.
 
 | run | islands | bp | ends CG | fail whole | covered | inside | GC wrong |
 |---|---:|---:|---:|---:|---:|---:|---:|
