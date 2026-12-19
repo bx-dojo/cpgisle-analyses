@@ -17,21 +17,7 @@ RUNS = yaml.safe_load(open(config["runs_config"]))
 RUNS_X = yaml.safe_load(open(config["runs_exploratory_config"]))
 ALL_RUNS = {**RUNS, **RUNS_X}
 INSTALLABLE = ["cpgisle", "cpg_lh", "cpgiscan", "marceelrf_cpg", "cpgcluster", "cpgifinder", "cpgprod"]
-# Tools with an install step of their own (rule install_makecgi), and those
-# that run in a conda environment.
-INSTALLED = INSTALLABLE + ["makecgi"]
-ENV_OF = {"emboss": "../envs/emboss.yaml", "cpgcluster": "../envs/cpgcluster.yaml", "cpgifinder": "../envs/cpgifinder.yaml",
-          "makecgi": "../envs/makecgi.yaml"}
-
-
-def runs_for(inp, runs=None):
-    """The runs used on input `inp`: a run with `inputs:` in config/runs.yaml
-    only on the inputs it names ("probes" for every probe_* input)."""
-    runs = RUNS if runs is None else runs
-    def used(r):
-        lim = runs[r].get("inputs")
-        return lim is None or inp in lim or (inp.startswith("probe_") and "probes" in lim)
-    return [r for r in runs if used(r)]
+ENV_OF = {"emboss": "../envs/emboss.yaml", "cpgcluster": "../envs/cpgcluster.yaml", "cpgifinder": "../envs/cpgifinder.yaml"}
 
 wildcard_constraints:
     tool="|".join(INSTALLABLE),
@@ -49,7 +35,7 @@ def run_cmd(wildcards, input, output, threads):
     spec = ALL_RUNS[wildcards.run]
     tool = spec["tool"]
     return spec["cmd"].format(
-        bin=tool_bin(tool) if tool in INSTALLED else "",
+        bin=tool_bin(tool) if tool in INSTALLABLE else "",
         fa=input.fa,
         out=output.raw,
         threads=threads,
@@ -61,7 +47,6 @@ rule diff:
     input:
         expand("results/diff/{input}/summary.md", input=config["diff_inputs"]),
         expand("results/cpgprod/{input}_definition.tsv", input=config["diff_inputs"]),
-        [f"results/makecgi/{i}_count_check.tsv" for i in config["diff_inputs"] if "makecgi.p095" in runs_for(i)],
 
 
 rule probes:
@@ -129,7 +114,7 @@ rule probe_input:
 rule probe_table:
     input:
         probes="work/probes",
-        norm=lambda w: [f"work/diff/probe_{p}/norm/{r}.tsv" for p in probe_names() for r in runs_for(f"probe_{p}")],
+        norm=lambda w: expand("work/diff/probe_{probe}/norm/{run}.tsv", probe=probe_names(), run=RUNS),
     output:
         "results/probes/calls.tsv",
     shell:
@@ -224,7 +209,7 @@ ENV_RUN_SHELL = 'export PATH="$CONDA_PREFIX/bin:$PATH"; ' + RUN_SHELL
 
 def tool_install_input(wildcards):
     tool = ALL_RUNS[wildcards.run]["tool"]
-    return [f"data/tools/{tool}/INSTALLED.txt"] if tool in INSTALLED else []
+    return [f"data/tools/{tool}/INSTALLED.txt"] if tool in INSTALLABLE else []
 
 
 rule run_tool:
@@ -305,65 +290,6 @@ rule run_tool_cpgifinder:
         ENV_RUN_SHELL
 
 
-# makeCGI 1.0 (archived 2008 tarball, config/tools.yaml): installed on the R of
-# envs/makecgi.yaml with scripts/install_makecgi.sh, run with
-# scripts/makecgi_run.R and its run-time shim (reports/tools.md, makeCGI).
-rule install_makecgi:
-    output:
-        "data/tools/makecgi/INSTALLED.txt",
-    log:
-        "work/logs/install_makecgi.log",
-    conda:
-        ENV_OF["makecgi"]
-    params:
-        url=TOOLS["makecgi"]["url"],
-        sha=TOOLS["makecgi"]["sha256"],
-        d="data/tools/makecgi",
-    shell:
-        """
-        (export PATH="$CONDA_PREFIX/bin:$PATH"
-         mkdir -p {params.d}
-         curl -sSfL --retry 5 --retry-delay 20 --retry-all-errors -o {params.d}/makeCGI_1.0.tar.gz '{params.url}'  # the Internet Archive answers 503 at times
-         echo '{params.sha}  {params.d}/makeCGI_1.0.tar.gz' | sha256sum -c -
-         rm -rf {params.d}/lib
-         scripts/install_makecgi.sh "$CONDA_PREFIX/bin" {params.d}/makeCGI_1.0.tar.gz {params.d}/lib
-         printf 'tool\tmakecgi\nsource\t%s\ndate\t%s\nsha256\t%s\nR\t%s\n' '{params.url}' "$(date +%F)" {params.sha} "$(R --version | head -1)" > {output}
-        ) > {log} 2>&1
-        """
-
-
-rule run_tool_makecgi:
-    input:
-        fa="work/inputs/{input}.fa",
-        tool="data/tools/makecgi/INSTALLED.txt",
-    output:
-        raw="work/diff/{input}/raw/{run}.out",
-    log:
-        "work/diff/{input}/logs/{run}.log",
-    wildcard_constraints:
-        run="|".join(r.replace(".", r"\.") for r in RUNS if RUNS[r]["tool"] == "makecgi"),
-    conda:
-        ENV_OF["makecgi"]
-    params:
-        cmd=lambda w, input, output: run_cmd(w, input, output, 1),
-    resources:
-        mem_mb=lambda w: 27000 if w.input.endswith("_genome") else 4000,
-    shell:
-        ENV_RUN_SHELL
-
-
-# The check of the shim: makeCGI's per-bin counts against counts made from
-# the sequence (scripts/makecgi_count_check.py).
-rule makecgi_count_check:
-    input:
-        fa="work/inputs/{input}.fa",
-        raw="work/diff/{input}/raw/makecgi.p095.out",
-    output:
-        "results/makecgi/{input}_count_check.tsv",
-    shell:
-        "python3 -I scripts/makecgi_count_check.py {input.fa} {input.raw}.work/counts {output}"
-
-
 rule normalize:
     input:
         "work/diff/{input}/raw/{run}.out",
@@ -378,12 +304,12 @@ rule normalize:
 rule audit:
     input:
         fa="work/inputs/{input}.fa",
-        norm=lambda w: [f"work/diff/{w.input}/norm/{r}.tsv" for r in runs_for(w.input)],
+        norm=expand("work/diff/{{input}}/norm/{run}.tsv", run=RUNS),
     output:
         summary="results/diff/{input}/summary.tsv",
         jaccard="results/diff/{input}/jaccard.tsv",
     params:
-        pairs=lambda w: " ".join(f"{r}=work/diff/{w.input}/norm/{r}.tsv" for r in runs_for(w.input)),
+        pairs=lambda w: " ".join(f"{r}=work/diff/{w.input}/norm/{r}.tsv" for r in RUNS),
         outdir="work/diff/{input}/audit",
     shell:
         """
@@ -653,7 +579,7 @@ CPGISLE_RUNS = [r for r in RUNS if RUNS[r]["tool"] == "cpgisle"]
 
 def bench_jobs(inp):
     if inp == BENCH["chr21_input"]:
-        runs = [r for r in RUNS if r != "cpgifinder" and "inputs" not in RUNS[r]]  # makeCGI is not timed
+        runs = [r for r in RUNS if r != "cpgifinder"]
     else:
         runs = BENCH["genome_runs"] + CPGISLE_RUNS
     jobs = []
@@ -804,7 +730,7 @@ def refsets_of(asm):
     return out
 
 
-A2_RUNS = [r for r in RUNS if r not in A2["skip_runs"] and "inputs" not in RUNS[r]]
+A2_RUNS = [r for r in RUNS if r not in A2["skip_runs"]]
 
 
 A2_SCORES = [f"results/refsets/{asm}/{rs}.tsv" for asm in A2["assemblies"] for rs in refsets_of(asm)]

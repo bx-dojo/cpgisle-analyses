@@ -1,3 +1,0 @@
-cutoff 0.95: exit 0, islands (1-based): 2149-2535
-cutoff 0.99: exit 1, Error in data.frame(bumps0, NA, NA, NA, NA) : arguments imply differing number of rows: 0, 1 
-highest pp.CpG: 0.9817 

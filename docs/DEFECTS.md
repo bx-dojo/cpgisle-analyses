@@ -40,7 +40,6 @@ Coordinates: 1-based inclusive when quoting a tool's own output; otherwise
 | [cpgprod-2gib](#cpgprod-2gib) | CpGProD (2001 binary) | defect | cannot open an input file of 2 GiB or more: error message on stdout, exit status 0, no output file | 2026-12-17 |
 | [cpgifinder-n-lowercase](#cpgifinder-n-lowercase) | CPGIFinder `8ea67de` | defect | stops at the first N or lowercase base, so it cannot read a genome assembly | 2026-12-12 |
 | [cpgifinder-multi-record](#cpgifinder-multi-record) | CPGIFinder `8ea67de` | defect | a FASTA file with more than one record: error message on stdout, exit status 0, no islands | 2026-12-12 |
-| [makecgi-no-island-error](#makecgi-no-island-error) | makeCGI 1.0 (on R 4.4 with `scripts/makecgi_shim.R`) | defect | `makeCGI(cutoff)` stops with an R error, instead of returning no islands, when nothing reaches the cutoff (probe `p04_oe065` at 0.99; highest CpG posterior 0.982) | 2026-12-19 |
 
 ## Entries
 
@@ -493,25 +492,3 @@ Coordinates: 1-based inclusive when quoting a tool's own output; otherwise
 - **Impact**: a silent failure for a multi-record FASTA (any genome); the
   workflow checks for its output header to catch it.
 
-### makecgi-no-island-error
-
-- **Tool**: makeCGI 1.0 (archived tarball, `config/tools.yaml`), installed
-  on R 4.4.3 by rule `install_makecgi` and run by `scripts/makecgi_run.R`
-  with the run-time shim `scripts/makecgi_shim.R` (`reports/tools.md`,
-  makeCGI).
-- **Input**: `p04_oe065` (4.6 kb: a 600-bp block whose 200-bp windows have
-  GC 65% and o/e at most exactly 0.65, in background with 40% GC).
-- **Command**: `scripts/makecgi_run.R` at cutoff 0.95 and at 0.99 (the
-  README's three steps: `count.CG()`, `calc.postprob()`, `makeCGI(cutoff)`).
-- **Observed**: at 0.95 one island, 2149-2535 (1-based), exit 0. At 0.99
-  the last step stops: `Error in data.frame(bumps0, NA, NA, NA, NA) :
-  arguments imply differing number of rows: 0, 1`, exit status 1, no
-  output. The highest posterior probability of the CpG chain on this input
-  is 0.9817, so no bin reaches 0.99.
-- **Expected**: an empty result (no islands) when no bin reaches the
-  cutoff.
-- **Impact**: a run whose input has no region above the cutoff fails
-  instead of reporting none; the workflow records it as a failed run
-  (`results/probes/calls.tsv`, `FAILED` for `makecgi.p099` on
-  `p04_oe065`). Whether R 2.x, which makeCGI 1.0 was written for, behaves
-  the same was not tested.

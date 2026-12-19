@@ -171,24 +171,3 @@ cpgifinder_split:
   # mapped back; islands cannot cross an N run.
   cmd: "d=$(realpath -m {out}_pieces) && out=$(realpath -m {out}) && rm -rf $d && python3 -I scripts/split_at_n.py {fa} $d && cd $(dirname {bin}) && echo \"python: $(command -v python)\" >&2 && python {bin} $d/*.fa > $out && head -1 $out | grep -q '^#SequenceID' && rm -rf $d"
   format: cpgifinder_split
-
-# makeCGI 1.0 (Wu et al. 2010; added 2026-12-19, user decision): only on the
-# inputs named in `inputs:` (here hg38 chr21 and the probes; the workflow
-# leaves a run with `inputs:` out of every other input, the benchmarks and
-# analysis 2). Set up as the archived README and example scripts describe
-# (scripts/makecgi_run.R), on R 4.4 with a run-time shim for the R_tabulate
-# entry point (scripts/makecgi_shim.R, checked by rule makecgi_count_check).
-# The cutoff is the posterior probability threshold: 0.95 in the example
-# scripts (marked as defaults), 0.99 for the authors' published island lists.
-# No composition criteria are stated, so the audit checks none.
-makecgi.p095:
-  tool: makecgi
-  cmd: "echo \"R: $(command -v Rscript)\" >&2 && Rscript scripts/makecgi_run.R {bin} scripts/makecgi_shim.R {fa} {out}.work {out} 0.95"
-  format: makecgi
-  defaults: true
-  inputs: [hg38_chr21, probes]
-makecgi.p099:
-  tool: makecgi
-  cmd: "echo \"R: $(command -v Rscript)\" >&2 && Rscript scripts/makecgi_run.R {bin} scripts/makecgi_shim.R {fa} {out}.work {out} 0.99"
-  format: makecgi
-  inputs: [hg38_chr21, probes]

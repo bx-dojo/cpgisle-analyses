@@ -18,11 +18,11 @@ runs changed (see open point 1).
 | report | analysis | status |
 |---|---|---|
 | `reports/validation-hg38.md` | the pinned cpgisle against the UCSC tables and the original tools on hg38 | done 2026-12-16 with 0.3.1; every number of the cpgisle validation reproduces |
-| `reports/diff-chr21.md` | all installable tools on hg38 chr21 and 25 synthetic probes, islands audited against each tool's criteria | done 2026-12-10, extended to 2026-12-17; makeCGI added 2026-12-19 (branch `analysis/makecgi`, not merged) |
+| `reports/diff-chr21.md` | all installable tools on hg38 chr21 and 25 synthetic probes, islands audited against each tool's criteria | done 2026-12-10, extended to 2026-12-17 |
 | `reports/species-mm39-danRer11.md` | analysis 1 on mm39 and danRer11 | done 2026-12-17 |
 | `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16 |
 | `reports/refsets.md` | analysis 2: every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18 |
-| `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `makecgi-no-island-error` added) |
+| `docs/DEFECTS.md` | 19 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 19 (2026-12-18, after the move and again with cpgisle 0.3.2) |
 
 Goal 3 of `CLAUDE.md` was decided on 2026-12-18: no further analyses for
 now; writing starts once the `cpgcluster` change is released in cpgisle
@@ -91,17 +91,6 @@ rerun is merged, so the evidence for writing is complete.
   example scripts in the archived test tarballs (`test-celegans.tgz`,
   `test-ecoli.tgz`), as usage documentation; the package's R and C source
   stays unread.
-- **2026-12-19, makeCGI in the comparison on hg38 chr21 and the probes.**
-  After the trial the user approved adding it to the workflow there (runs
-  `makecgi.p095`, the example scripts' cutoff and marked as the default, and
-  `makecgi.p099`, the cutoff of the authors' lists; `inputs:` in
-  `config/runs.yaml` keeps them off every other input, the benchmarks and
-  analysis 2). The run-time shim is kept and checked (rule
-  `makecgi_count_check`). Not checked against the authors' hg18 islands:
-  the analyses do not aim to rebuild tools that are no longer maintained,
-  so the limitations are documented instead (`reports/tools.md`, makeCGI).
-  Running it on other inputs or the reference-set assemblies is a separate
-  decision (open point 5).
 
 ## Open points
 
@@ -143,16 +132,6 @@ rerun is merged, so the evidence for writing is complete.
    it is gone. Before committing new `results/bench/` files, make the
    commands relative (for example, change the bench rules to record paths
    relative to the repository, or rewrite the JSON in the rule).
-
-5. **makeCGI beyond chr21 and the probes (ask first).** Not run on mm39
-   chr19, danRer11 chr21 or the assemblies of analysis 2. makeCGI fits one
-   model to all sequences of a run, so a genome is one R session; on
-   hg38 chr21 (46.7 Mb) a run took 2 min 28 s and 2.0 GB (2026-12-19);
-   scaled to hg38 (3.1 Gb) that is about 3 h per genome, a guess, and
-   memory for a whole genome is not known.
-   Workflow run on 2026-12-19: `work/logs/makecgi-workflow-2026-12-19b.log`
-   (the first attempt failed on an HTTP 503 from the Internet Archive,
-   `work/logs/makecgi-workflow-2026-12-19.log`; the download now retries).
 
 ## Running things on this machine
 
