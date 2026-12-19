@@ -26,45 +26,134 @@ Baum–Welch on hg38.
 
 ## Inputs
 
-Why each dataset is used for its check (cpgisle's validation reports do
-not state why chromosomes 21 and 22 were picked; the reasons given for
-them are what they offer):
+| input | source | check |
+|---|---|---|
+| hg38 assembly (455 sequences, soft-masked) | UCSC `bigZips/hg38.fa.gz`, downloaded 2026-12-11 | MD5 published by UCSC |
+| chr21, chr22 (soft-masked) | UCSC `chromosomes/chr{21,22}.fa.gz` | SHA-256 in `data/hg38/*.meta` |
+| `cpgIslandExt` (32,038 rows) | UCSC `database/cpgIslandExt.txt.gz`, Last-Modified 2022-10-19, downloaded 2026-12-16 | SHA-256 pinned in `config/config.yaml` |
+| `cpgIslandExtUnmasked` (55,149 rows) | UCSC `database/cpgIslandExtUnmasked.txt.gz`, Last-Modified 2014-03-07, downloaded 2026-12-16 | SHA-256 pinned in `config/config.yaml` |
+| two simulated genomes (`markov`, `genome`), 20 × 5 Mb each, 1,763 and 1,767 planted islands | `scripts/simulate_islands.py`, seed 1 (`scripts/validation/hmm.sh`) | made by the workflow |
 
-| input | why this dataset | source | check |
-|---|---|---|---|
-| hg38 assembly (455 sequences, soft-masked) | the UCSC CpG island tables below were computed by UCSC on this assembly, so they can only be reproduced on it; its lowercase repeats give the masked (`--mask soft`) and unmasked (`--mask none`) runs from one file | UCSC `bigZips/hg38.fa.gz`, downloaded 2026-12-11 | MD5 published by UCSC |
-| chr21, chr22 (soft-masked) | the two smallest human autosomes (46.7 and 50.8 Mb), so the slow tools (CpGcluster.pl, EMBOSS, marceelrf/cpg: 20–70 s for chr21, `docs/cpgisle-0.3.1/BENCHMARKS.md`) run quickly, while together they hold 1,183 masked and 1,832 unmasked UCSC islands; the acceptance set of the cpgisle validation | UCSC `chromosomes/chr{21,22}.fa.gz` | SHA-256 in `data/hg38/*.meta` |
-| `cpgIslandExt` (32,038 rows) | UCSC's published CpG islands (the CpG Islands track), made by `cpg_lh` on the repeat-masked assembly: the reference for `ucsc --mask soft`; the track the UCSC browser shows | UCSC `database/cpgIslandExt.txt.gz`, Last-Modified 2022-10-19, downloaded 2026-12-16 | SHA-256 pinned in `config/config.yaml` |
-| `cpgIslandExtUnmasked` (55,149 rows) | the same procedure on the unmasked assembly: the reference for `ucsc --mask none`, which checks the algorithm without the masking step | UCSC `database/cpgIslandExtUnmasked.txt.gz`, Last-Modified 2014-03-07, downloaded 2026-12-16 | SHA-256 pinned in `config/config.yaml` |
-| two simulated genomes (`markov`, `genome`), 20 × 5 Mb each | planted islands with known positions, so sensitivity and precision can be measured, which real genomes do not allow; island and background lengths follow `cpgIslandExtUnmasked`. `markov`: bases from chains fitted to hg38 (fits the HMM's assumptions); `genome`: real hg38 islands and background (keeps repeats and isochores) | `scripts/simulate_islands.py`, seed 1 (`scripts/validation/hmm.sh`) | 1,763 and 1,767 planted islands |
+### Why these datasets
+
+- **hg38.** The UCSC CpG island tables were computed by UCSC on this
+  assembly, so they can only be reproduced on it. Its repeats are in
+  lowercase, so one file gives both the masked (`--mask soft`) and the
+  unmasked (`--mask none`) runs.
+- **chr21 and chr22.** The two smallest human autosomes (46.7 and
+  50.8 Mb): the slow tools (CpGcluster.pl, EMBOSS, marceelrf/cpg take
+  20–70 s for chr21, `docs/cpgisle-0.3.1/BENCHMARKS.md`) run quickly on
+  them, while together they hold 1,183 masked and 1,832 unmasked UCSC
+  islands. They are the acceptance set of cpgisle's own validation, which
+  does not state why they were picked; these are what they offer.
+- **`cpgIslandExt`.** UCSC's published CpG islands, the CpG Islands track
+  of the UCSC browser, made by `cpg_lh` on the repeat-masked assembly: the
+  reference for `ucsc --mask soft`.
+- **`cpgIslandExtUnmasked`.** The same procedure on the unmasked assembly:
+  the reference for `ucsc --mask none`, which checks the algorithm without
+  the masking step.
+- **The simulated genomes.** Their islands are planted at known positions,
+  so sensitivity and precision can be measured, which a real genome does not
+  allow. Island and background lengths follow `cpgIslandExtUnmasked`. In
+  `markov` the bases come from two chains fitted to hg38 inside and outside
+  the UCSC islands, which fits the HMM's assumptions; in `genome` each island
+  is a real UCSC island and the background is real hg38 sequence, which
+  keeps repeats and isochores.
 
 ## Results
 
 | check | cpgisle | compared with | data | result |
 |---|---|---|---|---|
-| islands, masked | `detect ucsc --mask soft` | UCSC `cpgIslandExt` | chr21 + chr22 | 1,183 / 1,183 exact |
-| islands, unmasked | `detect ucsc --mask none` | UCSC `cpgIslandExtUnmasked` | chr21 + chr22 | 1,832 / 1,832 exact |
-| islands, masked | `detect ucsc --mask soft` | UCSC `cpgIslandExt` | whole hg38 | 30,476 exact; 0 only cpgisle; 1,562 only UCSC |
-| islands, unmasked | `detect ucsc --mask none` | UCSC `cpgIslandExtUnmasked` | whole hg38 | 55,147 exact; 0 only cpgisle; 2 only UCSC |
-| table columns `obsExp`, `gcNum` on the exact matches | `detect ucsc` | both UCSC tables | whole hg38 | 30,472 and 28,271 / 30,476 (masked); 55,124 and 52,479 / 55,147 (unmasked) |
-| islands, CpG counts, p-values | `detect cpgcluster` | CpGcluster.pl 2.0 | chr21 + chr22, uppercased | 5,657 / 5,657 exact, CpG counts identical, p-value relative difference median 6.3e-4, max 5.0e-3 |
-| overlap with the window tools | `detect ggf`, `detect takai-jones` | EMBOSS `newcpgreport` 6.6.0.0, marceelrf/cpg 0.3.1, UCSC `cpgIslandExtUnmasked` | chr21, uppercased | overlap, not identity (EMBOSS and marceelrf/cpg do not implement these procedures): 99.8% of EMBOSS islands overlap `ggf` islands; `ggf` vs marceelrf/cpg `gardiner` bp Jaccard 0.698; 99.7% of `takai-jones` islands overlap marceelrf/cpg `takai` islands; `takai-jones` vs UCSC unmasked bp Jaccard 0.549 (join gap 0–500 bp: 0.493–0.563) |
-| accuracy on planted islands | `detect ucsc`, `ggf`, `takai-jones`, `cpgcluster`, `hmm` | the planted islands | the two simulated genomes | per-base MCC, `markov` / `genome`: `hmm` (Viterbi) 0.976 / 0.810, `ucsc` 0.933 / 0.990 (the planted islands in `genome` are UCSC islands), `cpgcluster` 0.955 / 0.749, `ggf` 0.845 / 0.569, `takai-jones` 0.811 / 0.760 |
-| HMM mean lengths (16 cells) | `detect hmm` | the planted islands | the two simulated genomes | flat: every cell within 0.006 of the best mean MCC (0.893, island 300 bp, background 30,000 bp, the defaults) |
-| island counts | `detect hmm` (Viterbi, posterior, unmasked), `detect ucsc` | none (counts only) | whole hg38 | 61,777; 122,616; 87,392; 30,476 |
-| agreement with the UCSC tables | `detect hmm`, `detect ucsc` | UCSC `cpgIslandExt`, `cpgIslandExtUnmasked` | whole hg38 | `hmm` (Viterbi, masked) covers 93.6% of the `cpgIslandExt` bases and overlaps 96.9% of its islands (MCC 0.594; a different definition); `ucsc --mask soft` MCC 1.000 |
-| posterior track | `detect hmm --track` | UCSC `bedGraphToBigWig` 502 (accepts the file) | whole hg38 | 19,005,993 bedGraph lines (537 MB), 105 MB bigWig |
-| Baum–Welch | `hmm-fit --baum-welch` | UCSC `cpgIslandExt` (precision) | whole hg38 | 22 iterations, mean lengths 215 / 529 bp, 730,247 islands, precision 0.0430 |
+| islands, masked | `ucsc --mask soft` | UCSC `cpgIslandExt` | chr21 + chr22 | 1,183 / 1,183 exact |
+| islands, unmasked | `ucsc --mask none` | UCSC `cpgIslandExtUnmasked` | chr21 + chr22 | 1,832 / 1,832 exact |
+| islands, masked | `ucsc --mask soft` | UCSC `cpgIslandExt` | whole hg38 | 30,476 exact, 1,562 only in UCSC ¹ |
+| islands, unmasked | `ucsc --mask none` | UCSC `cpgIslandExtUnmasked` | whole hg38 | 55,147 exact, 2 only in UCSC ¹ |
+| table columns | `ucsc` | both UCSC tables | whole hg38 | `obsExp` and `gcNum` differ on some rows ² |
+| clusters | `cpgcluster` | CpGcluster.pl 2.0 | chr21 + chr22 | 5,657 / 5,657 exact ³ |
+| window islands | `ggf`, `takai-jones` | EMBOSS `newcpgreport`, marceelrf/cpg, UCSC | chr21 | overlap, not identity ⁴ |
+| planted islands | `ucsc`, `ggf`, `takai-jones`, `cpgcluster`, `hmm` | the planted islands | simulated genomes | `hmm` MCC 0.976 / 0.810 ⁵ |
+| HMM mean lengths | `hmm` | the planted islands | simulated genomes | defaults best, grid flat ⁶ |
+| HMM on hg38 | `hmm` | UCSC `cpgIslandExt` | whole hg38 | MCC 0.594 ⁷ |
+| posterior track | `hmm --track` | UCSC `bedGraphToBigWig` | whole hg38 | accepted ⁸ |
+| Baum–Welch | `hmm-fit --baum-welch` | UCSC `cpgIslandExt` | whole hg38 | precision 0.043 ⁹ |
 
-The UCSC-only rows:
+`ucsc`, `ggf` and so on are `cpgisle detect` algorithms. Tools as pinned:
+CpGcluster.pl 2.0, EMBOSS 6.6.0.0, marceelrf/cpg 0.3.1, UCSC
+`bedGraphToBigWig` 502. chr21 and chr22 are uppercased for the comparison
+with CpGcluster.pl and the window tools.
 
-- 1,561 of the 1,562 masked rows are on 169 patch contigs (`*_fix`, `*_alt`)
-  that are in the 2022 table but not in `hg38.fa.gz` (counted again here
-  against the `.fai`);
-- the other masked row (chr12:9569741-9570065) and the 2 unmasked rows have an
-  obs/exp of exactly 0.6, which UCSC keeps because it evaluates the ratio in
-  single precision (ALGORITHMS §7; `docs/cpgisle-0.3.1/validation/ucsc_m1.md`,
-  finding 4).
+1. 0 islands only in cpgisle in either table. The reasons for the UCSC-only
+   rows are under [Why they differ](#why-they-differ).
+2. On the islands with exact coordinates, `obsExp` is equal on 30,472 of
+   30,476 (masked) and 55,124 of 55,147 (unmasked) rows, `gcNum` on 28,271
+   and 52,479; every other column is equal.
+3. Coordinates and CpG counts identical; p-values differ by a relative
+   0.063% in the median, 0.5% at most.
+4. 99.8% of EMBOSS islands lie inside `ggf` islands; `ggf` vs
+   marceelrf/cpg `gardiner` bp Jaccard 0.698; 99.7% of `takai-jones`
+   islands overlap marceelrf/cpg `takai` islands; `takai-jones` vs UCSC
+   unmasked bp Jaccard 0.549 (with a join gap of 0 to 500 bp,
+   0.493–0.563). Results: `results/validation/hg38_window.md`.
+5. Per-base MCC on `markov` / `genome`: `hmm` (Viterbi) 0.976 / 0.810,
+   `ucsc` 0.933 / 0.990, `cpgcluster` 0.955 / 0.749, `ggf` 0.845 / 0.569,
+   `takai-jones` 0.811 / 0.760; all scores in
+   `results/validation/hg38_hmm.md`.
+6. 16 combinations of mean island length (300–2,000 bp) and mean
+   background length (5,000–100,000 bp): every one within 0.006 of the best
+   mean MCC, 0.893, which the defaults give (island 300 bp, background
+   30,000 bp).
+7. Viterbi, `--mask soft`: 61,777 islands, which cover 93.6% of the
+   `cpgIslandExt` bases and overlap 96.9% of its islands; posterior
+   decoding 122,616 islands; unmasked 87,392 islands, MCC 0.590 against
+   `cpgIslandExtUnmasked`. `ucsc --mask soft` on the same scale: MCC 1.000.
+8. 19,005,993 bedGraph lines (537 MB); `bedGraphToBigWig` writes a 105 MB
+   bigWig from it, the format the UCSC browser and IGV load.
+9. Converged after 22 iterations to mean lengths of 215 bp (island) and
+   529 bp (background); its 730,247 islands have a per-base precision of
+   0.043 against `cpgIslandExt`.
+
+## Why they differ
+
+- **Islands only in UCSC, whole hg38.** 1,561 of the 1,562 masked rows are
+  on 169 patch contigs (`*_fix`, `*_alt`) that are in the 2022 table but not
+  in `hg38.fa.gz` (counted here against its `.fai`), so no tool run on that
+  file can report them. The other masked row (chr12:9569741-9570065) and
+  the 2 unmasked rows have an obs/exp of exactly 0.6: the method requires
+  more than 0.6, and UCSC keeps them only because it evaluates the ratio in
+  single precision (`ucsc-oe-single-precision` in `docs/DEFECTS.md`).
+- **`obsExp` column.** The same single-precision ratio gives a different
+  second decimal on 27 rows (for example 0.88 where the exact ratio rounds
+  to 0.89); cpgisle prints the exact ratio.
+- **`gcNum` column.** UCSC's `gcNum` is not the C+G count but is computed
+  back from the GC percentage rounded to one decimal (`ucsc-gcnum`); cpgisle
+  writes the true count. The differences are usually ±1.
+- **CpGcluster.pl p-values.** CpGcluster.pl prints p-values with 3
+  significant digits, so its rounding alone accounts for relative
+  differences of up to 0.5%.
+- **Window tools.** EMBOSS and marceelrf/cpg apply the same thresholds by
+  other procedures, so identical islands are not expected. EMBOSS averages
+  its values over 10 windows (its documentation), which is stricter: fewer,
+  shorter islands, almost all inside `ggf`'s. marceelrf/cpg extends seeds of
+  the minimum length (its README): it finds the same regions as `ggf` but
+  splits them into more, adjacent pieces (6,907 vs 5,886), and every
+  `takai` island is at least 500 bp by construction, while the Takai–Jones
+  procedure trims island ends. UCSC uses a running score, a different
+  method, so it serves only as a reference point; 95.9% of `takai-jones`
+  islands overlap a UCSC island against 14.8% of `ggf`'s.
+- **Planted islands.** Each simulation favours one method by construction:
+  `markov` follows the HMM's assumptions, and the islands planted in
+  `genome` are UCSC islands with UCSC's boundaries, so `ucsc` finds them
+  almost exactly. `ggf` and `cpgcluster` find nearly every planted island
+  but also call much of the CpG-moderate background.
+- **HMM against the UCSC tables.** A different definition: the HMM also
+  calls CpG-moderate stretches that the GGF thresholds of the UCSC method
+  reject, so it calls more bases than UCSC while covering most of UCSC's.
+  This is reported, not a target.
+- **Baum–Welch.** Unsupervised fitting on hg38 converges to a split of the
+  background into GC-rich and AT-rich stretches a few hundred bases long,
+  not to CpG islands, so its "islands" have a precision of 0.043. Detection
+  uses the built-in parameters or parameters fitted to known islands
+  (`hmm-fit --islands`).
 
 ## Timings (single runs, not benchmarks)
 
