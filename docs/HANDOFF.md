@@ -1,6 +1,6 @@
 # Handoff: the analyses, moved from cpgisle-manuscript
 
-Written 2026-12-18. Until this date the analyses lived in the private
+Written 2026-12-18, updated 2026-12-19. Until 2026-12-18 the analyses lived in the private
 repository bx-dojo/cpgisle-manuscript and were exported here by a script. On
 2026-12-18 the user moved them: this repository is now where analyses are
 run and summarized, and `../cpgisle-manuscript` is kept for writing the
@@ -13,7 +13,11 @@ All analyses agreed so far are done, reviewed by the user and merged.
 On 2026-12-18 all of them except `bench` were rerun with cpgisle 0.3.2
 (branch `analysis/cpgisle-0.3.2`, reviewed by the user and merged into
 `main` on 2026-12-18); only the `cpgcluster` results on assemblies with N
-runs changed (see open point 1).
+runs changed (see open point 1). On 2026-12-19 only the tools page and
+the tool inventory changed: the tables of methods and of tools not
+compared, the rules for inclusion, and makeCGI tried and not included
+(merges `8bae9c6` and `d562a68`, pushed; no result of any analysis
+changed, `scripts/check_defects.sh` gives `same` for all 19).
 
 | report | analysis | status |
 |---|---|---|
@@ -82,7 +86,8 @@ rerun is merged, so the evidence for writing is complete.
   does. A cpgisle change, made in the cpgisle session.
 - **2026-12-19, archived tools and the tools page.** A tool available only
   from the Internet Archive, or no longer maintained, can be compared if
-  its setup can be documented. `reports/tools.md` gets a table of the
+  its setup can be documented (narrowed the same day: it must also run as
+  distributed, see the next two bullets). `reports/tools.md` gets a table of the
   methods each tool supports (linked to the method descriptions) and a
   table of the tools checked but not compared (rechecked 2026-12-19).
   makeCGI: a feasibility trial on hg38 chr21 and the 25 synthetic probes
@@ -97,7 +102,21 @@ rerun is merged, so the evidence for writing is complete.
   software only with changes of ours (here a substitute for an R routine
   removed in R 3.0.0) is one most users could not run. The analyses do
   not aim to rebuild tools that are no longer maintained. Facts of the
-  trial: `docs/TOOLS.md`.
+  trial: `docs/TOOLS.md`. Do not propose shims or patches to make another
+  tool run.
+- **2026-12-19, rules for inclusion on the website.** The tools page
+  (`reports/tools.md`, "Checked, not compared", reviewed and merged by the
+  user) states why tools are not compared, by four rules: a tool (1) can
+  be obtained, from a working site, a package repository or the Internet
+  Archive; (2) runs as distributed on current software (documented
+  installation steps and input preparation allowed, such as CpGProD's
+  32-bit C library and CPGIFinder's input split at N runs; changes to the
+  tool's code or its runtime not); (3) is a program, not a web form; (4)
+  detects islands itself and is not covered by a compared tool. Each tool
+  not compared is listed with its rule and its status on 2026-12-19,
+  including the web tools CpG Island Searcher (TLS handshake fails) and
+  MethPrimer (answers, now at `methprimer.com`), which were not listed
+  before. A new tool considered later is checked against these rules.
 
 ## Open points
 
@@ -139,6 +158,15 @@ rerun is merged, so the evidence for writing is complete.
    it is gone. Before committing new `results/bench/` files, make the
    commands relative (for example, change the bench rules to record paths
    relative to the repository, or rewrite the JSON in the rule).
+
+5. **Local leftovers of the makeCGI trial** (gitignored, can be deleted
+   when the user agrees): `data/tools/makecgi/`, `data/tools/makecgi-1.0/`
+   (tarball, library and the archived README and example tarballs),
+   `data/makecgi-check/`, `work/makecgi/`, the makeCGI outputs in
+   `work/diff/*/raw/makecgi.*`, `work/envs/makecgi`, and the Snakemake
+   environment built from `envs/makecgi.yaml` in `.snakemake/conda/`.
+   `envs/makecgi.yaml`, its lock file and `scripts/install_makecgi.sh`
+   stay committed as the record of the install test.
 
 ## Running things on this machine
 
