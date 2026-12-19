@@ -25,18 +25,18 @@ import sys
 from pathlib import Path
 
 REPO = "https://github.com/bx-dojo/cpgisle-analyses"
-PAGES = [  # report, page, one line for the index[, cpgisle version of its numbers: None for no measurements]
-    ("reports/tools.md", "tools.md",
+PAGES = [  # report, page, menu name, one line for the index[, cpgisle version of its numbers: None for no measurements]
+    ("reports/tools.md", "tools.md", "Tools",
      "what each tool is, the method it implements, how it is run here, with links", None),
-    ("reports/validation-hg38.md", "validation-hg38.md",
+    ("reports/validation-hg38.md", "validation-hg38.md", "Validation on hg38",
      "the pinned cpgisle release against the UCSC tables and the original tools on hg38"),
-    ("reports/diff-chr21.md", "tools-hg38-chr21.md",
+    ("reports/diff-chr21.md", "tools-hg38-chr21.md", "hg38 chr21 and probes",
      "every installable tool on hg38 chr21 and on synthetic probes, each island checked against its tool's stated criteria"),
-    ("reports/species-mm39-danRer11.md", "tools-mouse-zebrafish.md",
+    ("reports/species-mm39-danRer11.md", "tools-mouse-zebrafish.md", "Mouse and zebrafish",
      "the same comparisons on mouse (mm39) and zebrafish (danRer11)"),
-    ("reports/bench-hg38.md", "speed-memory.md",
+    ("reports/bench-hg38.md", "speed-memory.md", "Speed and memory",
      "speed and memory on hg38 chr21 and the whole of hg38, and cpgisle's thread scaling", "0.3.1"),
-    ("reports/refsets.md", "reference-sets.md",
+    ("reports/refsets.md", "reference-sets.md", "Reference sets",
      "every tool against reference sets of non-methylated regions in human, mouse and zebrafish"),
 ]
 DROP_SECTIONS = {"Open points", "Open for cpgisle", "Version checks"}  # kept in the reports, not on the site
@@ -104,7 +104,7 @@ def main():
         "cpgisle's own documentation is at <https://bx-dojo.github.io/cpgisle/>.\n\n",
         "| page | what it holds |\n|---|---|\n",
     ]
-    for src, page, blurb, *v in PAGES:
+    for src, page, _menu, blurb, *v in PAGES:
         measured = v[0] if v else version
         text = (root / src).read_text()
         title, rest = text.split("\n", 1)
@@ -119,8 +119,7 @@ def main():
         index.append(f"| [{title.lstrip('# ').strip()}]({page}) | {blurb} |\n")
     (out / "index.md").write_text("".join(index))
     summary = ["# Summary\n\n[Comparisons](index.md)\n\n"]
-    summary += [f"- [{(root / src).read_text().split(chr(10), 1)[0].lstrip('# ').strip()}]({page})\n"
-                for src, page, *_ in PAGES]
+    summary += [f"- [{menu}]({page})\n" for _src, page, menu, *_ in PAGES]
     (out / "SUMMARY.md").write_text("".join(summary))
     print(f"{len(PAGES) + 1} pages and SUMMARY.md from {short} in {out}")
 
