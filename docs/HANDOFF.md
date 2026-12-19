@@ -15,7 +15,7 @@ On 2026-12-18 all of them except `bench` were rerun with cpgisle 0.3.2
 `main` on 2026-12-18); only the `cpgcluster` results on assemblies with N
 runs changed (see open point 1). On 2026-12-19 no result of any analysis
 changed; the pages and documents did (all merged into `main` and pushed,
-last merge `1ee7935`, site rebuilt):
+last merge `d3df9a7` on 2026-12-20, site rebuilt):
 - tools page (`reports/tools.md`): tables of the methods per tool and of
   the tools not compared, the four rules for inclusion with a reason per
   tool, and the input and output formats of each tool (tested by
@@ -32,7 +32,13 @@ last merge `1ee7935`, site rebuilt):
   genomes are;
 - website menu: short names (see Decisions);
 - every report reorganised for readers (layout of the reports, see
-  Decisions).
+  Decisions);
+- Tool differences page: the measures of the audit in a table with short
+  names, used as the column names of the chr21 table, which also gained
+  the "fail whole" column (from `results/diff/hg38_chr21/summary.md`);
+- website: numbers with space-separated digit groups (`582 323`) are kept
+  on one line (narrow no-break space, `keep_numbers_whole` in
+  `scripts/site_pages.py`; the reports keep plain spaces).
 
 | report | analysis | status |
 |---|---|---|
@@ -186,7 +192,11 @@ rerun is merged, so the evidence for writing is complete.
     very short;
   - explain the concept first (what is computed and why); scripts and
     result files come after it, as links for interested readers ("Code:
-    …"), never as the subject of the explanation.
+    …"), never as the subject of the explanation;
+  - a page that uses several measures defines them once in a table with
+    short names (question and measure), and later tables use those names
+    as column headings (example: "Method of the audit" on the Tool
+    differences page).
   Keep this layout for new reports and new sections.
 - **2026-12-19, other tools' own methods in cpgisle.** Asked whether
   cpgisle should reproduce marceelrf/cpg, EMBOSS and CpGProD: none is
