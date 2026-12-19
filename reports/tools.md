@@ -47,6 +47,57 @@ tool's own that none of the papers describes.
 | [CpGProD](#cpgprod) | | | | | | 500-nt windows, GC above 0.5, o/e above 0.6, islands longer than 500 nt |
 | [CPGIFinder](#cpgifinder) | | | | | 8-state model with its own parameters, default | |
 
+## Input and output formats
+
+Which inputs each tool reads was tested on 2026-12-19 with the pinned
+versions (`scripts/format_probe.py`; result `results/formats/inputs.tsv`).
+Each tool first ran on two synthetic probes (`p01_single`,
+`p06_len500`), one plain FASTA file each; its islands there are the
+expected result. Then it got the same two records in one FASTA file, that
+file compressed with gzip, the records as a UCSC 2bit file, and the FASTA
+file on standard input (`-`, or `stdin` for EMBOSS, its documented name).
+"yes" means the expected islands. The 2bit file is written by the script;
+cpgisle reads it with the expected islands. Rerun with
+`python3 -I scripts/format_probe.py results/formats/inputs.tsv` once the
+workflow has installed the tools. For EMBOSS, `newcpgreport` was tested;
+its four programs read sequences in the same way.
+
+| tool | multi-record FASTA | gzip FASTA | UCSC 2bit | standard input | inputs it documents |
+|---|---|---|---|---|---|
+| [cpgisle](#cpgisle) | yes | yes | yes | yes | FASTA (multi-record, any line length); compressed with gzip, bgzip, bzip2, xz or zstd; indexed FASTA (`.fai`, `.gzi`); UCSC 2bit (user guide of 0.3.2) |
+| [UCSC `cpg_lh`](#ucsc-cpg_lh) | yes | no: segmentation fault | no: segmentation fault | no: prints its usage | "fasta sequence" |
+| [CpGIScan](#cpgiscan) | yes | no: exit 0, no islands | no: exit 0, no islands | no: exit 0, no output | "FASTA or multi-FASTA format" |
+| [marceelrf/cpg](#marceelrfcpg) | yes | no: error | no: error | no: error | "Input FASTA file" |
+| [EMBOSS](#emboss) | yes | no: error | no: error | yes | sequences in the formats EMBOSS reads (`seqall`) |
+| [CpGcluster.pl](#cpgclusterpl) | no: reads the file as one sequence (the second island at 6305–6801 instead of 2000–2496 of its own record) | no: no output | no: no output | not applicable: takes a directory | "Directory containing sequence files in FASTA format" |
+| [CPGIFinder](#cpgifinder) | no: exit 0, no islands (`cpgifinder-multi-record`) | no: exit 0, no islands | no: exit 0, no islands | no: error | "one or more FASTA files"; stops at the first N or lowercase base (`cpgifinder-n-lowercase`) |
+| [CpGProD](#cpgprod) | yes | no: exit 0, no islands | no: exit 0, no islands | no: exit 0, no output | FASTA, masked by RepeatMasker; cannot open files of 2 GiB or more (`cpgprod-2gib`) |
+
+Every tool reads plain FASTA with one record. Only cpgisle reads
+compressed FASTA or 2bit, the forms in which UCSC distributes genomes
+(`hg38.fa.gz`, `hg38.2bit`; Ensembl's are gzip FASTA); the other tools
+need the genome decompressed first. Three tools (CpGIScan, CPGIFinder,
+CpGProD) exit with status 0 on input they cannot read, so a pipeline sees
+no error. For the comparisons every tool gets the
+same uncompressed FASTA; CpGcluster.pl gets one file per record and
+CPGIFinder one file per N-free piece (see their sections).
+
+| tool | output formats | coordinates | values per island |
+|---|---|---|---|
+| [cpgisle](#cpgisle) | BED6 (default; `--bed-extra` adds the values), the UCSC `cpgIslandExt` table layout, TSV with a provenance line, GFF3, JSON, NDJSON; the same formats for every algorithm and for shores, shelves and open sea; bgzip-compressed when the name ends in `.gz` | 0-based half-open (GFF3: 1-based inclusive) | length, CpG, C, G, N, GC, CpG fraction, o/e, score or p-value |
+| [UCSC `cpg_lh`](#ucsc-cpg_lh) | one tab-separated layout without header (its usage message gives an `awk` command to convert it to the UCSC table) | 1-based inclusive | CpG count, GC %, o/e |
+| [CpGIScan](#cpgiscan) | GFF (`-G`), "fields output" (`-F`) | 1-based inclusive | length, GC %, o/e, CpG count |
+| [marceelrf/cpg](#marceelrfcpg) | table (default), TSV, JSON, BED | 0-based half-open | length, CpG count, GC %, o/e |
+| [EMBOSS](#emboss) | `newcpgreport`: EMBL feature table; `cpgplot`: report, feature file (`-outfeat`) and plot; `cpgreport`, `newcpgseek`: text reports | 1-based inclusive | `newcpgreport`: length, C+G, GC %, o/e (without the island's first base, `emboss-first-base`) |
+| [CpGcluster.pl](#cpgclusterpl) | one table per input file, `<file>_p50_CpGcluster.txt`, without the record name | 1-based inclusive | length, CpG count, o/e, GC %, CpG density, p-value |
+| [CPGIFinder](#cpgifinder) | tab-separated on standard output (`#SequenceID Start End`) | 1-based inclusive | none |
+| [CpGProD](#cpgprod) | tab-separated `.CpG` file (its prompts also offer HTML) | 1-based inclusive | length (A, C, G and T only), GC fraction, o/e, AT and GC skew, promoter probability and strand |
+
+To compare them, `scripts/normalize_output.py` reads 11 layouts of the
+other tools (EMBOSS alone has four) into one table with 0-based half-open
+coordinates; the audit checks each convention by recomputing every island
+from the sequence (`reports/diff-chr21.md`).
+
 ## The methods
 
 ### Gardiner-Garden and Frommer (1987)
