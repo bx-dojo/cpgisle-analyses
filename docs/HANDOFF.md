@@ -15,7 +15,7 @@ On 2026-12-18 all of them except `bench` were rerun with cpgisle 0.3.2
 `main` on 2026-12-18); only the `cpgcluster` results on assemblies with N
 runs changed (see open point 1). On 2026-12-19 no result of any analysis
 changed; the pages and documents did (all merged into `main` and pushed,
-last merge `fd719bf`, site rebuilt):
+last merge `1ee7935`, site rebuilt):
 - tools page (`reports/tools.md`): tables of the methods per tool and of
   the tools not compared, the four rules for inclusion with a reason per
   tool, and the input and output formats of each tool (tested by
