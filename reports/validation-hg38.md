@@ -1,38 +1,27 @@
 # Validation of the pinned cpgisle on hg38
 
-Date: 2026-12-16, rerun 2026-12-18. cpgisle 0.3.2 release binary as pinned
-in `config/tools.yaml` (not built from source). Compared with, as pinned
-there: CpGcluster.pl 2.0, EMBOSS 6.6.0.0, marceelrf/cpg 0.3.1, the UCSC
-CpG island tables; UCSC `bedGraphToBigWig` 502 (bioconda, `envs/ucsc.yaml`)
-as a format check. Machine: Intel Core Ultra 7 255H, 16 logical cores,
-30 GB RAM, Linux 7.0.0.
-
-This page checks cpgisle against the original tools and the UCSC tables
-on hg38, and measures its HMM on simulated genomes. The checks are
-those of cpgisle's own validation (`docs/cpgisle-0.3.1/validation/`), run
-here in the workflow (`scripts/validation/`, see `scripts/README.md`) with
-the pinned release binary.
-
-## Reproduce
-
-```bash
-export PATH=$PWD/work/envs/workflow/bin:$PATH     # envs/workflow.yaml
-snakemake -s workflow/Snakefile --use-conda --cores 16 validation
-```
-
-Results: `results/validation/hg38_*.md`. The run took about 8 minutes
-(after the downloads), most of it the simulations, the HMM grid and
-Baum–Welch on hg38.
+cpgisle checked against the original tools and the UCSC CpG island tables
+on hg38, and its HMM measured on simulated genomes.
 
 ## Inputs
+
+The data every check uses, and why.
 
 | input | source | check |
 |---|---|---|
 | hg38 assembly (455 sequences, soft-masked) | UCSC `bigZips/hg38.fa.gz`, downloaded 2026-12-11 | MD5 published by UCSC |
 | chr21, chr22 (soft-masked) | UCSC `chromosomes/chr{21,22}.fa.gz` | SHA-256 in `data/hg38/*.meta` |
-| `cpgIslandExt` (32,038 rows) | UCSC `database/cpgIslandExt.txt.gz`, Last-Modified 2022-10-19, downloaded 2026-12-16 | SHA-256 pinned in `config/config.yaml` |
-| `cpgIslandExtUnmasked` (55,149 rows) | UCSC `database/cpgIslandExtUnmasked.txt.gz`, Last-Modified 2014-03-07, downloaded 2026-12-16 | SHA-256 pinned in `config/config.yaml` |
-| two simulated genomes (`markov`, `genome`), 20 × 5 Mb each, 1,763 and 1,767 planted islands | `scripts/simulate_islands.py`, seed 1 (`scripts/validation/hmm.sh`) | made by the workflow |
+| `cpgIslandExt` (32,038 rows) | UCSC `database/` ¹ | SHA-256 pinned in `config/config.yaml` |
+| `cpgIslandExtUnmasked` (55,149 rows) | UCSC `database/` ² | SHA-256 pinned in `config/config.yaml` |
+| two simulated genomes ³ | `scripts/simulate_islands.py` ⁴ | made by the workflow |
+
+1. `database/cpgIslandExt.txt.gz`, Last-Modified 2022-10-19, downloaded
+   2026-12-16.
+2. `database/cpgIslandExtUnmasked.txt.gz`, Last-Modified 2014-03-07,
+   downloaded 2026-12-16.
+3. `markov` and `genome`, 20 × 5 Mb each, with 1,763 and 1,767 planted
+   islands.
+4. Seed 1 (`scripts/validation/hmm.sh`).
 
 ### Why these datasets
 
@@ -61,12 +50,13 @@ Baum–Welch on hg38.
 ## Results
 
 One section per method. `ucsc`, `ggf` and so on are `cpgisle detect`
-algorithms; the tools are as pinned (CpGcluster.pl 2.0, EMBOSS 6.6.0.0,
-marceelrf/cpg 0.3.1, UCSC `bedGraphToBigWig` 502). Each table gives a
+algorithms; the tool versions are under "Setup and reproduction". Each table gives a
 short result; the numbers follow in the notes below it, and the reasons
 for each difference under "Why they differ".
 
 ### UCSC running score
+
+cpgisle `ucsc` against UCSC's published tables, made by `cpg_lh`.
 
 | check | cpgisle | compared with | data | result |
 |---|---|---|---|---|
@@ -99,7 +89,12 @@ for each difference under "Why they differ".
   (`ucsc-gcnum`); cpgisle writes the true count. The differences are
   usually ±1.
 
+In short: cpgisle reproduces every UCSC island the method defines; the
+other differences come from UCSC's arithmetic and rounding.
+
 ### CpGcluster
+
+cpgisle `cpgcluster` against the original Perl script.
 
 | check | cpgisle | compared with | data | result |
 |---|---|---|---|---|
@@ -113,7 +108,12 @@ for each difference under "Why they differ".
 - **CpGcluster.pl.** It prints p-values with 3 significant digits, so its
   rounding alone accounts for relative differences of up to 0.5%.
 
+In short: identical clusters; only the printed p-values differ.
+
 ### Sliding windows
+
+cpgisle `ggf` and `takai-jones` against other tools that apply the same
+thresholds.
 
 | check | cpgisle | compared with | data | result |
 |---|---|---|---|---|
@@ -151,7 +151,12 @@ cpgisle's tests.
   leave out repeats, which shows as the higher overlap of `takai-jones`
   with UCSC.
 
+In short: the other tools find the same regions by other procedures, so
+their islands overlap cpgisle's but are not identical.
+
 ### HMM
+
+cpgisle `hmm` and `hmm-fit` on hg38 and on the simulated genomes.
 
 | check | cpgisle | compared with | data | result |
 |---|---|---|---|---|
@@ -186,6 +191,9 @@ cpgisle's tests.
   not to CpG islands, so its "islands" have a precision of 0.043.
   Detection uses the built-in parameters or parameters fitted to known
   islands (`hmm-fit --islands`).
+
+In short: the HMM covers most UCSC islands and calls more; its defaults
+are the best of the grid.
 
 ### Simulated genomes
 
@@ -231,7 +239,12 @@ these and five more `hmm` variants: `results/validation/hg38_hmm.md`.
   '$2 ~ /^chr([0-9]+|X|Y)$/ {n++; if ($4 - $3 < 500) s++} END {print s / n}'`),
   so it finds fewer than half of them (island recall 0.494 and 0.449).
 
+In short: each genome favours the method its islands were built from, so
+these scores compare methods with UCSC's definition, not with the truth.
+
 ## Timings (single runs, not benchmarks)
+
+Rough run times from the checks above.
 
 The HMM results include single-run wall times and peak RSS (16 threads,
 uncompressed `hg38.fa` with `.fai`, page cache warm from the preceding steps;
@@ -240,7 +253,30 @@ and 2,451 MB, `ucsc --mask soft` 1.41 s and 2,155 MB, Baum–Welch 185 s and
 2,565 MB. They were not controlled for other load on the machine; the
 repeated timings are in `reports/bench-hg38.md`.
 
-## Port notes
+## Setup and reproduction
+
+Date: 2026-12-16, rerun 2026-12-18. cpgisle 0.3.2 release binary as pinned
+in `config/tools.yaml` (not built from source). Compared with, as pinned
+there: CpGcluster.pl 2.0, EMBOSS 6.6.0.0, marceelrf/cpg 0.3.1, the UCSC
+CpG island tables; UCSC `bedGraphToBigWig` 502 (bioconda, `envs/ucsc.yaml`)
+as a format check. Machine: Intel Core Ultra 7 255H, 16 logical cores,
+30 GB RAM, Linux 7.0.0.
+
+The checks are those of cpgisle's own validation
+(`docs/cpgisle-0.3.1/validation/`), run here in the workflow
+(`scripts/validation/`, see `scripts/README.md`) with the pinned release
+binary.
+
+```bash
+export PATH=$PWD/work/envs/workflow/bin:$PATH     # envs/workflow.yaml
+snakemake -s workflow/Snakefile --use-conda --cores 16 validation
+```
+
+Results: `results/validation/hg38_*.md`. The run took about 8 minutes
+(after the downloads), most of it the simulations, the HMM grid and
+Baum–Welch on hg38.
+
+Port notes:
 
 - The scripts take the pinned binaries and paths as arguments instead of
   building cpgisle with `cargo`; otherwise the commands are the same as in

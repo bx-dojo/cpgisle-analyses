@@ -9,7 +9,7 @@ index.md, one page per report in PAGES and SUMMARY.md, the chapter list of
 the mdBook in site/ (build: mdbook build site; the Pages workflow does both).
 
 Each page is its report with these changes only:
-- a note under the title naming the report, the commit and the cpgisle
+- a note at the end naming the report, the commit and the cpgisle
   version the numbers were measured with (the pinned one unless PAGES
   names another; none for a page without measurements);
 - the branch the work was done on ("Branch `analysis/...`.") is left out,
@@ -111,11 +111,11 @@ def main():
         rest = re.sub(r"Branch\s+`analysis/[^`]+`\.\s?", "", rest)
         rest = drop_sections(rest)
         rest = link_paths(rest, commit, files, dirs, pages)
-        note = (f"\n> Made from [`{src}`]({REPO}/blob/{commit}/{src}) at commit "
+        note = (f"\n---\n\n> Made from [`{src}`]({REPO}/blob/{commit}/{src}) at commit "
                 f"[`{short}`]({REPO}/tree/{commit}) of cpgisle-analyses"
                 + (f"; measured with cpgisle {measured}" if measured else "")
                 + ". Later releases of cpgisle or of the other tools may differ.\n")
-        (out / page).write_text(title + "\n" + note + rest)
+        (out / page).write_text(title + "\n" + rest.rstrip("\n") + "\n" + note)  # the note at the end: provenance, not for a first read
         index.append(f"| [{title.lstrip('# ').strip()}]({page}) | {blurb} |\n")
     (out / "index.md").write_text("".join(index))
     summary = ["# Summary\n\n[Comparisons](index.md)\n\n"]

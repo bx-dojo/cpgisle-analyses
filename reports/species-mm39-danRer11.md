@@ -1,70 +1,47 @@
 # Analysis 1 on mouse (mm39) and zebrafish (danRer11)
 
-Date: 2026-12-17. Branch `analysis/setup`. Tools as pinned in
-`config/tools.yaml` (cpgisle 0.3.2 release binary, rerun 2026-12-18, UCSC `cpg_lh`
-SHA-256 `fb68bfca…`, CpGIScan 1.0, marceelrf/cpg 0.3.1, EMBOSS 6.6.0.0,
-CpGcluster.pl 2.0, CpGProD 2001 binary, CPGIFinder `8ea67de`), the same 22
-runs as on hg38 (`config/runs.yaml`). Machine: Intel Core Ultra 7 255H,
-16 logical cores, 30 GB RAM, Linux 7.0.0. No timings in this report.
-
-This extends `reports/diff-chr21.md` and `reports/validation-hg38.md` to
-the other two assemblies of analysis 1 (decision 2026-12-10).
-
-## Reproduce
-
-```bash
-export PATH=$PWD/work/envs/workflow/bin:$PATH     # envs/workflow.yaml
-snakemake -s workflow/Snakefile --use-conda --cores 16 diff species
-scripts/check_defects.sh                          # minimal inputs, docs/DEFECTS.md
-```
-
-The first run took 45 minutes including the downloads; most of it was
-CPGIFinder on the two chromosomes and CpGcluster.pl on every sequence.
-
-## Inputs
-
-| input | source | check |
-|---|---|---|
-| mm39 assembly (61 sequences, soft-masked) | UCSC `goldenPath/mm39/bigZips/mm39.fa.gz` (Last-Modified 2020-09-10), downloaded 2026-12-16 (UTC) | MD5 from `bigZips/md5sum.txt` |
-| mm39 chr19 (61.4 Mb, 3.2 Mb N) | UCSC `goldenPath/mm39/chromosomes/chr19.fa.gz`, downloaded 2026-12-16 (UTC) | SHA-256 in `data/mm39/chr19.fa.gz.meta` |
-| danRer11 assembly (1 923 sequences, soft-masked) | UCSC `goldenPath/danRer11/bigZips/danRer11.fa.gz` (Last-Modified 2017-06-09), downloaded 2026-12-16 (UTC) | MD5 from `bigZips/md5sum.txt` |
-| danRer11 chr21 (45.9 Mb, 65 kb N) | cut from the assembly with `samtools faidx` (UCSC has no `chromosomes/` directory for danRer11) | as the assembly |
-| UCSC `cpgIslandExt`, `cpgIslandExtUnmasked` | `goldenPath/{mm39,danRer11}/database/` (Last-Modified 2020-07-30 and 2020-07-27; 2017-11-01) | SHA-256 pinned in `config/config.yaml` |
-
-mm39 chr19 is the smallest mouse autosome; danRer11 chr21 is close in size
-to hg38 chr21 (46.7 Mb). The chromosomes are uppercased for the tool
-comparison, as on hg38, so soft-masking plays no role there.
+The comparisons of the hg38 pages repeated on mouse (mm39, whole assembly
+and chr19) and zebrafish (danRer11, whole assembly and chr21), UCSC
+assemblies.
 
 ## cpgisle `ucsc` vs the UCSC tables, whole assemblies
 
-`results/validation/{mm39,danRer11}_ucsc_genome.md` (`scripts/validation/ucsc.sh`):
+cpgisle `ucsc` against UCSC's own CpG island tables of each assembly:
 `--mask soft` (lowercase as N, the hard-masked sequence) against
-`cpgIslandExt`, `--mask none` against `cpgIslandExtUnmasked`. Every island
-on one side only is recounted from the sequence and explained in
-`results/validation/{hg38,mm39,danRer11}_ucsc_classified.tsv`
-(`scripts/validation/classify_ucsc.py`).
+`cpgIslandExt`, `--mask none` against `cpgIslandExtUnmasked`.
 
 | assembly | table | cpgisle | UCSC | identical coordinates | only in UCSC |
-|---|---|---:|---:|---:|---|
-| hg38 | `cpgIslandExt` | 30 476 | 32 038 | 30 476 | 1 561 on sequences not in `hg38.fa.gz`, 1 with obs/exp exactly 3/5 |
-| hg38 | `cpgIslandExtUnmasked` | 55 147 | 55 149 | 55 147 | 2 with obs/exp exactly 3/5 |
-| mm39 | `cpgIslandExt` | 15 965 | 15 965 | 15 965 | none |
-| mm39 | `cpgIslandExtUnmasked` | 23 793 | 23 794 | 23 793 | 1 with obs/exp exactly 3/5 (chr5:118 375 287–118 375 503) |
-| danRer11 | `cpgIslandExt` | 13 673 | 13 673 | 13 673 | none |
-| danRer11 | `cpgIslandExtUnmasked` | 53 471 | 53 471 | 53 471 | none |
+|---|---|---:|---:|---:|---:|
+| hg38 | `cpgIslandExt` | 30 476 | 32 038 | 30 476 | 1 562 ¹ |
+| hg38 | `cpgIslandExtUnmasked` | 55 147 | 55 149 | 55 147 | 2 ² |
+| mm39 | `cpgIslandExt` | 15 965 | 15 965 | 15 965 | 0 |
+| mm39 | `cpgIslandExtUnmasked` | 23 793 | 23 794 | 23 793 | 1 ³ |
+| danRer11 | `cpgIslandExt` | 13 673 | 13 673 | 13 673 | 0 |
+| danRer11 | `cpgIslandExtUnmasked` | 53 471 | 53 471 | 53 471 | 0 |
+
+1. 1 561 on sequences not in `hg38.fa.gz`, 1 with obs/exp exactly 3/5.
+2. Both with obs/exp exactly 3/5.
+3. With obs/exp exactly 3/5 (chr5:118 375 287–118 375 503).
 
 No island is reported by cpgisle only. The islands only in UCSC are the
 known `cpg_lh` behaviour at obs/exp = 0.6 (`ucsc-oe-single-precision`:
 the documented criterion is "> 0.6"). On identical islands all columns
 agree except `gcNum` (mm39 15 313 / 15 965 and 22 960 / 23 793; danRer11
 13 578 / 13 673 and 50 806 / 53 471; `ucsc-gcnum`) and `obsExp` in the
-last printed digit (7, 7, 3 and 22 islands).
+last printed digit (7, 7, 3 and 22 islands). Results:
+`results/validation/{mm39,danRer11}_ucsc_genome.md`; every island on one
+side only is recounted from the sequence and explained in
+`results/validation/{hg38,mm39,danRer11}_ucsc_classified.tsv`
+(`scripts/validation/classify_ucsc.py`).
+
+In short: cpgisle reproduces UCSC's tables on mouse and zebrafish as on
+human; the few differences are UCSC's own rounding.
 
 ## All tools on one chromosome per assembly
 
-Tables: `results/diff/{mm39_chr19,danRer11_chr21}/summary.md` (generated,
-same columns and audit as `reports/diff-chr21.md`). Main rows, with hg38
-chr21 for comparison:
+The comparison of `reports/diff-chr21.md` on mm39 chr19, the smallest
+mouse autosome, and danRer11 chr21, close in size to hg38 chr21 (46.7 Mb).
+Island counts, with hg38 chr21 for comparison:
 
 | run | hg38 chr21 | mm39 chr19 | danRer11 chr21 |
 |---|---:|---:|---:|
@@ -79,11 +56,13 @@ chr21 for comparison:
 | marceelrf/cpg `gardiner` | 6 907 | 6 133 | 14 870 |
 | EMBOSS newcpgreport, window 200 | 2 022 | 1 500 | 5 427 |
 | CpGProD (defaults) | 1 256 | 1 096 | 2 507 |
-| CPGIFinder (defaults) | failed (`KeyError: 'N'`) | failed (`KeyError: 'N'`) | failed (`KeyError: 'N'`) |
+| CPGIFinder (defaults) | failed ¹ | failed ¹ | failed ¹ |
 | CPGIFinder, input split at N runs | 1 444 | 974 | 1 576 |
 
-Agreement (bp Jaccard, from `results/diff/*/jaccard.tsv`; window coverage
-from the audit):
+1. `KeyError: 'N'` (`cpgifinder-n-lowercase` in `docs/DEFECTS.md`).
+
+Agreement, as bp Jaccard (from `results/diff/*/jaccard.tsv`) or as the
+share of bases (from the audit):
 
 | comparison | hg38 chr21 | mm39 chr19 | danRer11 chr21 |
 |---|---:|---:|---:|
@@ -94,8 +73,16 @@ from the audit):
 | cpgisle `ggf` vs EMBOSS window 200 | 0.347 | 0.334 | 0.411 |
 | `cpg_lh` vs marceelrf/cpg `runningsum` | 0.249 | 0.310 | 0.181 |
 | cpgisle `hmm` vs CPGIFinder (split) | 0.674 | 0.837 | 0.828 |
-| qualifying GGF window bases covered: CpGIScan / marceelrf / EMBOSS w200 | 0.765 / 0.851 / 0.348 | 0.788 / 0.868 / 0.335 | 0.782 / 0.843 / 0.416 |
-| bases of marceelrf/cpg `gardiner` inside qualifying GGF windows | 0.795 | 0.750 | 0.902 |
+| GGF window bases covered by CpGIScan ¹ | 0.765 | 0.788 | 0.782 |
+| GGF window bases covered by marceelrf/cpg ¹ | 0.851 | 0.868 | 0.843 |
+| GGF window bases covered by EMBOSS w200 ¹ | 0.348 | 0.335 | 0.416 |
+| marceelrf/cpg `gardiner` bases inside GGF windows ¹ | 0.795 | 0.750 | 0.902 |
+
+1. The qualifying GGF windows of the audit (`reports/diff-chr21.md`,
+   "Method of the audit").
+
+Tables: `results/diff/{mm39_chr19,danRer11_chr21}/summary.md` (generated,
+same columns and audit as `reports/diff-chr21.md`).
 
 Reading:
 
@@ -129,25 +116,30 @@ Reading:
    which islands are real; that is the question of analysis 2 (reference
    sets).
 
+In short: the results of hg38 chr21 hold on mouse and zebrafish.
+
 ## CpGcluster.pl vs cpgisle on every sequence
 
-`results/cpgcluster/{asm}_per_sequence.tsv`, thresholds in
-`{asm}_thresholds.tsv`, check of the inferred threshold rule in
-`{asm}_rule_check.tsv` (`scripts/cpgcluster_genome.py`,
-`scripts/cpgcluster_rule.py`; p = 50, p-value cut-off 1E-5, uppercased
-assemblies). cpgisle 0.3.2 (rerun 2026-12-18); the thresholds compared
-are the script's inferred threshold and cpgisle 0.3.2's interpolated
-median, which leaves out the distances across N runs.
+CpGcluster.pl and cpgisle `cpgcluster` on every sequence of the three
+whole assemblies (p = 50, p-value cut-off 1E-5, uppercased).
 
 | assembly | sequences | CpGcluster.pl | cpgisle | identical | thresholds differ (primary) | sequences with a differing cluster |
 |---|---:|---:|---:|---:|---:|---:|
 | hg38 | 455 | 208 087 | 208 087 | 208 079 | 102 (0) | 8 |
-| mm39 | 61 | 123 643 | 123 643 | 123 642 | 16 (1, chrM, no effect) | 1 |
+| mm39 | 61 | 123 643 | 123 643 | 123 642 | 16 (1) ¹ | 1 |
 | danRer11 | 1 923 | 189 927 | 189 927 | 189 775 | 350 (0) | 77 |
 
-Every sequence with a differing cluster is one on which the two
-thresholds differ, and the inferred rule of the script accounts for all
-521 657 of its clusters on the three assemblies.
+1. chrM, with no effect on its clusters.
+
+The thresholds compared are the script's inferred threshold and cpgisle's
+interpolated median, which leaves out the distances across N runs. Every
+sequence with a differing cluster is one on which the two thresholds
+differ, and the inferred rule of the script accounts for all 521 657 of
+its clusters on the three assemblies. Results:
+`results/cpgcluster/{asm}_per_sequence.tsv`, thresholds in
+`{asm}_thresholds.tsv`, check of the inferred threshold rule in
+`{asm}_rule_check.tsv` (`scripts/cpgcluster_genome.py`,
+`scripts/cpgcluster_rule.py`).
 
 **Found on danRer11: N runs change the script's threshold**
 (`cpgcluster-n-runs` in `docs/DEFECTS.md`). chr9 has 699 N runs (mostly
@@ -166,7 +158,12 @@ every sequence that differs, the script's threshold differs from cpgisle's
 median by the script's index rule (`cpgcluster-median`; cpgisle keeps
 the median, decided the same day).
 
+In short: the two agree on more than 99.9% of the clusters; every
+difference comes from how the threshold is computed.
+
 ## Not run here
+
+Checks of the hg38 pages that were not repeated on these assemblies.
 
 - CPGIFinder on the whole of mm39 and danRer11 (on hg38 about 10 h,
   `results/cpgifinder/hg38_genome_pieces.tsv`): can follow overnight.
@@ -175,6 +172,49 @@ the median, decided the same day).
 - The window and HMM checks of `reports/validation-hg38.md` were not
   repeated; they test cpgisle against its own specification and do not
   depend on the assembly.
+
+## Setup and reproduction
+
+Date: 2026-12-17. Branch `analysis/setup`. Tools as pinned in
+`config/tools.yaml`: cpgisle 0.3.2 release binary (rerun 2026-12-18), UCSC
+`cpg_lh` SHA-256 `fb68bfca…`, CpGIScan 1.0, marceelrf/cpg 0.3.1, EMBOSS
+6.6.0.0, CpGcluster.pl 2.0, CpGProD 2001 binary, CPGIFinder `8ea67de`; the
+same 22 runs as on hg38 (`config/runs.yaml`). Machine: Intel Core Ultra 7
+255H, 16 logical cores, 30 GB RAM, Linux 7.0.0. No timings in this report.
+This extends `reports/diff-chr21.md` and `reports/validation-hg38.md` to
+the other two assemblies of analysis 1 (decision 2026-12-10).
+
+| input | source | check |
+|---|---|---|
+| mm39 assembly (61 sequences, soft-masked) | UCSC `mm39.fa.gz` ¹ | MD5 from `bigZips/md5sum.txt` |
+| mm39 chr19 (61.4 Mb, 3.2 Mb N) | UCSC `chr19.fa.gz` ² | SHA-256 in `data/mm39/chr19.fa.gz.meta` |
+| danRer11 assembly (1 923 sequences, soft-masked) | UCSC `danRer11.fa.gz` ³ | MD5 from `bigZips/md5sum.txt` |
+| danRer11 chr21 (45.9 Mb, 65 kb N) | cut from the assembly ⁴ | as the assembly |
+| UCSC `cpgIslandExt`, `cpgIslandExtUnmasked` | UCSC `database/` ⁵ | SHA-256 pinned in `config/config.yaml` |
+
+All downloaded 2026-12-16 (UTC).
+
+1. `goldenPath/mm39/bigZips/mm39.fa.gz` (Last-Modified 2020-09-10).
+2. `goldenPath/mm39/chromosomes/chr19.fa.gz`.
+3. `goldenPath/danRer11/bigZips/danRer11.fa.gz` (Last-Modified
+   2017-06-09).
+4. With `samtools faidx`; UCSC has no `chromosomes/` directory for
+   danRer11.
+5. `goldenPath/{mm39,danRer11}/database/`; Last-Modified 2020-07-30 and
+   2020-07-27 (mm39), 2017-11-01 (danRer11).
+
+The chromosomes are uppercased for the tool comparison, as on hg38, so
+soft-masking plays no role there.
+
+```bash
+export PATH=$PWD/work/envs/workflow/bin:$PATH     # envs/workflow.yaml
+snakemake -s workflow/Snakefile --use-conda --cores 16 diff species
+scripts/check_defects.sh                          # minimal inputs, docs/DEFECTS.md
+```
+
+The first run took 45 minutes including the downloads; most of it was
+CPGIFinder on the two chromosomes and CpGcluster.pl on every sequence.
+UCSC comparison: `scripts/validation/ucsc.sh`.
 
 ## Version checks
 

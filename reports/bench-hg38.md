@@ -1,26 +1,11 @@
 # Benchmarks: hg38 chr21, whole hg38 and cpgisle thread scaling
 
-Date: 2026-12-16. Branch `analysis/setup`. Tools as pinned in
-`config/tools.yaml` on that date, cpgisle 0.3.1 (not rerun with 0.3.2,
-pinned since 2026-12-18); commands as in `config/runs.yaml` (the runs of
-`reports/diff-chr21.md`). Machine (`results/bench/machine.txt`): Intel Core
-Ultra 7 255H, 16 logical cores, 30 GB RAM, Linux 7.0.0, CPU governor
-`powersave` (the default), on mains power. hyperfine 2.0.0.
-
-## Reproduce
-
-```bash
-export PATH=$PWD/work/envs/workflow/bin:$PATH     # envs/workflow.yaml
-systemd-inhibit --what=sleep:idle:handle-lid-switch --mode=block \
-    snakemake -s workflow/Snakefile --use-conda --cores 16 bench
-```
-
-Tables: `results/bench/hg38_chr21.md`, `results/bench/hg38_genome.md`,
-`results/bench/hg38_scaling.md`; raw hyperfine exports (`*.json`) and the
-peak RSS of every run (`*.rss`) next to them. Repetitions are set in
-`config/config.yaml` (`bench`).
+Run time and memory of every tool on human chromosome 21 and, for the
+faster tools, on the whole human genome, and how cpgisle scales with threads.
 
 ## Method
+
+How the timings were taken, the same way for every tool.
 
 - One job at a time: every benchmark job claims all 16 cores, so Snakemake
   runs them one after another. The machine was otherwise idle (the user was
@@ -49,6 +34,8 @@ peak RSS of every run (`*.rss`) next to them. Repetitions are set in
 
 ## chr21 (46.7 Mb)
 
+Every run on one chromosome.
+
 | run | timed runs | wall time median (s) | range (s) | CPU time median (s) | peak RSS (MiB) |
 |---|---:|---:|---:|---:|---:|
 | cpgisle `ucsc` -t 1 / -t 16 | 5 | 0.27 / 0.11 | 0.27–0.28 / 0.10–0.13 | 0.27 / 0.41 | 50 / 53 |
@@ -73,6 +60,9 @@ The cpgisle `ggf --reevaluate` run is in the full table; it times the same
 as `ggf`. marceelrf/cpg uses one core on this single-sequence input although
 it is given 16 threads (CPU time equals wall time).
 
+In short: cpgisle finishes every method in under a second; the other tools
+take from under a second to 21 minutes.
+
 ## Whole hg38 (3.1 Gb, uppercased)
 
 The tools that finish in minutes. The others were not run on the whole
@@ -92,6 +82,8 @@ single whole-genome run (about 27 h of CPU time, `docs/TOOLS.md`).
 
 ## cpgisle `detect ucsc` thread scaling (hg38)
 
+cpgisle `ucsc` on the whole genome with 1 to 16 threads.
+
 | threads | `hg38.fa` + `.fai` (s) | speed-up | peak RSS (MiB) | `hg38.fa.gz` (s) | speed-up | peak RSS (MiB) |
 |---:|---:|---:|---:|---:|---:|---:|
 | 1 | 15.28 (15.11–15.30) | 1.0× | 244 | 14.74 (14.67–14.76) | 1.0× | 657 |
@@ -104,9 +96,12 @@ single whole-genome run (about 27 h of CPU time, `docs/TOOLS.md`).
 at every thread count. A gzip file can only be decompressed in sequence, so
 that input is bound by the reader beyond 2 threads.
 
+In short: with an index (`.fai`) cpgisle runs 11× faster on 16 threads;
+a gzip file gives little speed-up.
+
 ## Reading
 
-Same method, original tool vs cpgisle (median wall times above):
+The speed-ups of cpgisle over the original tools. Same method, original tool vs cpgisle (median wall times above):
 
 | method | original tool | cpgisle -t 1 | ratio | cpgisle -t 16 | ratio |
 |---|---|---:|---:|---:|---:|
@@ -121,6 +116,29 @@ so the ratios compare run times, not the same work: on chr21 cpgisle
 newcpgreport with GGF thresholds (44.19 s, 66×) and marceelrf/cpg
 `gardiner` (61.04 s, 91×); cpgisle `hmm` (0.66 s) against CPGIFinder, an
 8-state HMM with other parameters (1,254 s, about 1,900×).
+
+In short: cpgisle is 2.6–79× faster than the original tool of the same
+method at one thread, and up to 194× with 16 threads.
+
+## Setup and reproduction
+
+Date: 2026-12-16. Branch `analysis/setup`. Tools as pinned in
+`config/tools.yaml` on that date, cpgisle 0.3.1 (not rerun with 0.3.2,
+pinned since 2026-12-18); commands as in `config/runs.yaml` (the runs of
+`reports/diff-chr21.md`). Machine (`results/bench/machine.txt`): Intel Core
+Ultra 7 255H, 16 logical cores, 30 GB RAM, Linux 7.0.0, CPU governor
+`powersave` (the default), on mains power. hyperfine 2.0.0.
+
+```bash
+export PATH=$PWD/work/envs/workflow/bin:$PATH     # envs/workflow.yaml
+systemd-inhibit --what=sleep:idle:handle-lid-switch --mode=block \
+    snakemake -s workflow/Snakefile --use-conda --cores 16 bench
+```
+
+Tables: `results/bench/hg38_chr21.md`, `results/bench/hg38_genome.md`,
+`results/bench/hg38_scaling.md`; raw hyperfine exports (`*.json`) and the
+peak RSS of every run (`*.rss`) next to them. Repetitions are set in
+`config/config.yaml` (`bench`).
 
 ## Version checks
 
