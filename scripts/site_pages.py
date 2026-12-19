@@ -96,12 +96,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     index = [
         "# Comparisons\n\n",
-        f"These pages are the reports of [cpgisle-analyses]({REPO}), made at commit "
-        f"[`{short}`]({REPO}/tree/{commit}). The numbers were measured with cpgisle "
-        f"{version} (unless a page names another) and the tool versions each page names; "
-        "every number comes from the "
-        "workflow and scripts there, and each page gives the commands that reproduce it. "
-        "cpgisle's own documentation is at <https://bx-dojo.github.io/cpgisle/>.\n\n",
+        "How cpgisle compares with the original tools of each CpG island method, "
+        "and how all tools compare with experimentally defined reference sets.\n\n",
         "| page | what it holds |\n|---|---|\n",
     ]
     for src, page, _menu, blurb, *v in PAGES:
@@ -117,6 +113,13 @@ def main():
                 + ". Later releases of cpgisle or of the other tools may differ.\n")
         (out / page).write_text(title + "\n" + rest.rstrip("\n") + "\n" + note)  # the note at the end: provenance, not for a first read
         index.append(f"| [{title.lstrip('# ').strip()}]({page}) | {blurb} |\n")
+    index.append(
+        f"\n---\n\n> These pages are the reports of [cpgisle-analyses]({REPO}), made at commit "
+        f"[`{short}`]({REPO}/tree/{commit}). The numbers were measured with cpgisle "
+        f"{version} (unless a page names another) and the tool versions each page names; "
+        "every number comes from the workflow and scripts there, and each page gives the "
+        "commands that reproduce it. cpgisle's own documentation is at "
+        "<https://bx-dojo.github.io/cpgisle/>.\n")
     (out / "index.md").write_text("".join(index))
     summary = ["# Summary\n\n[Comparisons](index.md)\n\n"]
     summary += [f"- [{menu}]({page})\n" for _src, page, menu, *_ in PAGES]
