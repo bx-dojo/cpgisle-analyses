@@ -9,6 +9,8 @@ index.md, one page per report in PAGES and SUMMARY.md, the chapter list of
 the mdBook in site/ (build: mdbook build site; the Pages workflow does both).
 
 Each page is its report with these changes only:
+- numbers with space-separated digit groups kept on one line (narrow no-break
+  space);
 - a note at the end naming the report, the commit and the cpgisle
   version the numbers were measured with (the pinned one unless PAGES
   names another; none for a page without measurements);
@@ -54,6 +56,14 @@ def drop_sections(text):
         if not skip:
             out.append(line)
     return "".join(out).rstrip("\n") + "\n"
+
+
+def keep_numbers_whole(text):
+    """Digit groups separated by a space (582 323) get a narrow no-break space,
+    so a browser never breaks a number across lines; code is left as it is."""
+    parts = re.split(r"(```.*?```|`[^`\n]*`)", text, flags=re.S)
+    return "".join(x if i % 2 else re.sub(r"(?<=\d) (?=\d{3}(?!\w))", "\u202f", x)
+                   for i, x in enumerate(parts))
 
 
 def link_paths(text, commit, files, dirs, pages):
@@ -107,6 +117,7 @@ def main():
         rest = re.sub(r"Branch\s+`analysis/[^`]+`\.\s?", "", rest)
         rest = drop_sections(rest)
         rest = link_paths(rest, commit, files, dirs, pages)
+        rest = keep_numbers_whole(rest)
         note = (f"\n---\n\n> Made from [`{src}`]({REPO}/blob/{commit}/{src}) at commit "
                 f"[`{short}`]({REPO}/tree/{commit}) of cpgisle-analyses"
                 + (f"; measured with cpgisle {measured}" if measured else "")
