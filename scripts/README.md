@@ -32,7 +32,10 @@ Run them with `python3 -I` when they read downloaded files.
 | `split_at_n.py IN.fa OUTDIR` | N-free uppercase pieces, one file each, for CPGIFinder |
 | `split_fasta_bytes.py IN.fa OUTDIR LIMIT` | parts smaller than LIMIT bytes, cut at record boundaries, for CpGProD (cannot open 2 GiB) |
 | `site_pages.py OUTDIR` | pages for the cpgisle website made from the reports, linked to the public repository's commit (run in a clean, pushed clone of it) |
-| `install_makecgi.sh R_BIN TARBALL LIB` | makeCGI 1.0 on current R (excluded tool; kept as a record of the install test) |
+| `install_makecgi.sh R_BIN TARBALL LIB` | makeCGI 1.0 on current R, with a generic NAMESPACE and an empty `R_ext/RConverters.h` (rule `install_makecgi`) |
+| `makecgi_run.R LIB SHIM FASTA WORKDIR OUT CUTOFF` | makeCGI's three steps with the settings of its example scripts; writes its per-bin counts to `WORKDIR/counts/` for the check |
+| `makecgi_shim.R` | sourced by `makecgi_run.R`: answers makeCGI's call of R's former `R_tabulate` routine with `tabulate()` |
+| `makecgi_count_check.py FASTA COUNTS_DIR OUT.tsv` | makeCGI's per-bin counts (C, G, N, CpG in 16-bp bins) against counts made from the sequence (rule `makecgi_count_check`) |
 
 ## `refsets/`: analysis 2
 
