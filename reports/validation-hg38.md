@@ -85,3 +85,42 @@ repeated timings are in `reports/bench-hg38.md`.
 - The soft-masked assembly is decompressed once to
   `work/inputs/hg38_genome_soft.fa` and indexed with samtools 1.22 `faidx`
   (rule `soft_genome`).
+
+## Version checks
+
+Kept in this report for the record; the website leaves this section out.
+
+The checks on this page are those of cpgisle's own validation, whose
+reports at tag `v0.3.1` (development builds 0.1 to 0.3) are copied in
+`docs/cpgisle-0.3.1/validation/`. They were first run here on 2026-12-16
+with the cpgisle 0.3.1 release binary; every number matched those reports
+(last column; empty where the run gives the same table, rows of the
+report identical to 4 decimals):
+
+| check (0.3.1 report) | cpgisle 0.3.1 here | 0.3.1 report |
+|---|---|---|
+| `ucsc --mask soft` vs `cpgIslandExt`, chr21 + chr22 (`ucsc_m1.md`) | 1,183 / 1,183 exact | 1,183 / 1,183 exact |
+| `ucsc --mask none` vs `cpgIslandExtUnmasked`, chr21 + chr22 | 1,832 / 1,832 exact | 1,832 / 1,832 exact |
+| `ucsc --mask soft` vs `cpgIslandExt`, whole assembly | 30,476 exact; 0 only cpgisle; 1,562 only UCSC | same |
+| `ucsc --mask none` vs `cpgIslandExtUnmasked`, whole assembly | 55,147 exact; 0 only cpgisle; 2 only UCSC | same |
+| columns on exact matches, whole assembly: `obsExp`, `gcNum` | 30,472 and 28,271 / 30,476 (masked); 55,124 and 52,479 / 55,147 (unmasked) | 30,472 / 30,476 and 92.8%; 55,124 / 55,147 and 95.2% |
+| `cpgcluster` vs CpGcluster.pl, chr21 + chr22 (`cpgcluster_m3.md`) | 5,657 / 5,657 exact, CpG counts identical, p-value relative difference median 6.3e-4, max 5.0e-3 | same |
+| `ggf`, `takai-jones` vs EMBOSS, marceelrf/cpg, UCSC, chr21 (`window_m3.md`) | all 9 comparison rows and the 5 join-gap rows identical | |
+| simulations, markov and genome (`hmm_m7.md`) | all 20 rows identical to 4 decimals (1,763 and 1,767 planted islands) | |
+| mean-length grid (16 cells) | identical; best mean still island 300 bp, background 30,000 bp | |
+| hg38 island counts (viterbi, posterior, unmasked, ucsc) | 61,777; 122,616; 87,392; 30,476 | same |
+| hg38 agreement with the UCSC tables (4 rows) | identical | |
+| posterior track | 19,005,993 bedGraph lines (537 MB); `bedGraphToBigWig` accepts it (105 MB) | 19.0 M lines, 537 MB, 105 MB |
+| Baum–Welch on hg38 | 22 iterations, mean lengths 215 / 529 bp, 730,247 islands, precision 0.0430 | 22 iterations, 215 / 529 bp, 730,247, 0.04 |
+
+The inputs were the same files: both UCSC tables have the same SHA-256 as
+the copies of the 0.3.1 validation, and the decompressed soft-masked
+`hg38.fa` and its `.fai` (rule `soft_genome`) are byte-identical (`cmp`)
+to the ones it used. Single-run timings of 2026-12-16 with 0.3.1 against
+the 0.3.1 report (same laptop, older kernel): viterbi `--mask soft` 3.16 s
+and 2,459 MB (2.96 s, 2,461 MB), `ucsc --mask soft` 1.49 s and 2,141 MB
+(1.43 s, 2,284 MB), Baum–Welch 197 s and 2,564 MB (177 s, 2.5 GB).
+
+Rerun on 2026-12-18 with cpgisle 0.3.2 (branch `analysis/cpgisle-0.3.2`):
+every comparison gives the same result as with 0.3.1; only the version
+lines and the single-run timings in `results/validation/` changed.

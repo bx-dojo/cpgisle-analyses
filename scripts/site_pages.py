@@ -13,7 +13,8 @@ Each page is its report with these changes only:
   version the numbers were measured with (the pinned one unless PAGES
   names another; none for a page without measurements);
 - the branch the work was done on ("Branch `analysis/...`.") is left out,
-  and so are the sections in DROP_SECTIONS (work items, not results);
+  and so are the sections in DROP_SECTIONS (work items and checks of one
+  cpgisle version against another: kept in the reports, not for users);
 - a backticked path that exists in the repository at that commit becomes a
   link to it, and a backticked report of PAGES a link to its page.
 Numbers and text are not touched.
@@ -38,7 +39,7 @@ PAGES = [  # report, page, one line for the index[, cpgisle version of its numbe
     ("reports/refsets.md", "reference-sets.md",
      "every tool against reference sets of non-methylated regions in human, mouse and zebrafish"),
 ]
-DROP_SECTIONS = {"Open points", "Open for cpgisle"}
+DROP_SECTIONS = {"Open points", "Open for cpgisle", "Version checks"}  # kept in the reports, not on the site
 
 
 def git(*args):

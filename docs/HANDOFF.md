@@ -117,11 +117,16 @@ rerun is merged, so the evidence for writing is complete.
   including the web tools CpG Island Searcher (TLS handshake fails) and
   MethPrimer (answers, now at `methprimer.com`), which were not listed
   before. A new tool considered later is checked against these rules.
-- **2026-12-19, validation page.** It shows cpgisle against the other
-  tools and the reference datasets, with the reason for each dataset; no
-  comparison with the numbers of cpgisle's 0.3.1 validation reports (the
-  user is not interested in comparing cpgisle versions). Do not add
-  version-to-version comparisons to the pages.
+- **2026-12-19, the website is for users; version checks stay in the
+  repository.** Comparisons between cpgisle versions matter to us, not to
+  users: each report keeps them in a final `## Version checks` section,
+  which `scripts/site_pages.py` leaves out of the website (with "Open
+  points"). The visible text gives the results of the pinned version and
+  names it (the benchmark page still says it was measured with 0.3.1).
+  The validation page shows cpgisle against the other tools and the
+  reference datasets, with the reason for each dataset. Any check or
+  script about these analyses or cpgisle may be committed to this public
+  repository (user, 2026-12-19).
 - **2026-12-19, CPGIFinder kept.** Asked again after makeCGI was dropped:
   it runs unchanged on prepared input (split at N runs, uppercased, one
   record per file), which rule 2 allows. Its accepted input is on the
