@@ -13,7 +13,12 @@ expected result. Then each tool gets the same two records as
   stdin    the multi-record FASTA on standard input, with "-" as file name
            (EMBOSS: "stdin", its own name for standard input)
 and its islands (normalised by scripts/normalize_output.py) are compared with
-the expected ones. Result per tool and input: "yes" (the expected islands),
+the expected ones. For the letters a tool accepts, the first probe (one
+record, island at 1996-2296) is changed in three ways and compared with its
+unchanged run:
+  lowercase  the whole record in lowercase
+  N          bases 501-510 replaced by N
+  IUPAC      bases 501-510 replaced by the codes RYKMSWBDHV Result per tool and input: "yes" (the expected islands),
 "no" with what happened instead, or "n/a" with the reason. Tools whose output
 does not name the record (CpGcluster.pl names the file) are compared on
 coordinates only.
@@ -201,11 +206,20 @@ def main():
     write_2bit(work / "multi.2bit", recs)
     inputs = [("multi", work / "multi.fa", None), ("gzip", work / "multi.fa.gz", None),
               ("2bit", work / "multi.2bit", None), ("stdin", "-", work / "multi.fa")]
+    name0, s0 = recs[0]
+    letters = [("lowercase", s0.lower()), ("N", s0[:500] + "N" * 10 + s0[510:]),
+               ("IUPAC", s0[:500] + "RYKMSWBDHV" + s0[510:])]
+    letter_files = []
+    for label, seq in letters:
+        (work / label).mkdir()
+        f = work / label / f"{name0}.fa"
+        write_fasta(f, [(name0, seq)])
+        letter_files.append((label, f))
     lines = ["tool\tinput\tresult\tdetail"]
     for tool in TOOLS:
         tdir = work / "".join(c if c.isalnum() else "_" for c in tool)
         tdir.mkdir()
-        expected, ok = [], True
+        expected, ok, first = [], True, None
         for i, f in enumerate(singles):
             got, msg = run(tool, f, tdir / f"single{i}.out")
             if got is None or not got:
@@ -213,6 +227,7 @@ def main():
                 lines.append(f"{tool}\tsingle\tno\t{f.name}: {msg or 'no islands'}")
             else:
                 expected += got
+                first = got if i == 0 else first
         if not ok:
             continue
         lines.append(f"{tool}\tsingle\tyes\t{len(expected)} islands in the two one-record files")
@@ -227,6 +242,13 @@ def main():
                 lines.append(f"{tool}\t{label}\tno\t{msg}")
             else:
                 res, detail = compare(tool, got, expected)
+                lines.append(f"{tool}\t{label}\t{res}\t{detail}")
+        for label, f in letter_files:
+            got, msg = run(tool, f, tdir / f"{label}.out")
+            if got is None:
+                lines.append(f"{tool}\t{label}\tno\t{msg}")
+            else:
+                res, detail = compare(tool, got, first)
                 lines.append(f"{tool}\t{label}\t{res}\t{detail}")
     out_tsv.parent.mkdir(parents=True, exist_ok=True)
     out_tsv.write_text("\n".join(lines) + "\n")

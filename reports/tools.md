@@ -49,38 +49,64 @@ tool's own that none of the papers describes.
 
 ## Input and output formats
 
-Which inputs each tool reads was tested on 2026-12-19 with the pinned
-versions (`scripts/format_probe.py`; result `results/formats/inputs.tsv`).
-Each tool first ran on two synthetic probes (`p01_single`,
-`p06_len500`), one plain FASTA file each; its islands there are the
-expected result. Then it got the same two records in one FASTA file, that
-file compressed with gzip, the records as a UCSC 2bit file, and the FASTA
-file on standard input (`-`, or `stdin` for EMBOSS, its documented name).
-"yes" means the expected islands. The 2bit file is written by the script;
-cpgisle reads it with the expected islands. Rerun with
-`python3 -I scripts/format_probe.py results/formats/inputs.tsv` once the
-workflow has installed the tools. For EMBOSS, `newcpgreport` was tested;
-its four programs read sequences in the same way.
+Inputs were tested on 2026-12-19 with the pinned versions
+(`scripts/format_probe.py`; result `results/formats/inputs.tsv`; rerun
+with `python3 -I scripts/format_probe.py results/formats/inputs.tsv` once
+the workflow has installed the tools). Each tool first ran on two synthetic
+probes (`p01_single`, `p06_len500`), one plain uppercase FASTA file each;
+its islands there are the expected result. "yes" below means the expected
+islands. For EMBOSS, `newcpgreport` was tested; its four programs read
+sequences in the same way.
+
+### Input files
+
+The same two records in one FASTA file, that file compressed with gzip,
+the records as a UCSC 2bit file (written by the script; cpgisle reads it
+with the expected islands), and the FASTA file on standard input (`-`, or
+`stdin` for EMBOSS, its documented name).
 
 | tool | multi-record FASTA | gzip FASTA | UCSC 2bit | standard input | inputs it documents |
 |---|---|---|---|---|---|
-| [cpgisle](#cpgisle) | yes | yes | yes | yes | FASTA (multi-record, any line length); compressed with gzip, bgzip, bzip2, xz or zstd; indexed FASTA (`.fai`, `.gzi`); UCSC 2bit (user guide of 0.3.2) |
+| [cpgisle](#cpgisle) | yes | yes | yes | yes | FASTA (multi-record, any line length); compressed with gzip, bgzip, bzip2, xz or zstd; indexed FASTA (`.fai`, `.gzi`); UCSC 2bit; several files per run (user guide of 0.3.2) |
 | [UCSC `cpg_lh`](#ucsc-cpg_lh) | yes | no: segmentation fault | no: segmentation fault | no: prints its usage | "fasta sequence" |
 | [CpGIScan](#cpgiscan) | yes | no: exit 0, no islands | no: exit 0, no islands | no: exit 0, no output | "FASTA or multi-FASTA format" |
 | [marceelrf/cpg](#marceelrfcpg) | yes | no: error | no: error | no: error | "Input FASTA file" |
 | [EMBOSS](#emboss) | yes | no: error | no: error | yes | sequences in the formats EMBOSS reads (`seqall`) |
 | [CpGcluster.pl](#cpgclusterpl) | no: reads the file as one sequence (the second island at 6305–6801 instead of 2000–2496 of its own record) | no: no output | no: no output | not applicable: takes a directory | "Directory containing sequence files in FASTA format" |
-| [CPGIFinder](#cpgifinder) | no: exit 0, no islands (`cpgifinder-multi-record`) | no: exit 0, no islands | no: exit 0, no islands | no: error | "one or more FASTA files"; stops at the first N or lowercase base (`cpgifinder-n-lowercase`) |
+| [CPGIFinder](#cpgifinder) | no: exit 0, no islands (`cpgifinder-multi-record`) | no: exit 0, no islands | no: exit 0, no islands | no: error | "one or more FASTA files" |
 | [CpGProD](#cpgprod) | yes | no: exit 0, no islands | no: exit 0, no islands | no: exit 0, no output | FASTA, masked by RepeatMasker; cannot open files of 2 GiB or more (`cpgprod-2gib`) |
 
-Every tool reads plain FASTA with one record. Only cpgisle reads
-compressed FASTA or 2bit, the forms in which UCSC distributes genomes
-(`hg38.fa.gz`, `hg38.2bit`; Ensembl's are gzip FASTA); the other tools
-need the genome decompressed first. Three tools (CpGIScan, CPGIFinder,
-CpGProD) exit with status 0 on input they cannot read, so a pipeline sees
-no error. For the comparisons every tool gets the
-same uncompressed FASTA; CpGcluster.pl gets one file per record and
-CPGIFinder one file per N-free piece (see their sections).
+### Letters in the sequence
+
+The first probe (one record, island at 1996–2296) in lowercase, with
+bases 501–510 replaced by N, and with the same bases replaced by the IUPAC
+codes `RYKMSWBDHV`, each compared with the unchanged probe. This tests
+whether a tool reads the letters, not how it treats N inside an island
+(the synthetic probes `p08_nrun*` do that, `reports/diff-chr21.md`).
+
+| tool | lowercase | N | other IUPAC codes |
+|---|---|---|---|
+| [cpgisle](#cpgisle) | yes | yes | yes (documented: every letter other than A, C, G and T is N) |
+| [UCSC `cpg_lh`](#ucsc-cpg_lh) | yes | yes | no: each code is dropped with a warning, so the island moved 10 bp (`ucsc-iupac-shift`) |
+| [CpGIScan](#cpgiscan) | yes | yes | yes |
+| [marceelrf/cpg](#marceelrfcpg) | yes | yes | yes |
+| [EMBOSS](#emboss) | yes | yes | yes |
+| [CpGcluster.pl](#cpgclusterpl) | yes | yes | yes |
+| [CPGIFinder](#cpgifinder) | no: `KeyError: 't'` | no: `KeyError: 'N'` (`cpgifinder-n-lowercase`) | no: `KeyError: 'R'` |
+| [CpGProD](#cpgprod) | yes | yes | yes |
+
+Every tool reads an uncompressed FASTA file with one record of uppercase
+A, C, G and T; CPGIFinder reads nothing else (several such files per run
+work). Only cpgisle reads compressed FASTA or 2bit, the forms in which UCSC
+distributes genomes (`hg38.fa.gz`, `hg38.2bit`; Ensembl's are gzip FASTA);
+the other tools need the genome decompressed first. Three tools
+(CpGIScan, CPGIFinder, CpGProD) exit with status 0 on input they cannot
+read, so a pipeline sees no error. For the comparisons every tool gets the
+same uncompressed, uppercased FASTA (the assemblies used contain no other
+IUPAC codes); CpGcluster.pl gets one file per record and CPGIFinder one
+file per N-free piece (see their sections).
+
+### Output files
 
 | tool | output formats | coordinates | values per island |
 |---|---|---|---|
@@ -177,7 +203,7 @@ The program that makes the UCSC CpG Islands tables (`cpgIslandExt`), run
 here as the reference for cpgisle `ucsc`. UCSC publishes it as a
 precompiled binary without a version number, so its SHA-256 is pinned.
 Related entries in `docs/DEFECTS.md`: `ucsc-oe-single-precision`,
-`ucsc-gc50-text`, `ucsc-gcnum`.
+`ucsc-gc50-text`, `ucsc-gcnum`, `ucsc-iupac-shift`.
 
 - Binary: <https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/>
 - Track description (method):

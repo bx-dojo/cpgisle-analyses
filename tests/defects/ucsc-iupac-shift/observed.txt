@@ -1,0 +1,8 @@
+cpg_lh, standard output and error (sorted):
+Bad char 0x52 = 'R' at line 26, base 100, sequence R_before
+Bad char 0x59 = 'Y' at line 81, base 600, sequence Y_inside
+N_before	 496	 796	 798	 CpG: 61	 80.4	 0.68	 1.25
+plain	 496	 796	 798	 CpG: 61	 80.4	 0.68	 1.25
+R_before	 495	 795	 798	 CpG: 61	 80.4	 0.68	 1.25
+Y_inside	 496	 795	 799	 CpG: 61	 80.3	 0.69	 1.26
+exit status: 0
