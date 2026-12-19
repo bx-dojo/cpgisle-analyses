@@ -117,6 +117,14 @@ rerun is merged, so the evidence for writing is complete.
   including the web tools CpG Island Searcher (TLS handshake fails) and
   MethPrimer (answers, now at `methprimer.com`), which were not listed
   before. A new tool considered later is checked against these rules.
+- **2026-12-19, CPGIFinder kept.** Asked again after makeCGI was dropped:
+  it runs unchanged on prepared input (split at N runs, uppercased, one
+  record per file), which rule 2 allows. Its accepted input is on the
+  tools page ("Input and output formats"). Do not re-ask.
+- **2026-12-19, input and output formats on the tools page.** Tested with
+  `scripts/format_probe.py` (`results/formats/inputs.tsv`): file formats
+  and the letters each tool accepts. It found `ucsc-iupac-shift`; none of
+  the six assemblies used contains an IUPAC code other than N.
 
 ## Open points
 

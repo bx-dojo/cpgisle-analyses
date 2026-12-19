@@ -288,7 +288,12 @@ own parameter files. It has no releases and no publication. It stops at
 the first N or lowercase base, so besides the plain run (`cpgifinder`) it
 is run on the input split at N runs (`cpgifinder_split`,
 `scripts/split_at_n.py`), and on whole assemblies piece by piece
-(`scripts/cpgifinder_genome.py`). Its model differs from cpgisle `hmm`,
+(`scripts/cpgifinder_genome.py`). It reads only uncompressed FASTA with
+one record of uppercase A, C, G and T per file ([Input and output
+formats](#input-and-output-formats)), so it runs on a genome only with
+the input prepared this way; its script is not changed, which keeps it
+within rule 2 of [Checked, not compared](#checked-not-compared) (kept,
+user decision of 2026-12-19). Its model differs from cpgisle `hmm`,
 so this compares two HMM detectors rather than testing fidelity to one
 method. Related entries: `cpgifinder-n-lowercase`,
 `cpgifinder-multi-record`.
