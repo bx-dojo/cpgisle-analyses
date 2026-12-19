@@ -19,7 +19,7 @@ Analysis 1: cpgisle compared with the original tools.
 
 | report | what it holds |
 |---|---|
-| [`reports/validation-hg38.md`](reports/validation-hg38.md) | the pinned cpgisle (0.3.1, rerun with 0.3.2) against the UCSC tables and the original tools on hg38 |
+| [`reports/validation-hg38.md`](reports/validation-hg38.md) | the pinned cpgisle (0.3.2) against the UCSC tables and the original tools on hg38 |
 | [`reports/diff-chr21.md`](reports/diff-chr21.md) | every installable tool on hg38 chr21 and on synthetic probes, with an audit of each island against its tool's stated criteria |
 | [`reports/species-mm39-danRer11.md`](reports/species-mm39-danRer11.md) | the same comparisons on mouse (mm39) and zebrafish (danRer11) |
 | [`reports/bench-hg38.md`](reports/bench-hg38.md) | speed and memory on hg38 chr21 and the whole of hg38, and cpgisle's thread scaling |

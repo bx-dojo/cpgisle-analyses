@@ -21,7 +21,7 @@ changed, `scripts/check_defects.sh` gives `same` for all 19).
 
 | report | analysis | status |
 |---|---|---|
-| `reports/validation-hg38.md` | the pinned cpgisle against the UCSC tables and the original tools on hg38 | done 2026-12-16 with 0.3.1; every number of the cpgisle validation reproduces |
+| `reports/validation-hg38.md` | the pinned cpgisle against the UCSC tables and the original tools on hg38 | done 2026-12-16 with 0.3.1, rerun with 0.3.2 on 2026-12-18 (same results); page rewritten 2026-12-19 |
 | `reports/diff-chr21.md` | all installable tools on hg38 chr21 and 25 synthetic probes, islands audited against each tool's criteria | done 2026-12-10, extended to 2026-12-17 |
 | `reports/species-mm39-danRer11.md` | analysis 1 on mm39 and danRer11 | done 2026-12-17 |
 | `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16 |
@@ -117,6 +117,16 @@ rerun is merged, so the evidence for writing is complete.
   including the web tools CpG Island Searcher (TLS handshake fails) and
   MethPrimer (answers, now at `methprimer.com`), which were not listed
   before. A new tool considered later is checked against these rules.
+- **2026-12-19, the website is for users; version checks stay in the
+  repository.** Comparisons between cpgisle versions matter to us, not to
+  users: each report keeps them in a final `## Version checks` section,
+  which `scripts/site_pages.py` leaves out of the website (with "Open
+  points"). The visible text gives the results of the pinned version and
+  names it (the benchmark page still says it was measured with 0.3.1).
+  The validation page shows cpgisle against the other tools and the
+  reference datasets, with the reason for each dataset. Any check or
+  script about these analyses or cpgisle may be committed to this public
+  repository (user, 2026-12-19).
 - **2026-12-19, CPGIFinder kept.** Asked again after makeCGI was dropped:
   it runs unchanged on prepared input (split at N runs, uppercased, one
   record per file), which rule 2 allows. Its accepted input is on the

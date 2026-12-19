@@ -122,7 +122,11 @@ newcpgreport with GGF thresholds (44.19 s, 66×) and marceelrf/cpg
 `gardiner` (61.04 s, 91×); cpgisle `hmm` (0.66 s) against CPGIFinder, an
 8-state HMM with other parameters (1,254 s, about 1,900×).
 
-Agreement with earlier measurements: the cpgisle 0.3.1 benchmarks
+## Version checks
+
+Kept in this report for the record; the website leaves this section out.
+
+Against cpgisle's own benchmarks: the cpgisle 0.3.1 benchmarks
 (`docs/cpgisle-0.3.1/BENCHMARKS.md`, M8, single runs, same laptop) give
 cpg_lh 41.77 s, cpgisle `ucsc` 15.41 s and 1.45 s, CpGIScan 16.31 s on hg38,
 and marceelrf/cpg 67.12 / 60.59 s, EMBOSS 44.05 s and CpGcluster.pl

@@ -1,7 +1,7 @@
 # Analysis 1 on mouse (mm39) and zebrafish (danRer11)
 
 Date: 2026-12-17. Branch `analysis/setup`. Tools as pinned in
-`config/tools.yaml` (cpgisle 0.3.1 release binary, rerun with 0.3.2 on 2026-12-18, UCSC `cpg_lh`
+`config/tools.yaml` (cpgisle 0.3.2 release binary, rerun 2026-12-18, UCSC `cpg_lh`
 SHA-256 `fb68bfca…`, CpGIScan 1.0, marceelrf/cpg 0.3.1, EMBOSS 6.6.0.0,
 CpGcluster.pl 2.0, CpGProD 2001 binary, CPGIFinder `8ea67de`), the same 22
 runs as on hg38 (`config/runs.yaml`). Machine: Intel Core Ultra 7 255H,
@@ -145,11 +145,6 @@ median, which leaves out the distances across N runs.
 | mm39 | 61 | 123 643 | 123 643 | 123 642 | 16 (1, chrM, no effect) | 1 |
 | danRer11 | 1 923 | 189 927 | 189 927 | 189 775 | 350 (0) | 77 |
 
-With cpgisle 0.3.1, whose median took every distance: hg38 the same
-counts with 100 differing thresholds; mm39 the same counts with 14;
-danRer11 190 060 clusters from cpgisle, 189 055 identical, 292 differing
-thresholds (one primary, chr9) and 62 sequences with a differing cluster.
-
 Every sequence with a differing cluster is one on which the two
 thresholds differ, and the inferred rule of the script accounts for all
 521 657 of its clusters on the three assemblies.
@@ -160,19 +155,14 @@ thresholds differ, and the inferred rule of the script accounts for all
 percentile (and the start term when the sequence starts with N); a pair of
 187-bp sequences that differ only in 10 A vs 10 N shows this
 (`tests/defects/cpgcluster-n-runs/`). On chr9 its threshold is then 24,
-while the median of cpgisle 0.3.1, which took every distance between
-consecutive CpGs of a contig, was 25: 6 453 vs 6 585 clusters, 5 719
-identical, and cpgisle 0.3.1 at `--distance-percentile 49` reproduced all
-6 453. chr9 was the only primary chromosome of the three assemblies where
-this happened.
+while the median of every distance between consecutive CpGs is 25; chr9
+is the only primary chromosome of the three assemblies where the N runs
+change the threshold.
 
-It was decided on 2026-12-18 that cpgisle leaves the distances across N
-runs out too, since an assembly gap has a conventional length
-(`docs/HANDOFF.md`). cpgisle 0.3.2 does this: its median on chr9 is 24,
-and both tools report the same 6 453 clusters. Without the N runs raising
-its median, 29 unplaced danRer11 contigs that matched with 0.3.1 now
-differ, while 14 sequences (chr9 among them) now match; on every
-sequence that differs, the script's threshold differs from cpgisle's
+cpgisle leaves the distances across N runs out too (decided 2026-12-18,
+since an assembly gap has a conventional length, `docs/HANDOFF.md`): its
+median on chr9 is 24, and both tools report the same 6 453 clusters. On
+every sequence that differs, the script's threshold differs from cpgisle's
 median by the script's index rule (`cpgcluster-median`; cpgisle keeps
 the median, decided the same day).
 
@@ -185,3 +175,21 @@ the median, decided the same day).
 - The window and HMM checks of `reports/validation-hg38.md` were not
   repeated; they test cpgisle against its own specification and do not
   depend on the assembly.
+
+## Version checks
+
+Kept in this report for the record; the website leaves this section out.
+
+First run with cpgisle 0.3.1 (2026-12-17), whose `cpgcluster` median took
+every distance between consecutive CpGs, including those across N runs.
+CpGcluster.pl vs cpgisle 0.3.1: hg38 the same counts with 100 differing
+thresholds; mm39 the same counts with 14; danRer11 190 060 clusters from
+cpgisle, 189 055 identical, 292 differing thresholds (one primary, chr9)
+and 62 sequences with a differing cluster. On chr9 the 0.3.1 median was
+25: 6 453 vs 6 585 clusters, 5 719 identical, and cpgisle 0.3.1 at
+`--distance-percentile 49` reproduced all 6 453.
+
+With cpgisle 0.3.2 (rerun 2026-12-18), which leaves those distances out,
+29 unplaced danRer11 contigs that matched with 0.3.1 now differ (by the
+script's index rule, `cpgcluster-median`), while 14 sequences (chr9 among
+them) now match.
