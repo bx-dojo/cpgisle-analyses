@@ -165,8 +165,10 @@ rerun is merged, so the evidence for writing is complete.
   when their tables get long.
 - **2026-12-19, short menu names on the website.** Each page has a menu
   name in `PAGES` of `scripts/site_pages.py` (Tools, Validation on hg38,
-  hg38 chr21 and probes, Mouse and zebrafish, Speed and memory, Reference
-  sets); page titles and the index keep the reports' full titles. A new
+  Tool differences, Mouse and zebrafish, Speed and memory, Reference
+  sets; "Tool differences" rather than "Synthetic probes", since the
+  page's main part is every tool on hg38 chr21, the probes explain it);
+  page titles and the index keep the reports' full titles. A new
   report added to the site gets a short menu name the same way.
 - **2026-12-19, layout of the reports (all pages).** For readers of the
   website, not for us:
