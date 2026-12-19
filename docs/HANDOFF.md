@@ -15,7 +15,7 @@ On 2026-12-18 all of them except `bench` were rerun with cpgisle 0.3.2
 `main` on 2026-12-18); only the `cpgcluster` results on assemblies with N
 runs changed (see open point 1). On 2026-12-19 no result of any analysis
 changed; the pages and documents did (all merged into `main` and pushed,
-last merge `a851db4`, site rebuilt):
+last merge `fd719bf`, site rebuilt):
 - tools page (`reports/tools.md`): tables of the methods per tool and of
   the tools not compared, the four rules for inclusion with a reason per
   tool, and the input and output formats of each tool (tested by
@@ -30,7 +30,9 @@ last merge `a851db4`, site rebuilt):
   section per method, each with a compact table, notes and the reasons for
   the differences per tool; what the planted islands of the simulated
   genomes are;
-- website menu: short names (see Decisions).
+- website menu: short names (see Decisions);
+- every report reorganised for readers (layout of the reports, see
+  Decisions).
 
 | report | analysis | status |
 |---|---|---|
@@ -163,9 +165,26 @@ rerun is merged, so the evidence for writing is complete.
   when their tables get long.
 - **2026-12-19, short menu names on the website.** Each page has a menu
   name in `PAGES` of `scripts/site_pages.py` (Tools, Validation on hg38,
-  hg38 chr21 and probes, Mouse and zebrafish, Speed and memory, Reference
-  sets); page titles and the index keep the reports' full titles. A new
+  Tool differences, Mouse and zebrafish, Speed and memory, Reference
+  sets; "Tool differences" rather than "Synthetic probes", since the
+  page's main part is every tool on hg38 chr21, the probes explain it);
+  page titles and the index keep the reports' full titles. A new
   report added to the site gets a short menu name the same way.
+- **2026-12-19, layout of the reports (all pages).** For readers of the
+  website, not for us:
+  - no long text in table cells: a short result or name with a note mark
+    (¹, ²…), the details in numbered notes under the table;
+  - the date, tool versions, machine, inputs and commands to reproduce go
+    in a final `## Setup and reproduction` section (before `## Open …` and
+    `## Version checks`), not at the top;
+  - the generated note naming the report, commit and cpgisle version
+    stands at the end of each page, and the commit and build text at the
+    end of the index (`scripts/site_pages.py`); the index opens with one
+    sentence and has one short description per page;
+  - each page opens with one sentence on what it shows, each section with
+    one line, and results sections end with one "In short:" sentence; all
+    very short.
+  Keep this layout for new reports and new sections.
 - **2026-12-19, other tools' own methods in cpgisle.** Asked whether
   cpgisle should reproduce marceelrf/cpg, EMBOSS and CpGProD: none is
   reproduced exactly today; implementing them was not recommended

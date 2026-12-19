@@ -30,7 +30,7 @@ PAGES = [  # report, page, menu name, one line for the index[, cpgisle version o
      "each tool, its method and where to find it", None),
     ("reports/validation-hg38.md", "validation-hg38.md", "Validation on hg38",
      "cpgisle against the UCSC tables and the original tools"),
-    ("reports/diff-chr21.md", "tools-hg38-chr21.md", "hg38 chr21 and probes",
+    ("reports/diff-chr21.md", "tools-hg38-chr21.md", "Tool differences",
      "every tool on human chr21 and on synthetic probes"),
     ("reports/species-mm39-danRer11.md", "tools-mouse-zebrafish.md", "Mouse and zebrafish",
      "the same comparisons on mouse and zebrafish"),
