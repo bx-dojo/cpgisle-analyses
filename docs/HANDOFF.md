@@ -183,7 +183,10 @@ rerun is merged, so the evidence for writing is complete.
     sentence and has one short description per page;
   - each page opens with one sentence on what it shows, each section with
     one line, and results sections end with one "In short:" sentence; all
-    very short.
+    very short;
+  - explain the concept first (what is computed and why); scripts and
+    result files come after it, as links for interested readers ("Code:
+    …"), never as the subject of the explanation.
   Keep this layout for new reports and new sections.
 - **2026-12-19, other tools' own methods in cpgisle.** Asked whether
   cpgisle should reproduce marceelrf/cpg, EMBOSS and CpGProD: none is
