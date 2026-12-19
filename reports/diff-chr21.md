@@ -12,44 +12,50 @@ The tools write their islands in different layouts and coordinate
 conventions; all are first converted to one table with 0-based half-open
 coordinates. For each island the audit then counts its length L and its
 C, G and CpG, and computes GC = (C+G)/L and O/E = CpG·L/(C·G)
-(Gardiner-Garden & Frommer). From these it asks four questions:
+(Gardiner-Garden & Frommer). The measures, with the short names used
+below:
 
-- **Does each island, as a whole, meet the criteria its tool states?**
-  The comparisons are exact (fractions, not rounded decimals).
-- **Are the values the tool prints right?** Its GC, O/E, CpG count and
-  length are compared with the values recomputed for the interval it
-  reports, allowing for rounding or truncation to the printed digits.
-- **How much of the qualifying sequence does a run find?** Every 200-bp
-  window (step 1) that passes the GGF criteria (GC ≥ 50%, O/E > 0.6), or
-  the Takai–Jones thresholds (GC ≥ 55%, O/E ≥ 0.65), is marked; the
-  union of these windows is the region the definition qualifies. For each
-  run the audit reports how much of that region it covers and how much of
-  the run lies inside it.
-- **How similar are two runs?** The bp Jaccard index: the bases both runs
-  call, divided by the bases either calls.
+| name | question | measure |
+|---|---|---|
+| islands, bp | How much does a run call? | number of islands and of bases |
+| ends CG | Do the islands end on a CpG? | fraction of islands that end with CG |
+| fail whole | Does each island meet its tool's criteria as a whole? | islands that fail ¹ |
+| GC wrong | Are the printed values right? | islands with a wrong printed GC ² |
+| covered | How much of the qualifying sequence does a run find? | fraction of the GGF region called ³ |
+| inside | How much of a run is qualifying sequence? | fraction of its bases in the GGF region ³ |
+| Jaccard | How similar are two runs? | bases both call / bases either calls |
+
+1. Exact comparisons (fractions, not rounded decimals).
+2. Compared with GC recomputed for the interval the tool reports,
+   allowing for rounding or truncation to the printed digits. O/E, CpG
+   count and length are checked in the same way (full table).
+3. The GGF region is the union of every 200-bp window (step 1) that
+   passes the GGF criteria (GC ≥ 50%, O/E > 0.6). The full table also
+   has the region of the Takai–Jones thresholds (GC ≥ 55%, O/E ≥ 0.65).
 
 Code: `scripts/normalize_output.py` (conversion) and
 `scripts/audit_islands.py` (audit).
 
 ## chr21 (46.7 Mb)
 
-The main rows of `results/diff/hg38_chr21/summary.md` (generated; its
-columns are explained there and above).
+The main rows, with the measures of the audit above. Full table, with
+every run and the Jaccard index of every pair:
+`results/diff/hg38_chr21/summary.md`.
 
-| run | islands | bp | ends with CG | GGF windows covered | bp inside GGF windows | printed GC wrong |
-|---|---:|---:|---:|---:|---:|---:|
-| cpg_lh | 754 | 582 323 | 1.000 | 0.233 | 0.944 | 0/754 |
-| cpgisle `ucsc` | 754 | 582 323 | 1.000 | 0.233 | 0.944 | 0/754 |
-| cpgisle `ggf` | 5 886 | 2 358 467 | 0.027 | 1.000 | 1.000 | 0/5886 |
-| CpGIScan 200/50/0.6 | 6 847 | 1 816 706 | 0.041 | 0.765 | 0.993 | 0/6847 |
-| marceelrf/cpg `gardiner` | 6 907 | 2 524 693 | 0.073 | 0.851 | 0.795 | 0/6907 |
-| EMBOSS newcpgreport, window 200 | 2 022 | 823 073 | 0.044 | 0.348 | 0.997 | 1083/2022 |
-| marceelrf/cpg running sum ¹ | 1 177 | 881 372 | 0.000 | 0.260 | 0.695 | 0/1177 |
-| CpGcluster.pl | 3 056 | 737 409 | 1.000 | 0.292 | 0.933 | 0/3056 |
-| cpgisle `cpgcluster` | 3 056 | 737 409 | 1.000 | 0.292 | 0.933 | 0/3056 |
-| CpGProD (defaults) | 1 256 | 1 362 303 | 0.029 | 0.458 | 0.793 | 0/1256 ² |
-| CPGIFinder (defaults) | failed ³ | | | | | |
-| CPGIFinder, input split at N runs | 1 444 | 935 386 | 0.519 | 0.264 | 0.665 | n/a |
+| run | islands | bp | ends CG | fail whole | covered | inside | GC wrong |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| cpg_lh | 754 | 582 323 | 1.000 | 0 | 0.233 | 0.944 | 0/754 |
+| cpgisle `ucsc` | 754 | 582 323 | 1.000 | 0 | 0.233 | 0.944 | 0/754 |
+| cpgisle `ggf` | 5 886 | 2 358 467 | 0.027 | 3 457 | 1.000 | 1.000 | 0/5886 |
+| CpGIScan 200/50/0.6 | 6 847 | 1 816 706 | 0.041 | 0 | 0.765 | 0.993 | 0/6847 |
+| marceelrf/cpg `gardiner` | 6 907 | 2 524 693 | 0.073 | 0 | 0.851 | 0.795 | 0/6907 |
+| EMBOSS newcpgreport, window 200 | 2 022 | 823 073 | 0.044 | 151 | 0.348 | 0.997 | 1083/2022 |
+| marceelrf/cpg running sum ¹ | 1 177 | 881 372 | 0.000 | 0 | 0.260 | 0.695 | 0/1177 |
+| CpGcluster.pl | 3 056 | 737 409 | 1.000 | 0 | 0.292 | 0.933 | 0/3056 |
+| cpgisle `cpgcluster` | 3 056 | 737 409 | 1.000 | 0 | 0.292 | 0.933 | 0/3056 |
+| CpGProD (defaults) | 1 256 | 1 362 303 | 0.029 | 793 | 0.458 | 0.793 | 0/1256 ² |
+| CPGIFinder (defaults) | failed ³ | | | | | | |
+| CPGIFinder, input split at N runs | 1 444 | 935 386 | 0.519 | 0 | 0.264 | 0.665 | n/a |
 
 1. `gardiner --algorithm runningsum`.
 2. Over A, C, G and T, as CpGProD documents (`basis: acgt` in
