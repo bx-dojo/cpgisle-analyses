@@ -95,6 +95,10 @@ Notes:
 
 ## Checked, not in the comparison
 
+Rechecked on 2026-12-19: `reports/tools.md`, "Checked, not compared"
+(CgiHunter's host no longer resolves; gCluster's page presents an expired
+TLS certificate and returns HTTP 500 over HTTP).
+
 | tool | status on 2026-12-10 | link |
 |---|---|---|
 | CgiHunter (Bock et al.) | `cgihunter.bioinf.mpi-inf.mpg.de` does not answer (no HTTP response); the Internet Archive holds only the front page (last 2019-12-06) and no download | [archived front page](https://web.archive.org/web/2019/https://cgihunter.bioinf.mpi-inf.mpg.de/) |

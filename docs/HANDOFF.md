@@ -46,6 +46,7 @@ rerun is merged, so the evidence for writing is complete.
   issues warrant. The user suspected EMBOSS's sliding windows and CpGProD.
 - **2026-12-12.** No tools that are only available from the Internet
   Archive: makeCGI excluded (`docs/TOOLS.md` records the install test).
+  Revised on 2026-12-19, see below.
 - **2026-12-13.** CpGProD and CPGIFinder kept in the comparison; CPGIFinder
   runs on input split at N runs and uppercased (`cpgifinder_split`), and on
   whole genomes piece by piece (`scripts/cpgifinder_genome.py`).
@@ -79,6 +80,17 @@ rerun is merged, so the evidence for writing is complete.
   the CpG distances (not CpGcluster.pl's index rule with its start term);
   leave the distances across N runs out of the percentile, as CpGcluster.pl
   does. A cpgisle change, made in the cpgisle session.
+- **2026-12-19, archived tools and the tools page.** A tool available only
+  from the Internet Archive, or no longer maintained, can be compared if
+  its setup can be documented. `reports/tools.md` gets a table of the
+  methods each tool supports (linked to the method descriptions) and a
+  table of the tools checked but not compared (rechecked 2026-12-19).
+  makeCGI: a feasibility trial on hg38 chr21 and the 25 synthetic probes
+  (setup, settings, run time); whether to run it on the reference-set
+  assemblies is decided afterwards. Its settings may be taken from the
+  example scripts in the archived test tarballs (`test-celegans.tgz`,
+  `test-ecoli.tgz`), as usage documentation; the package's R and C source
+  stays unread.
 
 ## Open points
 
