@@ -70,13 +70,15 @@ has one or two.
 
 ## Input and output formats
 
-What each tool reads and writes. Inputs were tested on 2026-12-19 with the
-pinned versions (`scripts/format_probe.py`; result
-`results/formats/inputs.tsv`). Each tool first ran on two synthetic probes
-(`p01_single`, `p06_len500`), one plain uppercase FASTA file each; its
-islands there are the expected result. "yes" below means the expected
-islands. For EMBOSS, `newcpgreport` was tested; its four programs read
-sequences in the same way.
+What each tool reads and writes. Each tool first ran on two small test
+sequences (the synthetic probes `p01_single` and `p06_len500`), one plain
+uppercase FASTA file each; its islands there are the expected result. The
+same sequences were then given to it in other forms, and "yes" below
+means it still reported the expected islands. For EMBOSS, `newcpgreport`
+was tested; its four programs read sequences in the same way.
+
+Tested on 2026-12-19 with the pinned versions; code
+`scripts/format_probe.py`, result `results/formats/inputs.tsv`.
 
 ### Input files
 

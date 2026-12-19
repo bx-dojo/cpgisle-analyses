@@ -6,23 +6,30 @@ sequences, with each island checked against the criteria its tool states.
 ## Method of the audit
 
 Every island of every tool is recomputed from the sequence, independently
-of all tools.
+of all tools, so each tool is judged by its own stated criteria.
 
-`scripts/audit_islands.py` reads each tool's islands (normalised to 0-based
-half-open by `scripts/normalize_output.py`) and recomputes length, C, G,
-CpG, GC = (C+G)/L and O/E = CpG·L/(C·G) (Gardiner-Garden & Frommer). It
-reports:
+The tools write their islands in different layouts and coordinate
+conventions; all are first converted to one table with 0-based half-open
+coordinates. For each island the audit then counts its length L and its
+C, G and CpG, and computes GC = (C+G)/L and O/E = CpG·L/(C·G)
+(Gardiner-Garden & Frommer). From these it asks four questions:
 
-- whether each island, **as a whole**, meets the criteria the tool states
-  (exact rational comparisons);
-- whether the values the tool **prints** (GC, O/E, CpG count, length) match
-  the recomputed values for the interval it reports (allowing rounding or
-  truncation to the printed digits);
-- the union of all 200-bp windows (step 1) that pass the GGF criteria
-  (GC ≥ 50%, O/E > 0.6) and the Takai–Jones thresholds (GC ≥ 55%,
-  O/E ≥ 0.65), how much of each union a run covers, and how much of a run
-  lies inside it;
-- pairwise bp Jaccard between all runs.
+- **Does each island, as a whole, meet the criteria its tool states?**
+  The comparisons are exact (fractions, not rounded decimals).
+- **Are the values the tool prints right?** Its GC, O/E, CpG count and
+  length are compared with the values recomputed for the interval it
+  reports, allowing for rounding or truncation to the printed digits.
+- **How much of the qualifying sequence does a run find?** Every 200-bp
+  window (step 1) that passes the GGF criteria (GC ≥ 50%, O/E > 0.6), or
+  the Takai–Jones thresholds (GC ≥ 55%, O/E ≥ 0.65), is marked; the
+  union of these windows is the region the definition qualifies. For each
+  run the audit reports how much of that region it covers and how much of
+  the run lies inside it.
+- **How similar are two runs?** The bp Jaccard index: the bases both runs
+  call, divided by the bases either calls.
+
+Code: `scripts/normalize_output.py` (conversion) and
+`scripts/audit_islands.py` (audit).
 
 ## chr21 (46.7 Mb)
 

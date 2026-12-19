@@ -15,7 +15,7 @@ On 2026-12-18 all of them except `bench` were rerun with cpgisle 0.3.2
 `main` on 2026-12-18); only the `cpgcluster` results on assemblies with N
 runs changed (see open point 1). On 2026-12-19 no result of any analysis
 changed; the pages and documents did (all merged into `main` and pushed,
-last merge `fd719bf`, site rebuilt):
+last merge `1ee7935`, site rebuilt):
 - tools page (`reports/tools.md`): tables of the methods per tool and of
   the tools not compared, the four rules for inclusion with a reason per
   tool, and the input and output formats of each tool (tested by
@@ -183,7 +183,10 @@ rerun is merged, so the evidence for writing is complete.
     sentence and has one short description per page;
   - each page opens with one sentence on what it shows, each section with
     one line, and results sections end with one "In short:" sentence; all
-    very short.
+    very short;
+  - explain the concept first (what is computed and why); scripts and
+    result files come after it, as links for interested readers ("Code:
+    …"), never as the subject of the explanation.
   Keep this layout for new reports and new sections.
 - **2026-12-19, other tools' own methods in cpgisle.** Asked whether
   cpgisle should reproduce marceelrf/cpg, EMBOSS and CpGProD: none is
