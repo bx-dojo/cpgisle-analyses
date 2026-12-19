@@ -30,6 +30,8 @@ export CPGIFINDER_PYTHON; CPGIFINDER_PYTHON="$(envbin cpgifinder)/python"
 export PATH="$EMBOSS_BIN:$PATH"
 export PYTHON="$ROOT/work/envs/workflow/bin/python3"   # envs/workflow.yaml (numpy)
 export SCRIPTS="$ROOT/scripts"
+export MAKECGI_R; MAKECGI_R="$(envbin makecgi)/Rscript"   # envs/makecgi.yaml
+export MAKECGI_LIB="$T/makecgi/lib"                      # rule install_makecgi
 
 status=0
 for d in "$ROOT"/tests/defects/*/; do
