@@ -1,11 +1,7 @@
 # The tools compared
 
-Date: 2026-12-18, tables added 2026-12-19. What each tool in these comparisons is, the method it
-implements, how it is run here and where to find it. Versions, checksums
-and download sources are pinned in `config/tools.yaml`; licenses and
-maintenance facts (last release, last commit, open issues, each with the
-date it was checked) are in `docs/TOOLS.md`. The command of every run is in
-`config/runs.yaml`.
+What each tool in these comparisons is, the method it implements, how it
+is run here and where to find it.
 
 Every tool is run on the same input files with its documented defaults and,
 where those differ from the published method, also with thresholds matched
@@ -15,16 +11,27 @@ Where a tool's output departs from its own documentation or from the
 published method, the entry in `docs/DEFECTS.md` gives a minimal input
 that reproduces it.
 
-| tool | pinned | license | runs here |
-|---|---|---|---|
-| [cpgisle](#cpgisle) | 0.3.2 release binary | MIT | `cpgisle.ucsc`, `cpgisle.ggf`, `cpgisle.ggf_reevaluate`, `cpgisle.takai_jones`, `cpgisle.cpgcluster`, `cpgisle.hmm` |
-| [UCSC `cpg_lh`](#ucsc-cpg_lh) | unversioned binary (SHA-256 pinned) | UCSC (kent) terms | `cpg_lh` |
-| [CpGcluster.pl](#cpgclusterpl) | 2.0, commit `248b42d` | none stated | `cpgcluster_pl` |
-| [CpGIScan](#cpgiscan) | 1.0 Linux binary | GPL-2.0 | `cpgiscan.defaults`, `cpgiscan.ggf` |
-| [marceelrf/cpg](#marceelrfcpg) | 0.3.1 release binary | MIT | `marceelrf.gardiner`, `marceelrf.takai`, `marceelrf.gardiner_runningsum` |
-| [EMBOSS](#emboss) | 6.6.0 (bioconda) | GPL | `emboss.newcpgreport`, `emboss.newcpgreport_w200`, `emboss.cpgplot`, `emboss.cpgplot_w200`, `emboss.cpgreport`, `emboss.newcpgseek` |
-| [CpGProD](#cpgprod) | Linux binary of 2001 (SHA-256 pinned) | not stated | `cpgprod` |
-| [CPGIFinder](#cpgifinder) | commit `8ea67de` | GPL-3.0 | `cpgifinder`, `cpgifinder_split` |
+| tool | pinned | license | runs here ¹ |
+|---|---|---|---:|
+| [cpgisle](#cpgisle) | 0.3.2 release binary | MIT | 6 |
+| [UCSC `cpg_lh`](#ucsc-cpg_lh) | unversioned binary ² | UCSC (kent) terms | 1 |
+| [CpGcluster.pl](#cpgclusterpl) | 2.0, commit `248b42d` | none stated | 1 |
+| [CpGIScan](#cpgiscan) | 1.0 Linux binary | GPL-2.0 | 2 |
+| [marceelrf/cpg](#marceelrfcpg) | 0.3.1 release binary | MIT | 3 |
+| [EMBOSS](#emboss) | 6.6.0 (bioconda) | GPL | 6 |
+| [CpGProD](#cpgprod) | Linux binary of 2001 ² | not stated | 1 |
+| [CPGIFinder](#cpgifinder) | commit `8ea67de` | GPL-3.0 | 2 |
+
+1. The runs, as named in `config/runs.yaml`: cpgisle `cpgisle.ucsc`,
+   `cpgisle.ggf`, `cpgisle.ggf_reevaluate`, `cpgisle.takai_jones`,
+   `cpgisle.cpgcluster`, `cpgisle.hmm`; `cpg_lh`; `cpgcluster_pl`;
+   CpGIScan `cpgiscan.defaults`, `cpgiscan.ggf`; marceelrf/cpg
+   `marceelrf.gardiner`, `marceelrf.takai`, `marceelrf.gardiner_runningsum`;
+   EMBOSS `emboss.newcpgreport`, `emboss.newcpgreport_w200`,
+   `emboss.cpgplot`, `emboss.cpgplot_w200`, `emboss.cpgreport`,
+   `emboss.newcpgseek`; `cpgprod`; CPGIFinder `cpgifinder`,
+   `cpgifinder_split`.
+2. SHA-256 pinned.
 
 ## Methods supported by each tool
 
@@ -37,24 +44,37 @@ tool's own that none of the papers describes.
 
 | tool | [GGF](#gardiner-garden-and-frommer-1987) | [Takai–Jones](#takai-and-jones-2002) | [UCSC](#ucsc-running-score) | [CpGcluster](#cpgcluster-hackenberg-et-al-2006) | [HMM](#hidden-markov-model-durbin-et-al-1998) | own method |
 |---|---|---|---|---|---|---|
-| [cpgisle](#cpgisle) | `detect ggf` | `detect takai-jones` | `detect ucsc` | `detect cpgcluster` | `detect hmm` (two-state form, Durbin's tables) | |
-| [UCSC `cpg_lh`](#ucsc-cpg_lh) | | | default (the program behind the UCSC tables) | | | |
-| [CpGcluster.pl](#cpgclusterpl) | | | | default (the authors' script) | | |
-| [CpGIScan](#cpgiscan) | criteria, by options (`--length 200 --gcc 50 --oe 0.6`) | criteria, default | | | | |
-| [marceelrf/cpg](#marceelrfcpg) | criteria, `--criteria gardiner` (default) | criteria, `--criteria takai` | | | | `--algorithm runningsum` |
-| [EMBOSS](#emboss) `newcpgreport`, `cpgplot` | criteria over a moving window, default | | | | | |
-| [EMBOSS](#emboss) `cpgreport`, `newcpgseek` | | | | | | running-sum score, no composition criteria |
-| [CpGProD](#cpgprod) | | | | | | 500-nt windows, GC above 0.5, o/e above 0.6, islands longer than 500 nt |
-| [CPGIFinder](#cpgifinder) | | | | | 8-state model with its own parameters, default | |
+| [cpgisle](#cpgisle) | `detect ggf` | `detect takai-jones` | `detect ucsc` | `detect cpgcluster` | `detect hmm` ¹ | |
+| [UCSC `cpg_lh`](#ucsc-cpg_lh) | | | default ² | | | |
+| [CpGcluster.pl](#cpgclusterpl) | | | | default ³ | | |
+| [CpGIScan](#cpgiscan) | criteria, by options ⁴ | criteria, default | | | | |
+| [marceelrf/cpg](#marceelrfcpg) | criteria, default ⁵ | criteria, `--criteria takai` | | | | `--algorithm runningsum` |
+| [EMBOSS](#emboss) `newcpgreport`, `cpgplot` | criteria, default ⁶ | | | | | |
+| [EMBOSS](#emboss) `cpgreport`, `newcpgseek` | | | | | | running sum ⁷ |
+| [CpGProD](#cpgprod) | | | | | | 500-nt windows ⁸ |
+| [CPGIFinder](#cpgifinder) | | | | | 8 states, default ⁹ | |
+
+1. The two-state form, with Durbin's tables.
+2. The program behind the UCSC tables.
+3. The authors' script.
+4. `--length 200 --gcc 50 --oe 0.6`.
+5. `--criteria gardiner`.
+6. Over a moving window.
+7. A running-sum score, without composition criteria.
+8. GC above 0.5 and o/e above 0.6 in 500-nt windows; islands longer than
+   500 nt.
+9. With its own parameters.
+
+In short: cpgisle is the only tool with all five methods; each other tool
+has one or two.
 
 ## Input and output formats
 
-Inputs were tested on 2026-12-19 with the pinned versions
-(`scripts/format_probe.py`; result `results/formats/inputs.tsv`; rerun
-with `python3 -I scripts/format_probe.py results/formats/inputs.tsv` once
-the workflow has installed the tools). Each tool first ran on two synthetic
-probes (`p01_single`, `p06_len500`), one plain uppercase FASTA file each;
-its islands there are the expected result. "yes" below means the expected
+What each tool reads and writes. Inputs were tested on 2026-12-19 with the
+pinned versions (`scripts/format_probe.py`; result
+`results/formats/inputs.tsv`). Each tool first ran on two synthetic probes
+(`p01_single`, `p06_len500`), one plain uppercase FASTA file each; its
+islands there are the expected result. "yes" below means the expected
 islands. For EMBOSS, `newcpgreport` was tested; its four programs read
 sequences in the same way.
 
@@ -67,14 +87,26 @@ with the expected islands), and the FASTA file on standard input (`-`, or
 
 | tool | multi-record FASTA | gzip FASTA | UCSC 2bit | standard input | inputs it documents |
 |---|---|---|---|---|---|
-| [cpgisle](#cpgisle) | yes | yes | yes | yes | FASTA (multi-record, any line length); compressed with gzip, bgzip, bzip2, xz or zstd; indexed FASTA (`.fai`, `.gzi`); UCSC 2bit; several files per run (user guide of 0.3.2) |
+| [cpgisle](#cpgisle) | yes | yes | yes | yes | FASTA, compressed, indexed; 2bit ¹ |
 | [UCSC `cpg_lh`](#ucsc-cpg_lh) | yes | no: segmentation fault | no: segmentation fault | no: prints its usage | "fasta sequence" |
 | [CpGIScan](#cpgiscan) | yes | no: exit 0, no islands | no: exit 0, no islands | no: exit 0, no output | "FASTA or multi-FASTA format" |
 | [marceelrf/cpg](#marceelrfcpg) | yes | no: error | no: error | no: error | "Input FASTA file" |
-| [EMBOSS](#emboss) | yes | no: error | no: error | yes | sequences in the formats EMBOSS reads (`seqall`) |
-| [CpGcluster.pl](#cpgclusterpl) | no: reads the file as one sequence (the second island at 6305–6801 instead of 2000–2496 of its own record) | no: no output | no: no output | not applicable: takes a directory | "Directory containing sequence files in FASTA format" |
-| [CPGIFinder](#cpgifinder) | no: exit 0, no islands (`cpgifinder-multi-record`) | no: exit 0, no islands | no: exit 0, no islands | no: error | "one or more FASTA files" |
-| [CpGProD](#cpgprod) | yes | no: exit 0, no islands | no: exit 0, no islands | no: exit 0, no output | FASTA, masked by RepeatMasker; cannot open files of 2 GiB or more (`cpgprod-2gib`) |
+| [EMBOSS](#emboss) | yes | no: error | no: error | yes | the formats EMBOSS reads ² |
+| [CpGcluster.pl](#cpgclusterpl) | no: one sequence ³ | no: no output | no: no output | not applicable ⁴ | a directory of FASTA files ⁵ |
+| [CPGIFinder](#cpgifinder) | no: exit 0, no islands ⁶ | no: exit 0, no islands | no: exit 0, no islands | no: error | "one or more FASTA files" |
+| [CpGProD](#cpgprod) | yes | no: exit 0, no islands | no: exit 0, no islands | no: exit 0, no output | FASTA, masked ⁷ |
+
+1. FASTA with several records and any line length; compressed with gzip,
+   bgzip, bzip2, xz or zstd; indexed FASTA (`.fai`, `.gzi`); UCSC 2bit;
+   several files per run (user guide of 0.3.2).
+2. `seqall`.
+3. It reads the file as one sequence: the second island at 6305–6801
+   instead of 2000–2496 of its own record.
+4. It takes a directory.
+5. "Directory containing sequence files in FASTA format".
+6. `cpgifinder-multi-record`.
+7. Masked by RepeatMasker. It cannot open files of 2 GiB or more
+   (`cpgprod-2gib`).
 
 ### Letters in the sequence
 
@@ -86,14 +118,19 @@ whether a tool reads the letters, not how it treats N inside an island
 
 | tool | lowercase | N | other IUPAC codes |
 |---|---|---|---|
-| [cpgisle](#cpgisle) | yes | yes | yes (documented: every letter other than A, C, G and T is N) |
-| [UCSC `cpg_lh`](#ucsc-cpg_lh) | yes | yes | no: each code is dropped with a warning, so the island moved 10 bp (`ucsc-iupac-shift`) |
+| [cpgisle](#cpgisle) | yes | yes | yes ¹ |
+| [UCSC `cpg_lh`](#ucsc-cpg_lh) | yes | yes | no: island moved ² |
 | [CpGIScan](#cpgiscan) | yes | yes | yes |
 | [marceelrf/cpg](#marceelrfcpg) | yes | yes | yes |
 | [EMBOSS](#emboss) | yes | yes | yes |
 | [CpGcluster.pl](#cpgclusterpl) | yes | yes | yes |
-| [CPGIFinder](#cpgifinder) | no: `KeyError: 't'` | no: `KeyError: 'N'` (`cpgifinder-n-lowercase`) | no: `KeyError: 'R'` |
+| [CPGIFinder](#cpgifinder) | no: `KeyError: 't'` | no: `KeyError: 'N'` ³ | no: `KeyError: 'R'` |
 | [CpGProD](#cpgprod) | yes | yes | yes |
+
+1. Documented: every letter other than A, C, G and T is N.
+2. Each code is dropped with a warning, so the island moved 10 bp
+   (`ucsc-iupac-shift`).
+3. `cpgifinder-n-lowercase`.
 
 Every tool reads an uncompressed FASTA file with one record of uppercase
 A, C, G and T; CPGIFinder reads nothing else (several such files per run
@@ -106,25 +143,51 @@ same uncompressed, uppercased FASTA (the assemblies used contain no other
 IUPAC codes); CpGcluster.pl gets one file per record and CPGIFinder one
 file per N-free piece (see their sections).
 
+In short: only cpgisle reads compressed FASTA and 2bit, and only cpgisle
+and EMBOSS read standard input.
+
 ### Output files
 
 | tool | output formats | coordinates | values per island |
 |---|---|---|---|
-| [cpgisle](#cpgisle) | BED6 (default; `--bed-extra` adds the values), the UCSC `cpgIslandExt` table layout, TSV with a provenance line, GFF3, JSON, NDJSON; the same formats for every algorithm and for shores, shelves and open sea; bgzip-compressed when the name ends in `.gz` | 0-based half-open (GFF3: 1-based inclusive) | length, CpG, C, G, N, GC, CpG fraction, o/e, score or p-value |
-| [UCSC `cpg_lh`](#ucsc-cpg_lh) | one tab-separated layout without header (its usage message gives an `awk` command to convert it to the UCSC table) | 1-based inclusive | CpG count, GC %, o/e |
+| [cpgisle](#cpgisle) | BED, UCSC table, TSV, GFF3, JSON, NDJSON ¹ | 0-based half-open ² | length, counts, GC, o/e, score ³ |
+| [UCSC `cpg_lh`](#ucsc-cpg_lh) | one tab-separated layout ⁴ | 1-based inclusive | CpG count, GC %, o/e |
 | [CpGIScan](#cpgiscan) | GFF (`-G`), "fields output" (`-F`) | 1-based inclusive | length, GC %, o/e, CpG count |
 | [marceelrf/cpg](#marceelrfcpg) | table (default), TSV, JSON, BED | 0-based half-open | length, CpG count, GC %, o/e |
-| [EMBOSS](#emboss) | `newcpgreport`: EMBL feature table; `cpgplot`: report, feature file (`-outfeat`) and plot; `cpgreport`, `newcpgseek`: text reports | 1-based inclusive | `newcpgreport`: length, C+G, GC %, o/e (without the island's first base, `emboss-first-base`) |
-| [CpGcluster.pl](#cpgclusterpl) | one table per input file, `<file>_p50_CpGcluster.txt`, without the record name | 1-based inclusive | length, CpG count, o/e, GC %, CpG density, p-value |
-| [CPGIFinder](#cpgifinder) | tab-separated on standard output (`#SequenceID Start End`) | 1-based inclusive | none |
-| [CpGProD](#cpgprod) | tab-separated `.CpG` file (its prompts also offer HTML) | 1-based inclusive | length (A, C, G and T only), GC fraction, o/e, AT and GC skew, promoter probability and strand |
+| [EMBOSS](#emboss) | feature tables, reports ⁵ | 1-based inclusive | length, C+G, GC %, o/e ⁶ |
+| [CpGcluster.pl](#cpgclusterpl) | one table per input file ⁷ | 1-based inclusive | length, CpGs, o/e, GC, p-value ⁸ |
+| [CPGIFinder](#cpgifinder) | tab-separated, standard output ⁹ | 1-based inclusive | none |
+| [CpGProD](#cpgprod) | tab-separated `.CpG` file ¹⁰ | 1-based inclusive | length, GC, o/e, skews, promoter ¹¹ |
+
+1. BED6 by default (`--bed-extra` adds the values), the UCSC
+   `cpgIslandExt` table layout, TSV with a provenance line, GFF3, JSON and
+   NDJSON; the same formats for every algorithm and for shores, shelves and
+   open sea; bgzip-compressed when the name ends in `.gz`.
+2. GFF3: 1-based inclusive.
+3. Length, CpG, C, G, N, GC, CpG fraction, o/e, and the score or p-value.
+4. Without header; its usage message gives an `awk` command to convert it
+   to the UCSC table.
+5. `newcpgreport`: EMBL feature table; `cpgplot`: report, feature file
+   (`-outfeat`) and plot; `cpgreport`, `newcpgseek`: text reports.
+6. `newcpgreport`, without the island's first base (`emboss-first-base`).
+7. `<file>_p50_CpGcluster.txt`, without the record name.
+8. Length, CpG count, o/e, GC %, CpG density and p-value.
+9. `#SequenceID Start End`.
+10. Its prompts also offer HTML.
+11. Length (A, C, G and T only), GC fraction, o/e, AT and GC skew,
+    promoter probability and strand.
 
 To compare them, `scripts/normalize_output.py` reads 11 layouts of the
 other tools (EMBOSS alone has four) into one table with 0-based half-open
 coordinates; the audit checks each convention by recomputing every island
 from the sequence (`reports/diff-chr21.md`).
 
+In short: cpgisle writes the same formats for every method; each other
+tool has its own layout.
+
 ## The methods
+
+The published methods the tools implement.
 
 ### Gardiner-Garden and Frommer (1987)
 
@@ -330,17 +393,51 @@ out; since then they meet rule 1. makeCGI was then tried on hg38 chr21 and
 the synthetic probes and not included (rule 2; user decision,
 2026-12-19).
 
-| tool | method | where it can be obtained | status on 2026-12-19 | why not compared |
-|---|---|---|---|---|
-| makeCGI | [Wu et al. (2010)](#wu-et-al-2010) | version 1.0 (2008) from the Internet Archive ([page of 2015-08-12](http://web.archive.org/web/20150812225631/http://rafalab.jhsph.edu:80/CGI/)) | the original page `rafalab.jhsph.edu/CGI/` presents a TLS certificate for `biostat.jhsph.edu`; `bioconductor.org/packages/makeCGI/` leads to Bioconductor's list of removed packages, which does not name it | rule 2: on R 4.4 it installs only with two additions to the package (`scripts/install_makecgi.sh`), and it runs only with a substitute for an R routine removed in R 3.0.0 (trial of 2026-12-19, `docs/TOOLS.md`) |
-| CgiHunter (Bock et al.) | | no download found | the host `cgihunter.bioinf.mpi-inf.mpg.de` does not resolve; the Internet Archive holds the front page only ([2019](https://web.archive.org/web/2019/https://cgihunter.bioinf.mpi-inf.mpg.de/)) | rule 1: not obtainable |
-| CpGIE | sliding window | no download found | `bioinfo.hku.hk/cpgieintro.html` returns HTTP 404 | rule 1: not obtainable |
-| CpG Island Searcher (Takai and Jones) | [Takai–Jones](#takai-and-jones-2002) | its web form, `cpgislands.usc.edu` | over HTTP it redirects to HTTPS, where the TLS handshake fails (`unrecognized name`) | rule 3: a web form, and not reachable; the Takai–Jones criteria are compared through cpgisle, CpGIScan and marceelrf/cpg |
-| MethPrimer | CpG island prediction beside primer design (method not checked) | its web form, `www.urogene.org/methprimer/`, which redirects to <https://methprimer.com/> | the page answers (HTTP 200) and offers "CpG island Prediction"; no download found on it | rule 3: a web form |
-| gCluster | [CpGcluster](#cpgcluster-hackenberg-et-al-2006), generalized to any DNA word | its web form, `bioinfo2.ugr.es/gCluster/` | over HTTPS the page presents an expired TLS certificate; over HTTP it returns 500 (HTTP 200 on 2026-12-10) | rule 3: a web form, and not reachable |
-| GenomeCluster | [CpGcluster](#cpgcluster-hackenberg-et-al-2006), generalized to any DNA word | [bioinfoUGR/genomecluster](https://github.com/bioinfoUGR/genomecluster) (Java) | last commit 2014-08-29; no license file | rule 4: the CpGcluster method is compared through CpGcluster.pl, the authors' own script |
-| CpG-Islander | uses makeCGI | [bioinf/CpG-Islander](https://github.com/bioinf/CpG-Islander) (R scripts, GPL-2.0) | last commit 2014-02-27 | rule 4: a wrapper of makeCGI, which is not compared (rule 2) |
-| CpGislandDB | precomputed CpGcluster islands | `http://bioinfo2.ugr.es/CpGislandDB/` | HTTP 500 | rule 4: a database, not a tool; also not reachable |
+| tool | method | why not compared |
+|---|---|---|
+| makeCGI | [Wu et al. (2010)](#wu-et-al-2010) | rule 2: needs changes to run ¹ |
+| CgiHunter (Bock et al.) | | rule 1: not obtainable ² |
+| CpGIE | sliding window | rule 1: not obtainable ³ |
+| CpG Island Searcher (Takai and Jones) | [Takai–Jones](#takai-and-jones-2002) | rule 3: a web form ⁴ |
+| MethPrimer | not checked ⁵ | rule 3: a web form ⁶ |
+| gCluster | [CpGcluster](#cpgcluster-hackenberg-et-al-2006), any DNA word | rule 3: a web form ⁷ |
+| GenomeCluster | [CpGcluster](#cpgcluster-hackenberg-et-al-2006), any DNA word | rule 4: method compared ⁸ |
+| CpG-Islander | uses makeCGI | rule 4: a wrapper ⁹ |
+| CpGislandDB | precomputed CpGcluster islands | rule 4: a database ¹⁰ |
+
+Where each can be obtained and its status on 2026-12-19:
+
+1. Version 1.0 (2008) from the Internet Archive
+   ([page of 2015-08-12](http://web.archive.org/web/20150812225631/http://rafalab.jhsph.edu:80/CGI/)).
+   The original page `rafalab.jhsph.edu/CGI/` presents a TLS certificate
+   for `biostat.jhsph.edu`; `bioconductor.org/packages/makeCGI/` leads to
+   Bioconductor's list of removed packages, which does not name it. On
+   R 4.4 it installs only with two additions to the package
+   (`scripts/install_makecgi.sh`), and it runs only with a substitute for
+   an R routine removed in R 3.0.0 (trial of 2026-12-19, `docs/TOOLS.md`).
+2. No download found. The host `cgihunter.bioinf.mpi-inf.mpg.de` does not
+   resolve; the Internet Archive holds the front page only
+   ([2019](https://web.archive.org/web/2019/https://cgihunter.bioinf.mpi-inf.mpg.de/)).
+3. No download found. `bioinfo.hku.hk/cpgieintro.html` returns HTTP 404.
+4. Its web form, `cpgislands.usc.edu`: over HTTP it redirects to HTTPS,
+   where the TLS handshake fails (`unrecognized name`), so it is not
+   reachable either. The Takai–Jones criteria are compared through
+   cpgisle, CpGIScan and marceelrf/cpg.
+5. CpG island prediction beside primer design; the method was not checked.
+6. Its web form, `www.urogene.org/methprimer/`, which redirects to
+   <https://methprimer.com/>. The page answers (HTTP 200) and offers "CpG
+   island Prediction"; no download found on it.
+7. Its web form, `bioinfo2.ugr.es/gCluster/`: over HTTPS the page presents
+   an expired TLS certificate; over HTTP it returns 500 (HTTP 200 on
+   2026-12-10), so it is not reachable either.
+8. [bioinfoUGR/genomecluster](https://github.com/bioinfoUGR/genomecluster)
+   (Java); last commit 2014-08-29; no license file. The CpGcluster method
+   is compared through CpGcluster.pl, the authors' own script.
+9. [bioinf/CpG-Islander](https://github.com/bioinf/CpG-Islander) (R
+   scripts, GPL-2.0); last commit 2014-02-27. A wrapper of makeCGI, which
+   is not compared (rule 2).
+10. `http://bioinfo2.ugr.es/CpGislandDB/`, HTTP 500: a database, not a
+    tool, and not reachable either.
 
 CpGProD also has a web server, which its page describes as "useful for a
 small dataset"; CpGProD is compared through its standalone binary.
@@ -354,3 +451,13 @@ small dataset"; CpGProD is compared through its standalone binary.
 - bedtools 2.31.1, interval operations: <https://bedtools.readthedocs.io/>
 - samtools 1.22.1, FASTA indexes: <https://www.htslib.org/>
 - conda environments with lock files for each tool: `envs/`
+
+## Setup and reproduction
+
+Date: 2026-12-18, tables added 2026-12-19. Versions, checksums and
+download sources are pinned in `config/tools.yaml`; licenses and
+maintenance facts (last release, last commit, open issues, each with the
+date it was checked) are in `docs/TOOLS.md`. The command of every run is
+in `config/runs.yaml`. The input tests are rerun with
+`python3 -I scripts/format_probe.py results/formats/inputs.tsv` once the
+workflow has installed the tools.

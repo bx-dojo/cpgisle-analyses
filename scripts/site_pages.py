@@ -9,7 +9,7 @@ index.md, one page per report in PAGES and SUMMARY.md, the chapter list of
 the mdBook in site/ (build: mdbook build site; the Pages workflow does both).
 
 Each page is its report with these changes only:
-- a note under the title naming the report, the commit and the cpgisle
+- a note at the end naming the report, the commit and the cpgisle
   version the numbers were measured with (the pinned one unless PAGES
   names another; none for a page without measurements);
 - the branch the work was done on ("Branch `analysis/...`.") is left out,
@@ -27,17 +27,17 @@ from pathlib import Path
 REPO = "https://github.com/bx-dojo/cpgisle-analyses"
 PAGES = [  # report, page, menu name, one line for the index[, cpgisle version of its numbers: None for no measurements]
     ("reports/tools.md", "tools.md", "Tools",
-     "what each tool is, the method it implements, how it is run here, with links", None),
+     "each tool, its method and where to find it", None),
     ("reports/validation-hg38.md", "validation-hg38.md", "Validation on hg38",
-     "the pinned cpgisle release against the UCSC tables and the original tools on hg38"),
+     "cpgisle against the UCSC tables and the original tools"),
     ("reports/diff-chr21.md", "tools-hg38-chr21.md", "hg38 chr21 and probes",
-     "every installable tool on hg38 chr21 and on synthetic probes, each island checked against its tool's stated criteria"),
+     "every tool on human chr21 and on synthetic probes"),
     ("reports/species-mm39-danRer11.md", "tools-mouse-zebrafish.md", "Mouse and zebrafish",
-     "the same comparisons on mouse (mm39) and zebrafish (danRer11)"),
+     "the same comparisons on mouse and zebrafish"),
     ("reports/bench-hg38.md", "speed-memory.md", "Speed and memory",
-     "speed and memory on hg38 chr21 and the whole of hg38, and cpgisle's thread scaling", "0.3.1"),
+     "run time, memory and thread scaling", "0.3.1"),
     ("reports/refsets.md", "reference-sets.md", "Reference sets",
-     "every tool against reference sets of non-methylated regions in human, mouse and zebrafish"),
+     "every tool against experimentally non-methylated regions"),
 ]
 DROP_SECTIONS = {"Open points", "Open for cpgisle", "Version checks"}  # kept in the reports, not on the site
 
@@ -96,12 +96,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     index = [
         "# Comparisons\n\n",
-        f"These pages are the reports of [cpgisle-analyses]({REPO}), made at commit "
-        f"[`{short}`]({REPO}/tree/{commit}). The numbers were measured with cpgisle "
-        f"{version} (unless a page names another) and the tool versions each page names; "
-        "every number comes from the "
-        "workflow and scripts there, and each page gives the commands that reproduce it. "
-        "cpgisle's own documentation is at <https://bx-dojo.github.io/cpgisle/>.\n\n",
+        "How cpgisle compares with the original tools of each CpG island method, "
+        "and how all tools compare with experimentally defined reference sets.\n\n",
         "| page | what it holds |\n|---|---|\n",
     ]
     for src, page, _menu, blurb, *v in PAGES:
@@ -111,12 +107,19 @@ def main():
         rest = re.sub(r"Branch\s+`analysis/[^`]+`\.\s?", "", rest)
         rest = drop_sections(rest)
         rest = link_paths(rest, commit, files, dirs, pages)
-        note = (f"\n> Made from [`{src}`]({REPO}/blob/{commit}/{src}) at commit "
+        note = (f"\n---\n\n> Made from [`{src}`]({REPO}/blob/{commit}/{src}) at commit "
                 f"[`{short}`]({REPO}/tree/{commit}) of cpgisle-analyses"
                 + (f"; measured with cpgisle {measured}" if measured else "")
                 + ". Later releases of cpgisle or of the other tools may differ.\n")
-        (out / page).write_text(title + "\n" + note + rest)
+        (out / page).write_text(title + "\n" + rest.rstrip("\n") + "\n" + note)  # the note at the end: provenance, not for a first read
         index.append(f"| [{title.lstrip('# ').strip()}]({page}) | {blurb} |\n")
+    index.append(
+        f"\n---\n\n> These pages are the reports of [cpgisle-analyses]({REPO}), made at commit "
+        f"[`{short}`]({REPO}/tree/{commit}). The numbers were measured with cpgisle "
+        f"{version} (unless a page names another) and the tool versions each page names; "
+        "every number comes from the workflow and scripts there, and each page gives the "
+        "commands that reproduce it. cpgisle's own documentation is at "
+        "<https://bx-dojo.github.io/cpgisle/>.\n")
     (out / "index.md").write_text("".join(index))
     summary = ["# Summary\n\n[Comparisons](index.md)\n\n"]
     summary += [f"- [{menu}]({page})\n" for _src, page, menu, *_ in PAGES]

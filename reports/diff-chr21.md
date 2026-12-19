@@ -1,34 +1,17 @@
 # Differences among the installable tools: hg38 chr21 and synthetic probes
 
-Date: 2026-12-10. Branch `analysis/setup`. Tools as pinned in
-`config/tools.yaml` (cpgisle 0.3.2, rerun 2026-12-18; UCSC `cpg_lh` SHA-256 `fb68bfca…`,
-CpGIScan 1.0, marceelrf/cpg 0.3.1, EMBOSS 6.6.0.0, CpGcluster.pl 2.0;
-added 2026-12-12 and kept 2026-12-13: CpGProD (2001 Linux binary) and CPGIFinder
-(commit `8ea67de`)). makeCGI is excluded (see "Not run"). Machine: Intel Core Ultra 7
-255H, 16 logical cores, 30 GB RAM, Linux 6.17. No timings in this report.
-
-## Reproduce
-
-```bash
-export PATH=$PWD/work/envs/workflow/bin:$PATH     # envs/workflow.yaml
-snakemake -s workflow/Snakefile --use-conda --cores 16 diff probes
-scripts/check_defects.sh                          # minimal inputs, docs/DEFECTS.md
-```
-
-Inputs: UCSC `goldenPath/hg38/chromosomes/chr21.fa.gz` (downloaded
-2026-12-10; URL, date and SHA-256 in `data/hg38/chr21.fa.gz.meta`),
-uppercased, so soft-masking plays no role; 25 synthetic probes from
-`scripts/make_probes.py` (seed 1). Runs and the criteria each tool states for
-its islands: `config/runs.yaml` (every tool with its documented
-defaults, and with thresholds matched to the published method; 22 runs
-since 2026-12-12).
+Every installable tool on human chromosome 21 and on 25 small synthetic
+sequences, with each island checked against the criteria its tool states.
 
 ## Method of the audit
 
+Every island of every tool is recomputed from the sequence, independently
+of all tools.
+
 `scripts/audit_islands.py` reads each tool's islands (normalised to 0-based
-half-open by `scripts/normalize_output.py`) and recomputes every island from
-the sequence, independently of all tools: length, C, G, CpG, GC = (C+G)/L,
-O/E = CpG·L/(C·G) (Gardiner-Garden & Frommer). It reports:
+half-open by `scripts/normalize_output.py`) and recomputes length, C, G,
+CpG, GC = (C+G)/L and O/E = CpG·L/(C·G) (Gardiner-Garden & Frommer). It
+reports:
 
 - whether each island, **as a whole**, meets the criteria the tool states
   (exact rational comparisons);
@@ -43,8 +26,8 @@ O/E = CpG·L/(C·G) (Gardiner-Garden & Frommer). It reports:
 
 ## chr21 (46.7 Mb)
 
-Table: `results/diff/hg38_chr21/summary.md` (generated; columns explained
-there and above). Main rows:
+The main rows of `results/diff/hg38_chr21/summary.md` (generated; its
+columns are explained there and above).
 
 | run | islands | bp | ends with CG | GGF windows covered | bp inside GGF windows | printed GC wrong |
 |---|---:|---:|---:|---:|---:|---:|
@@ -54,14 +37,17 @@ there and above). Main rows:
 | CpGIScan 200/50/0.6 | 6 847 | 1 816 706 | 0.041 | 0.765 | 0.993 | 0/6847 |
 | marceelrf/cpg `gardiner` | 6 907 | 2 524 693 | 0.073 | 0.851 | 0.795 | 0/6907 |
 | EMBOSS newcpgreport, window 200 | 2 022 | 823 073 | 0.044 | 0.348 | 0.997 | 1083/2022 |
-| marceelrf/cpg `gardiner --algorithm runningsum` | 1 177 | 881 372 | 0.000 | 0.260 | 0.695 | 0/1177 |
+| marceelrf/cpg running sum ¹ | 1 177 | 881 372 | 0.000 | 0.260 | 0.695 | 0/1177 |
 | CpGcluster.pl | 3 056 | 737 409 | 1.000 | 0.292 | 0.933 | 0/3056 |
 | cpgisle `cpgcluster` | 3 056 | 737 409 | 1.000 | 0.292 | 0.933 | 0/3056 |
-| CpGProD (defaults) | 1 256 | 1 362 303 | 0.029 | 0.458 | 0.793 | 0/1256 ¹ |
-| CPGIFinder (defaults) | failed (`KeyError: 'N'`) | | | | | |
+| CpGProD (defaults) | 1 256 | 1 362 303 | 0.029 | 0.458 | 0.793 | 0/1256 ² |
+| CPGIFinder (defaults) | failed ³ | | | | | |
 | CPGIFinder, input split at N runs | 1 444 | 935 386 | 0.519 | 0.264 | 0.665 | n/a |
 
-¹ Over A, C, G and T, as CpGProD documents (`basis: acgt` in `config/runs.yaml`).
+1. `gardiner --algorithm runningsum`.
+2. Over A, C, G and T, as CpGProD documents (`basis: acgt` in
+   `config/runs.yaml`).
+3. `KeyError: 'N'` (`cpgifinder-n-lowercase` in `docs/DEFECTS.md`).
 
 Reading:
 
@@ -109,27 +95,66 @@ Reading:
    and memory grow linearly (31.5 s and 155 MB per Mb on 1 and 4 Mb of
    chr21); timings of all tools follow in a separate benchmark.
 
+In short: the reimplementations match their originals exactly, while the
+tools that apply the same GGF thresholds report quite different islands.
+
 ## Synthetic probes
 
-Table: `results/probes/calls.tsv` (each probe, the four reference window
-unions `ref.*`, and the calls of all 19 runs, 0-based half-open). Islands
-are planted at 2 000 (most probes) in background with 40% GC and O/E ≈ 0.25.
+Small sequences built to test one behaviour each: islands planted at 2 000
+(most probes) in background with 40% GC and O/E ≈ 0.25. All calls:
+`results/probes/calls.tsv` (each probe, the four reference window unions
+`ref.*`, and the calls of all 19 runs, 0-based half-open).
 
 | behaviour | probes | observation |
 |---|---|---|
-| Island ends | all | `cpg_lh`, cpgisle `ucsc`, `cpgcluster`, CpGcluster.pl, EMBOSS `newcpgseek` end islands on the planted CpGs; GGF-type window tools extend up to about 150 bp into background (by definition: any 200-bp window that includes enough of the island passes). |
-| One base too many | 19 of 25 | CpGIScan ends one base after the qualifying windows (`cpgiscan-end-plus-one`). |
-| Touching pieces | CpGIScan: p04, p05, p06_len199, p07_gap150, p07_gap300, p08_nrun100; marceelrf/cpg `gardiner`: p02–p05, p06_len500, p07_gap150 | Both split one qualifying region into touching islands, and CpGIScan drops part of it (`cpgiscan-split`). |
-| Extension by dilution | p01, p06, p07, p09, p11 | marceelrf/cpg `gardiner` extends islands up to 1.5 kb into background while the whole region stays at GC ≥ 50% (`marceelrf-extension`). |
-| Thresholds at equality | p02 (GC exactly 50%), p03 (O/E exactly 0.60), p04 (O/E exactly 0.65), p05 (GC exactly 55%) | p03: cpgisle `ggf` reports only the windows above 0.6 at the block edge, as `>` requires; marceelrf/cpg (documented `≥`) reports the block, CpGIScan reports two pieces matching neither `>` nor `≥`. |
-| Length threshold | p06_len150 … len501 | `cpg_lh` and cpgisle `ucsc` require > 200 bp (no island for 199 and 200, island for 201); window tools report the 150-bp block too, since 200-bp windows around it pass. |
-| Merging across gaps | p07_gap50 … gap300 | GGF-type window tools merge two islands 300 bp apart (the qualifying windows overlap); EMBOSS with its default 100-bp window keeps islands 99 bp apart separate, with a 200-bp window it merges them up to a 150-bp gap. |
-| N runs | p08_nrun1 … nrun1000 | EMBOSS cpgplot and newcpgreport disagree at N runs (`emboss-cpgplot-nrun`); cpgisle `hmm` bridges a 1 000-N run (one island 1994–3598). |
-| Sequence edges | p09, p10 | EMBOSS loses about 100 bp of an island at a sequence edge (`emboss-sequence-edges`); `cpg_lh` and CpGIScan do not. |
-| Lowercase | p11 | Every tool that reports the island in uppercase also reports it in lowercase (cpgisle run with `--mask none`). |
-| Isolated strong 120-bp block | p12 | GGF-type window tools report about 430 bp; length-filtered methods (`ucsc`, Takai–Jones, EMBOSS defaults) report nothing; CpGcluster reports the 115-bp cluster. |
+| Island ends | all | window tools extend into background ¹ |
+| One base too many | 19 of 25 | CpGIScan ends 1 bp late (`cpgiscan-end-plus-one`) |
+| Touching pieces | 12 ² | CpGIScan and marceelrf/cpg split one region (`cpgiscan-split`) |
+| Extension by dilution | p01, p06, p07, p09, p11 | marceelrf/cpg extends up to 1.5 kb (`marceelrf-extension`) ³ |
+| Thresholds at equality | p02–p05 ⁴ | the tools disagree at the exact threshold ⁵ |
+| Length threshold | p06_len150 … len501 | `ucsc` needs > 200 bp; window tools report 150 bp ⁶ |
+| Merging across gaps | p07_gap50 … gap300 | window tools merge islands 300 bp apart ⁷ |
+| N runs | p08_nrun1 … nrun1000 | EMBOSS programs disagree (`emboss-cpgplot-nrun`) ⁸ |
+| Sequence edges | p09, p10 | EMBOSS loses about 100 bp (`emboss-sequence-edges`) ⁹ |
+| Lowercase | p11 | same islands as in uppercase ¹⁰ |
+| Isolated strong 120-bp block | p12 | from no island to 430 bp ¹¹ |
+
+1. `cpg_lh`, cpgisle `ucsc`, `cpgcluster`, CpGcluster.pl and EMBOSS
+   `newcpgseek` end islands on the planted CpGs; GGF-type window tools
+   extend up to about 150 bp into background (by definition: any 200-bp
+   window that includes enough of the island passes).
+2. CpGIScan: p04, p05, p06_len199, p07_gap150, p07_gap300, p08_nrun100;
+   marceelrf/cpg `gardiner`: p02–p05, p06_len500, p07_gap150. Both split
+   one qualifying region into touching islands, and CpGIScan drops part of
+   it.
+3. marceelrf/cpg `gardiner` extends islands into background while the
+   whole region stays at GC ≥ 50%.
+4. p02 GC exactly 50%, p03 O/E exactly 0.60, p04 O/E exactly 0.65, p05 GC
+   exactly 55%.
+5. p03: cpgisle `ggf` reports only the windows above 0.6 at the block edge,
+   as `>` requires; marceelrf/cpg (documented `≥`) reports the block;
+   CpGIScan reports two pieces matching neither `>` nor `≥`.
+6. `cpg_lh` and cpgisle `ucsc` report no island for 199 and 200 bp and one
+   for 201 bp; window tools report the 150-bp block too, since 200-bp
+   windows around it pass.
+7. The qualifying windows overlap. EMBOSS with its default 100-bp window
+   keeps islands 99 bp apart separate; with a 200-bp window it merges them
+   up to a 150-bp gap.
+8. EMBOSS `cpgplot` and `newcpgreport` disagree at N runs; cpgisle `hmm`
+   bridges a 1 000-N run (one island 1994–3598).
+9. At a sequence start or end; `cpg_lh` and CpGIScan do not.
+10. Every tool that reports the island in uppercase also reports it in
+    lowercase (cpgisle run with `--mask none`).
+11. GGF-type window tools report about 430 bp; length-filtered methods
+    (`ucsc`, Takai–Jones, EMBOSS defaults) report nothing; CpGcluster
+    reports the 115-bp cluster.
+
+In short: most differences come from where each tool puts island ends and
+how it treats thresholds, gaps, N runs and sequence edges.
 
 ## Not run
+
+Tools left out of this comparison, with the reason.
 
 - **makeCGI**: excluded on 2026-12-12 (only version 1.0, 2008, can still
   be downloaded, from the Internet Archive) and again on 2026-12-19 after a
@@ -139,6 +164,29 @@ are planted at 2 000 (most probes) in background with 40% GC and O/E ≈ 0.25.
   form; not tested): installable tools only (decision 2026-12-10; reasons
   and the status of each on 2026-12-19 in `reports/tools.md`, "Checked, not
   compared").
+
+## Setup and reproduction
+
+Date: 2026-12-10. Branch `analysis/setup`. Tools as pinned in
+`config/tools.yaml`: cpgisle 0.3.2 (rerun 2026-12-18), UCSC `cpg_lh`
+SHA-256 `fb68bfca…`, CpGIScan 1.0, marceelrf/cpg 0.3.1, EMBOSS 6.6.0.0,
+CpGcluster.pl 2.0; added 2026-12-12 and kept 2026-12-13: CpGProD (2001
+Linux binary) and CPGIFinder (commit `8ea67de`). Machine: Intel Core Ultra 7
+255H, 16 logical cores, 30 GB RAM, Linux 6.17. No timings in this report.
+
+Inputs: UCSC `goldenPath/hg38/chromosomes/chr21.fa.gz` (downloaded
+2026-12-10; URL, date and SHA-256 in `data/hg38/chr21.fa.gz.meta`),
+uppercased, so soft-masking plays no role; 25 synthetic probes from
+`scripts/make_probes.py` (seed 1). Runs and the criteria each tool states for
+its islands: `config/runs.yaml` (every tool with its documented
+defaults, and with thresholds matched to the published method; 22 runs
+since 2026-12-12).
+
+```bash
+export PATH=$PWD/work/envs/workflow/bin:$PATH     # envs/workflow.yaml
+snakemake -s workflow/Snakefile --use-conda --cores 16 diff probes
+scripts/check_defects.sh                          # minimal inputs, docs/DEFECTS.md
+```
 
 ## Open for cpgisle
 
