@@ -140,17 +140,7 @@ probe_seed: 1
 bench:
   warmup: 1
   runs: 5
-  slow:                    # runs that take minutes: fewer repetitions
-    marceelrf.gardiner: {warmup: 1, runs: 3}
-    marceelrf.takai: {warmup: 1, runs: 3}
-    marceelrf.gardiner_runningsum: {warmup: 1, runs: 3}
-    emboss.newcpgreport: {warmup: 1, runs: 3}
-    emboss.newcpgreport_w200: {warmup: 1, runs: 3}
-    emboss.cpgplot: {warmup: 1, runs: 3}
-    emboss.cpgplot_w200: {warmup: 1, runs: 3}
-    emboss.cpgreport: {warmup: 1, runs: 3}
-    emboss.newcpgseek: {warmup: 1, runs: 3}
-    cpgcluster_pl: {warmup: 1, runs: 3}
+  slow:                    # runs that take many minutes: fewer repetitions
     cpgifinder_split: {warmup: 0, runs: 3}   # about 21 min a run on chr21
   # chr21: every run that succeeds there (cpgifinder needs N-free input; its
   # split run stands for it). cpgisle runs also at 1 thread.

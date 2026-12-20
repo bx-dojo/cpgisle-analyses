@@ -235,6 +235,15 @@ rerun is merged, so the evidence for writing is complete.
   procedure is described in one sentence and its output carries defects,
   CpGProD's documented thresholds give 565 of its 1 256 chr21 islands). No
   change was asked for; it would be a decision for the cpgisle session.
+- **2026-12-20, benchmark repetitions.** One repetition count on chr21:
+  1 warm-up + 5 timed runs for every run except CPGIFinder (0 + 3, 21 min a
+  run). The marceelrf/cpg, EMBOSS and CpGcluster.pl jobs were rerun with
+  5 on 2026-12-20 (`bench.slow` in `config/config.yaml` keeps only
+  CPGIFinder); cpgisle was not rerun (still 0.3.1 in the benchmark).
+- **2026-12-20, Speed and memory page.** Sections Method (how runs are
+  timed), Input and Parameters; tables grouped by method with one value per
+  cell. On the website, number ranges stay on one line (word joiners in
+  `scripts/site_pages.py`).
 
 ## Open points
 
