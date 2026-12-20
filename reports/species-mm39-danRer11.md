@@ -43,7 +43,7 @@ The comparison of `reports/diff-chr21.md` on mm39 chr19, the smallest
 mouse autosome, and danRer11 chr21, close in size to hg38 chr21 (46.7 Mb).
 Island counts, with hg38 chr21 for comparison:
 
-| run | hg38 chr21 | mm39 chr19 | danRer11 chr21 |
+| tool | hg38 chr21 | mm39 chr19 | danRer11 chr21 |
 |---|---:|---:|---:|
 | cpg_lh | 754 | 667 | 1 519 |
 | cpgisle `ucsc` | 754 | 667 | 1 519 |
@@ -66,7 +66,7 @@ audit"): the bp Jaccard of a pair of runs (1.000: the same bases), and
 covered and inside, the share of the GGF region a run calls and the share
 of its bases in that region.
 
-| measure: runs | hg38 chr21 | mm39 chr19 | danRer11 chr21 |
+| measure: tools | hg38 chr21 | mm39 chr19 | danRer11 chr21 |
 |---|---:|---:|---:|
 | Jaccard: cpgisle `ucsc`, `cpg_lh` | 1.000 | 1.000 | 1.000 |
 | Jaccard: cpgisle `cpgcluster`, CpGcluster.pl | 1.000 | 1.000 | 1.000 |
