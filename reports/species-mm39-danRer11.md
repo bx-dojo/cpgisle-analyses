@@ -114,46 +114,67 @@ every pair: `results/diff/{hg38_chr21,mm39_chr19,danRer11_chr21}/summary.md`.
 
 ### What the tables show
 
-One item per measure, in the order of the tables.
+One subsection per method, in the order of the tables.
 
-- **islands.** Each original tool and its reimplementation report the same
-  number on every chromosome. On danRer11 chr21 the window methods report
-  about twice as many islands as on hg38 chr21 of the same size (GGF
-  12 380 vs 5 886; UCSC 1 519 vs 754), while Takai–Jones, the stricter
-  definition, reports about the same number (403 vs 365). Counts alone do
-  not say which islands are real; that is the question of the Reference
-  sets page (`reports/refsets.md`). CPGIFinder with its defaults fails on
-  every chromosome at the first N (`cpgifinder-n-lowercase`).
-- **Jaccard.** The originals and their reimplementations call the same
-  bases on all three chromosomes (1.000; identical coordinates, checked
-  with `cmp` on the normalised outputs). The other GGF-threshold tools
-  differ from cpgisle `ggf` by about as much on every genome (CpGIScan
-  0.76–0.79, marceelrf/cpg 0.67–0.77, EMBOSS 0.33–0.41). The two HMM
-  detectors overlap by 0.67–0.84, with different parameters. The
-  marceelrf/cpg running sum overlaps `cpg_lh` by 0.18–0.31 only.
-- **covered.** cpgisle `ggf` calls all of the GGF region; CpGIScan calls
-  76–79% of it, marceelrf/cpg 84–87%, EMBOSS 33–42%.
-- **inside.** cpgisle `ggf` calls nothing outside the GGF region; CpGIScan
-  and EMBOSS almost nothing (0.975–0.996); marceelrf/cpg calls 10–25% of
+#### GGF
+
+- **cpgisle `ggf`** calls all of the GGF region and nothing outside it on
+  every chromosome (covered and inside 1.000).
+- **The other tools with the same thresholds** differ from it by about as
+  much on every genome (Jaccard: CpGIScan 0.76–0.79, marceelrf/cpg
+  0.67–0.77, EMBOSS 0.33–0.41). CpGIScan calls 76–79% of the GGF region,
+  marceelrf/cpg 84–87%, EMBOSS 33–42%. CpGIScan and EMBOSS call almost
+  nothing outside it (inside 0.975–0.996); marceelrf/cpg calls 10–25% of
   its bases outside every qualifying window.
-- **ends CG.** As on hg38, about 4% of CpGIScan's islands end with a CpG,
-  and no running-sum island of marceelrf/cpg does: it is not the UCSC
-  procedure (`marceelrf-runningsum`).
-- **GC wrong.** EMBOSS prints wrong GC values on about half of its islands
-  on every chromosome: it leaves the island's first base out
-  (`emboss-first-base`).
+- **CpGIScan** ends about 4% of its islands with a CpG, as on hg38.
+- **EMBOSS** prints wrong GC values on about half of its islands on every
+  chromosome: it leaves the island's first base out
+  (`emboss-first-base`). With its defaults, cpgplot and newcpgreport
+  agree on mm39 chr19 but not on danRer11 chr21 (3 000 vs 3 002
+  islands); every difference lies within 150 bp of an N run
+  (`emboss-cpgplot-nrun`).
+- **Island counts** depend on the genome: on danRer11 chr21 the GGF runs
+  report about twice as many islands as on hg38 chr21 of the same size
+  (cpgisle `ggf` 12 380 vs 5 886).
 
-### Other checks on these chromosomes
+#### Takai–Jones
 
-Results that are not in the tables above.
+- **Island counts** stay about the same on the three chromosomes (365, 491
+  and 403): the stricter definition does not double on danRer11 as the
+  window methods do. Counts alone do not say which islands are real; that
+  is the question of the Reference sets page (`reports/refsets.md`).
 
-- **EMBOSS at N runs.** cpgplot and newcpgreport agree on mm39 chr19 but
-  not on danRer11 chr21 (3 000 vs 3 002 islands with defaults); every
-  difference lies within 150 bp of an N run (`emboss-cpgplot-nrun`).
-- **CpGProD's inclusive thresholds hold.** GC ≥ 0.5, o/e ≥ 0.6 and
-  length ≥ 500 reproduce 1 096 of 1 096 islands on mm39 chr19 and 2 506
-  of 2 507 on danRer11 chr21; the documented strict reading reproduces 548
-  and 147 (`results/cpgprod/*_definition.tsv`, `cpgprod-thresholds`).
+#### UCSC running score
+
+- **`cpg_lh` and cpgisle `ucsc`** report the same islands on all three
+  chromosomes (Jaccard 1.000; identical coordinates, checked with `cmp`
+  on the normalised outputs). On danRer11 chr21 they report twice as many
+  as on hg38 chr21 (1 519 vs 754).
+
+#### CpGcluster
+
+- **CpGcluster.pl and cpgisle `cpgcluster`** report the same islands on
+  all three chromosomes (Jaccard 1.000, identical coordinates). The
+  comparison on every sequence of the whole assemblies follows in the next
+  section.
+
+#### HMM
+
+- **CPGIFinder with its defaults** fails on every chromosome at the first
+  N (`cpgifinder-n-lowercase`).
+- **CPGIFinder on the pieces between N runs** overlaps cpgisle `hmm` by
+  0.67–0.84: two HMM detectors with different parameters.
+
+#### Own method
+
+- **The marceelrf/cpg running sum** overlaps `cpg_lh` by 0.18–0.31 only,
+  and none of its islands ends with a CpG on any chromosome: it is not the
+  UCSC procedure (`marceelrf-runningsum`).
+- **CpGProD** follows its documented method with inclusive thresholds, as
+  on hg38: GC ≥ 0.5, o/e ≥ 0.6 and length ≥ 500 reproduce 1 096 of 1 096
+  islands on mm39 chr19 and 2 506 of 2 507 on danRer11 chr21; the
+  documented strict reading reproduces 548 and 147
+  (`results/cpgprod/*_definition.tsv`, `cpgprod-thresholds`).
 
 Code: `scripts/normalize_output.py` (conversion) and
 `scripts/audit_islands.py` (audit), as on the Tool differences page.
