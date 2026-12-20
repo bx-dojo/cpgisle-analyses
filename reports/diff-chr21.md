@@ -65,51 +65,92 @@ pair: `results/diff/hg38_chr21/summary.md`.
    `config/runs.yaml`).
 3. `KeyError: 'N'` (`cpgifinder-n-lowercase` in `docs/DEFECTS.md`).
 
-Reading:
+### What the table shows
 
-1. **Same method, same result.** cpgisle `ucsc` = `cpg_lh` and cpgisle
-   `cpgcluster` = CpGcluster.pl on chr21 (bp Jaccard 1.000; identical
-   coordinates, as in the cpgisle validation). cpgisle `ggf` is exactly the
-   union of the qualifying GGF windows computed by the independent audit
-   (covers 1.000, inside 1.000).
-2. **The GGF-threshold tools disagree on what a GGF island is.** With the
-   same thresholds, CpGIScan covers 76.5% of the qualifying window bases,
-   marceelrf/cpg 85.1% (while 20.5% of its bases lie outside every
-   qualifying window), EMBOSS (window 200) 34.8%. Pairwise bp Jaccard with
-   cpgisle `ggf`: CpGIScan 0.761, marceelrf/cpg 0.698.
-3. **Whole-island criteria.** Under the GGF definition a criterion holds for
-   each 200-bp window, not for the united region: 3 457 of 5 886 cpgisle
-   `ggf` islands fail GC ≥ 50% or O/E > 0.6 as a whole (by design;
-   `--reevaluate` trims them, 5 296 islands, none failing). EMBOSS islands
-   fail its own documented criteria as a whole in 151 / 2 022 cases (window
-   200): the criteria apply to averages over 10 windows. CpGIScan and
-   marceelrf/cpg islands all pass as a whole: they extend or cut regions to
-   keep the whole island within the thresholds.
-4. **Printed values.** EMBOSS newcpgreport prints Sum C+G, Percent CG and
-   ObsExp without the island's first base (defect `emboss-first-base`);
-   all other tools print values consistent with their coordinates.
-5. **EMBOSS defaults are not GGF.** `newcpgreport` and `cpgplot` default to
-   100-bp windows (GGF: 200); with defaults they report 1 180 islands, with
-   200-bp windows 2 022. `cpgreport` and `newcpgseek` report running-score
-   segments without length or composition filters: 296 357 and 47 293
-   segments (median length 2 and 16 bp).
-6. **marceelrf/cpg running sum is not the UCSC procedure** (bp Jaccard with
-   `cpg_lh` 0.249, no island ends with a CpG; defect `marceelrf-runningsum`).
-7. **CpGProD follows its documented method with inclusive thresholds.**
-   Its page says GC "above 0.5", o/e "greater than 0.6", islands "longer
-   than 500"; GC ≥ 0.5, o/e ≥ 0.6 and length ≥ 500 reproduce 1 253 of its
-   1 256 chr21 islands exactly (the documented reading: 565;
-   `results/cpgprod/hg38_chr21_definition.tsv`, defect `cpgprod-thresholds`).
-   Its 500-bp windows give long islands (median 770 bp); 793 islands fail
-   the criteria as a whole (they apply to window averages).
-8. **CPGIFinder cannot read a genome assembly**: it stops at the first N or
-   lowercase base and reads one record per file, exiting 0 on more
-   (`cpgifinder-n-lowercase`, `cpgifinder-multi-record`). Split at N runs,
-   it is the run closest to cpgisle `hmm` (bp Jaccard 0.674; with `cpg_lh`
-   0.413), with its own transition parameters, not Durbin's table
-   (`docs/TOOLS.md`); every island starts with C and ends with G. Its time
-   and memory grow linearly (31.5 s and 155 MB per Mb on 1 and 4 Mb of
-   chr21); timings of all tools follow in a separate benchmark.
+Each finding names the rows and columns to look at, what their values
+mean, and what follows from them. Two of the columns say most:
+**covered** and **inside** together tell how close a run is to the GGF
+definition (both 1.000: the run is exactly the GGF region; covered low:
+the run misses qualifying sequence; inside low: the run calls sequence
+that does not qualify). Equal numbers can still come from different
+islands, so pairs of runs are also compared base by base with the bp
+Jaccard index (1.000: the same bases; 0: no base in common), which is in
+the full table, not in this one.
+
+1. **Same method, same result.**
+   - Rows: `cpg_lh` and cpgisle `ucsc`; CpGcluster.pl and cpgisle
+     `cpgcluster`. Columns: all.
+   - The two rows of each pair are identical, and their bp Jaccard is
+     1.000: the same islands, base for base.
+   - Row cpgisle `ggf`: covered 1.000 and inside 1.000, so its islands are
+     exactly the GGF region, as the method defines it.
+   - So cpgisle reproduces the original tools and the published
+     definition.
+2. **Tools with the same GGF thresholds find different islands.**
+   - Rows: CpGIScan 200/50/0.6, marceelrf/cpg `gardiner`, EMBOSS window
+     200; all apply GC ≥ 50% and O/E > 0.6 to 200 bp. Columns: covered,
+     inside.
+   - CpGIScan: inside 0.993, so nearly all it calls qualifies, but covered
+     0.765, so it misses about a quarter of the GGF region.
+   - marceelrf/cpg: covered 0.851, but inside 0.795, so 20.5% of its bases
+     lie outside every qualifying window.
+   - EMBOSS: inside 0.997 but covered 0.348: it finds about a third.
+   - Against cpgisle `ggf` the bp Jaccard is 0.761 (CpGIScan), 0.698
+     (marceelrf/cpg) and 0.347 (EMBOSS). So the same thresholds give
+     different islands, depending on each tool's search procedure.
+3. **Islands that fail the criteria as a whole.**
+   - Column: fail whole. Rows: cpgisle `ggf` (3 457 of 5 886), EMBOSS
+     (151 of 2 022), CpGProD (793 of 1 256); every other row 0.
+   - Under the GGF definition the criteria hold for each 200-bp window,
+     not for the joined region, so a union of qualifying windows can fail
+     as a whole. This is by design; `ggf --reevaluate` trims the ends
+     until the whole island passes (5 296 islands, none failing; full
+     table).
+   - EMBOSS applies its criteria to averages over 10 windows, and CpGProD
+     to averages over its 500-bp windows, with the same effect.
+   - CpGIScan and marceelrf/cpg extend or cut regions to keep the whole
+     island within the thresholds: 0.
+4. **Wrong printed values.**
+   - Column: GC wrong. Row: EMBOSS, 1 083 of 2 022; every other tool 0.
+   - EMBOSS newcpgreport prints Sum C+G, Percent CG and ObsExp without
+     the island's first base (defect `emboss-first-base`).
+5. **A running sum that is not the UCSC procedure.**
+   - Rows: `cpg_lh` and marceelrf/cpg running sum. Column: ends CG.
+   - `cpg_lh` ends every island on a CpG (1.000). The marceelrf/cpg
+     running sum, which its issue #2 calls the "Tablebrowser strategy",
+     ends none on a CpG (0.000), and its bp Jaccard with `cpg_lh` is
+     0.249.
+   - So it is a different procedure (defect `marceelrf-runningsum`).
+6. **CPGIFinder needs its input prepared.**
+   - Rows: CPGIFinder (defaults), which failed, and CPGIFinder split at N
+     runs.
+   - It stops at the first N or lowercase base, and reads one record per
+     file, exiting 0 on more (`cpgifinder-n-lowercase`,
+     `cpgifinder-multi-record`); on the pieces between N runs it works.
+   - Split, it is the run closest to cpgisle `hmm` (bp Jaccard 0.674;
+     with `cpg_lh` 0.413), with its own transition parameters, not
+     Durbin's table (`docs/TOOLS.md`). Every island starts with C and ends
+     with G, but only half end with the pair CG (ends CG 0.519).
+
+### Other checks on chr21
+
+Results that are not in the table above.
+
+- **EMBOSS defaults are not GGF.** `newcpgreport` and `cpgplot` default to
+  100-bp windows (GGF: 200); with defaults they report 1 180 islands, with
+  200-bp windows 2 022. `cpgreport` and `newcpgseek` report running-score
+  segments without length or composition filters: 296 357 and 47 293
+  segments (median length 2 and 16 bp). Full table:
+  `results/diff/hg38_chr21/summary.md`.
+- **CpGProD follows its documented method with inclusive thresholds.**
+  Its page says GC "above 0.5", o/e "greater than 0.6", islands "longer
+  than 500"; GC ≥ 0.5, o/e ≥ 0.6 and length ≥ 500 reproduce 1 253 of its
+  1 256 chr21 islands exactly (the documented reading: 565;
+  `results/cpgprod/hg38_chr21_definition.tsv`, defect `cpgprod-thresholds`).
+  Its 500-bp windows give long islands (median 770 bp).
+- **CPGIFinder time and memory** grow linearly with the input (31.5 s and
+  155 MB per Mb on 1 and 4 Mb of chr21); the timings of all tools are in
+  `reports/bench-hg38.md`.
 
 In short: the reimplementations match their originals exactly, while the
 tools that apply the same GGF thresholds report quite different islands.

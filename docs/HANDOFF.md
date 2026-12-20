@@ -198,7 +198,12 @@ rerun is merged, so the evidence for writing is complete.
     short names (question and measure), one row per column of the later
     table and in its order, and that table uses those names as column
     headings (example: "Method of the audit" on the Tool differences
-    page).
+    page);
+  - findings under a table ("What the table shows", not "Reading") name
+    the rows and columns they use, say what the values mean and then
+    conclude; values from outside the table (such as the bp Jaccard of a
+    pair) say where they come from, and findings that do not use the
+    table go in a separate list ("Other checks").
   Keep this layout for new reports and new sections.
 - **2026-12-19, other tools' own methods in cpgisle.** Asked whether
   cpgisle should reproduce marceelrf/cpg, EMBOSS and CpGProD: none is
