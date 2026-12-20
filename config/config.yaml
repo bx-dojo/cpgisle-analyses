@@ -136,12 +136,10 @@ threads: 16
 probe_seed: 1
 
 # Benchmarks (target `bench`): hyperfine, one job at a time, inputs in the
-# page cache. Runs not listed under `slow` get `warmup` + `runs`.
+# page cache. Every run gets `warmup` + `runs`.
 bench:
   warmup: 1
   runs: 5
-  slow:                    # runs that take many minutes: fewer repetitions
-    cpgifinder_split: {warmup: 0, runs: 3}   # about 21 min a run on chr21
   # chr21: every run that succeeds there (cpgifinder needs N-free input; its
   # split run stands for it). cpgisle runs also at 1 thread.
   chr21_input: hg38_chr21
