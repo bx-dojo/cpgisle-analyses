@@ -10,7 +10,7 @@ the mdBook in site/ (build: mdbook build site; the Pages workflow does both).
 
 Each page is its report with these changes only:
 - numbers with space-separated digit groups kept on one line (narrow no-break
-  space);
+  space), and so are ranges of numbers (word joiners around the en dash);
 - a note at the end naming the report, the commit and the cpgisle
   version the numbers were measured with (the pinned one unless PAGES
   names another; none for a page without measurements);
@@ -60,10 +60,15 @@ def drop_sections(text):
 
 def keep_numbers_whole(text):
     """Digit groups separated by a space (582 323) get a narrow no-break space,
-    so a browser never breaks a number across lines; code is left as it is."""
+    and the en dash of a range (0.65–0.70) a word joiner on each side, so a
+    browser never breaks a number or a range across lines; code is left as
+    it is."""
+    def whole(x):
+        x = re.sub(r"(?<=\d) (?=\d{3}(?!\w))", "\u202f", x)
+        return re.sub(r"(?<=\d)–(?=\d)", "\u2060–\u2060", x)
+
     parts = re.split(r"(```.*?```|`[^`\n]*`)", text, flags=re.S)
-    return "".join(x if i % 2 else re.sub(r"(?<=\d) (?=\d{3}(?!\w))", "\u202f", x)
-                   for i, x in enumerate(parts))
+    return "".join(x if i % 2 else whole(x) for i, x in enumerate(parts))
 
 
 def link_paths(text, commit, files, dirs, pages):
