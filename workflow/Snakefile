@@ -53,6 +53,7 @@ rule probes:
     input:
         "results/probes/calls.tsv",
         "results/probes/summary.md",
+        "results/probes/summary_short.md",
 
 
 # Benchmarks (config `bench`): run alone, e.g.
@@ -127,9 +128,10 @@ rule probe_summary:
         calls="results/probes/calls.tsv",
         fa=lambda w: expand("work/inputs/probe_{probe}.fa", probe=probe_names()),
     output:
-        "results/probes/summary.md",
+        full="results/probes/summary.md",
+        short="results/probes/summary_short.md",
     shell:
-        "python3 -I scripts/probe_summary.py work/inputs {input.calls} {output}"
+        "python3 -I scripts/probe_summary.py work/inputs {input.calls} {output.full} {output.short}"
 
 
 rule install_tool:
