@@ -42,25 +42,27 @@ Code: `scripts/normalize_output.py` (conversion) and
 ## Every tool on human chr21
 
 hg38 chromosome 21 (46.7 Mb). The main rows, with the measures of the
-audit above. A tool is listed once per setting it was run with (its
-defaults, or thresholds matched to the published method). Full table,
+audit above, grouped by method as in `reports/tools.md`; a tool is
+listed once per setting it was run with (its defaults, or thresholds
+matched to the published method). Full table,
 with every tool and setting and the Jaccard index of every
 pair: `results/diff/hg38_chr21/summary.md`.
 
-| tool | islands | bp | ends CG | fail whole | covered | inside | GC wrong |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| cpg_lh | 754 | 582 323 | 1.000 | 0 | 0.233 | 0.944 | 0/754 |
-| cpgisle `ucsc` | 754 | 582 323 | 1.000 | 0 | 0.233 | 0.944 | 0/754 |
-| cpgisle `ggf` | 5 886 | 2 358 467 | 0.027 | 3 457 | 1.000 | 1.000 | 0/5886 |
-| CpGIScan 200/50/0.6 | 6 847 | 1 816 706 | 0.041 | 0 | 0.765 | 0.993 | 0/6847 |
-| marceelrf/cpg `gardiner` | 6 907 | 2 524 693 | 0.073 | 0 | 0.851 | 0.795 | 0/6907 |
-| EMBOSS newcpgreport, window 200 | 2 022 | 823 073 | 0.044 | 151 | 0.348 | 0.997 | 1083/2022 |
-| marceelrf/cpg running sum ¹ | 1 177 | 881 372 | 0.000 | 0 | 0.260 | 0.695 | 0/1177 |
-| CpGcluster.pl | 3 056 | 737 409 | 1.000 | 0 | 0.292 | 0.933 | 0/3056 |
-| cpgisle `cpgcluster` | 3 056 | 737 409 | 1.000 | 0 | 0.292 | 0.933 | 0/3056 |
-| CpGProD (defaults) | 1 256 | 1 362 303 | 0.029 | 793 | 0.458 | 0.793 | 0/1256 ² |
-| CPGIFinder (defaults) | failed ³ | | | | | | |
-| CPGIFinder, input split at N runs | 1 444 | 935 386 | 0.519 | 0 | 0.264 | 0.665 | n/a |
+| method | tool | setting | islands | bp | ends CG | fail whole | covered | inside | GC wrong |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| GGF | cpgisle | `ggf` | 5 886 | 2 358 467 | 0.027 | 3 457 | 1.000 | 1.000 | 0/5886 |
+|  | CpGIScan | 200/50/0.6 | 6 847 | 1 816 706 | 0.041 | 0 | 0.765 | 0.993 | 0/6847 |
+|  | marceelrf/cpg | `gardiner` | 6 907 | 2 524 693 | 0.073 | 0 | 0.851 | 0.795 | 0/6907 |
+|  | EMBOSS | newcpgreport, window 200 | 2 022 | 823 073 | 0.044 | 151 | 0.348 | 0.996 | 1083/2022 |
+| UCSC running score | cpgisle | `ucsc` | 754 | 582 323 | 1.000 | 0 | 0.233 | 0.944 | 0/754 |
+|  | UCSC `cpg_lh` |  | 754 | 582 323 | 1.000 | 0 | 0.233 | 0.944 | 0/754 |
+| CpGcluster | cpgisle | `cpgcluster` | 3 056 | 737 409 | 1.000 | 0 | 0.292 | 0.933 | 0/3056 |
+|  | CpGcluster.pl |  | 3 056 | 737 409 | 1.000 | 0 | 0.292 | 0.933 | 0/3056 |
+| HMM | cpgisle | `hmm` | 1 687 | 1 345 814 | 0.212 | 0 | 0.295 | 0.517 | 0/1687 |
+|  | CPGIFinder | defaults | failed ³ | | | | | | |
+|  | CPGIFinder | input split at N runs | 1 444 | 935 386 | 0.519 | 0 | 0.264 | 0.665 | n/a |
+| own method | marceelrf/cpg | running sum ¹ | 1 177 | 881 372 | 0.000 | 0 | 0.260 | 0.695 | 0/1177 |
+|  | CpGProD |  | 1 256 | 1 362 303 | 0.029 | 793 | 0.458 | 0.793 | 0/1256 ² |
 
 1. `gardiner --algorithm runningsum`.
 2. Over A, C, G and T, as CpGProD documents (`basis: acgt` in
@@ -96,7 +98,7 @@ One item per column, in the order of the table.
   runs with the same thresholds miss part of it: marceelrf/cpg 0.851,
   CpGIScan 0.765, EMBOSS 0.348.
 - **inside.** cpgisle `ggf` calls nothing outside the GGF region (1.000).
-  CpGIScan (0.993) and EMBOSS (0.997) call almost nothing outside it;
+  CpGIScan (0.993) and EMBOSS (0.996) call almost nothing outside it;
   marceelrf/cpg calls 20.5% of its bases outside every qualifying window
   (0.795). With covered, this shows that the same thresholds give
   different islands (bp Jaccard with cpgisle `ggf`: CpGIScan 0.761,
@@ -160,37 +162,45 @@ The tests:
    calls only its edge (197 bp), `≥ 0.6` all of it (600 bp).
 3. Of two 300-bp blocks, 600 bp in all.
 
+### What the definitions give
+
+Not a tool: the answer the definitions themselves give, computed by the
+audit from each probe's sequence as the union of the 200-bp windows that
+meet the criteria. A tool that applies these criteria to 200-bp windows
+should report the same.
+
+| definition | ends | equality | length | gaps | N runs | edges | lowercase | short block | pieces |
+|---|---|---|---|---|---|---|---|---|---|
+| GGF (GC ≥ 50%, O/E > 0.6) | +155 | 197 | 150 | 300 | 100 | 0 | yes | 428 | 0 |
+| Takai–Jones (GC ≥ 55%, O/E ≥ 0.65) | +132 | 0 | 150 | 150 | 100 | 0 | yes | 366 | 0 |
+
 ### Results
 
-The first two rows are the definitions themselves: the union of the
-200-bp windows that pass the GGF criteria and the Takai–Jones thresholds,
-computed from the sequence, which is what a tool applying them to 200-bp
-windows should report.
+The tools grouped by the method they apply, in the order of
+`reports/tools.md` (cpgisle first in each group); a tool appears once per
+setting it was run with, its defaults unless a setting is named.
 
-| tool | ends | equality | length | gaps | N runs | edges | lowercase | short block | pieces |
-|---|---|---|---|---|---|---|---|---|---|
-| GGF definition | +155 | 197 | 150 | 300 | 100 | 0 | yes | 428 | 0 |
-| Takai–Jones definition | +132 | 0 | 150 | 150 | 100 | 0 | yes | 366 | 0 |
-| cpg_lh | −4 | 0 | 201 | 300 | 100 | 6 | yes | 0 | 0 |
-| cpgisle `ucsc` | −4 | 0 | 201 | 300 | 100 | 6 | yes | 0 | 0 |
-| cpgisle `ggf` | +155 | 197 | 150 | 300 | 100 | 0 | yes | 428 | 0 |
-| cpgisle `takai-jones` | +132 | 0 | 499 | 300 | 100 | 600 | yes | 0 | 0 |
-| CpGcluster.pl | −4 | 0 | 150 | none | none | 6 | yes | 115 | 2 |
-| cpgisle `cpgcluster` | −4 | 0 | 150 | none | none | 6 | yes | 115 | 2 |
-| cpgisle `hmm` | −2 | 0 | 150 | 50 | 1000 | 0 | yes | 118 | 0 |
-| CpGIScan 200/50/0.6 | +156 | 404 | 150 | 100 | 10 | 0 | yes | 429 | 4 |
-| marceelrf/cpg `gardiner` | +636 | 599 | 150 | 300 | 100 | 0 | yes | 458 | 6 |
-| marceelrf/cpg running sum | none | 0 | none | none | none | 301 | no island | 0 | 0 |
-| EMBOSS newcpgreport | +29 | 0 | 150 | 50 | 10 | 101 | yes | 0 | 0 |
-| EMBOSS newcpgreport, window 200 | +64 | 424 | 150 | 150 | 10 | 201 | yes | 260 | 0 |
-| EMBOSS newcpgseek | −4 | 118 | 150 | 300 | 10, 100 | 301 | yes | 115 | 2 |
-| CpGProD | +371 | 600 | 150 | 300 | 100 | 0 | yes | 0 | 0 |
-| CPGIFinder, input split at N runs | −4 | 0 | 150 | 50 | none | 0 | yes | 115 | 0 |
+| method | tool | setting | ends | equality | length | gaps | N runs | edges | lowercase | short block | pieces |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| GGF | cpgisle | `ggf` | +155 | 197 | 150 | 300 | 100 | 0 | yes | 428 | 0 |
+|  | CpGIScan | 200/50/0.6 | +156 | 404 | 150 | 100 | 10 | 0 | yes | 429 | 4 |
+|  | marceelrf/cpg | `gardiner` | +636 | 599 | 150 | 300 | 100 | 0 | yes | 458 | 6 |
+|  | EMBOSS | newcpgreport | +29 | 0 | 150 | 50 | 10 | 101 | yes | 0 | 0 |
+|  | EMBOSS | newcpgreport, window 200 | +64 | 424 | 150 | 150 | 10 | 201 | yes | 260 | 0 |
+| Takai–Jones | cpgisle | `takai-jones` | +132 | 0 | 499 | 300 | 100 | 600 | yes | 0 | 0 |
+| UCSC running score | cpgisle | `ucsc` | −4 | 0 | 201 | 300 | 100 | 6 | yes | 0 | 0 |
+|  | UCSC `cpg_lh` |  | −4 | 0 | 201 | 300 | 100 | 6 | yes | 0 | 0 |
+| CpGcluster | cpgisle | `cpgcluster` | −4 | 0 | 150 | none | none | 6 | yes | 115 | 2 |
+|  | CpGcluster.pl |  | −4 | 0 | 150 | none | none | 6 | yes | 115 | 2 |
+| HMM | cpgisle | `hmm` | −2 | 0 | 150 | 50 | 1000 | 0 | yes | 118 | 0 |
+|  | CPGIFinder | input split at N runs | −4 | 0 | 150 | 50 | none | 0 | yes | 115 | 0 |
+| own method | marceelrf/cpg | running sum | none | 0 | none | none | none | 301 | no island | 0 | 0 |
+|  | EMBOSS | newcpgseek | −4 | 118 | 150 | 300 | 10, 100 | 301 | yes | 115 | 2 |
+|  | CpGProD |  | +371 | 600 | 150 | 300 | 100 | 0 | yes | 0 | 0 |
 
-Tools with their defaults unless a setting is named. "none": never (no
-island, or never joined); "10, 100": joined across 10 and 100 N but not
-1. CPGIFinder with its defaults fails on p08 and p11 (N and lowercase
-bases).
+"none": never (no island, or never joined); "10, 100": joined across 10
+and 100 N but not 1. CPGIFinder with its defaults fails on p08 and p11
+(N and lowercase bases).
 
 ### Each test
 

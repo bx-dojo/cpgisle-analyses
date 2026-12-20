@@ -50,6 +50,11 @@ last merge `d3df9a7` on 2026-12-20, site rebuilt):
   tool rerun. Tried first and dropped the same day: a matrix of raw
   values with several numbers per cell, then a summary without a results
   table (2026-12-20);
+- Tool differences page: both tables grouped by method (columns method,
+  tool, setting; the methods in the order of `reports/tools.md`, cpgisle
+  first in each group; user decision 2026-12-20), cpgisle `hmm` added to
+  the chr21 table, and the probe definitions in their own table ("What
+  the definitions give"), not among the tools;
 - website: numbers with space-separated digit groups (`582 323`) are kept
   on one line (narrow no-break space, `keep_numbers_whole` in
   `scripts/site_pages.py`; the reports keep plain spaces).
@@ -280,6 +285,16 @@ rerun is merged, so the evidence for writing is complete.
    environment built from `envs/makecgi.yaml` in `.snakemake/conda/`.
    `envs/makecgi.yaml`, its lock file and `scripts/install_makecgi.sh`
    stay committed as the record of the install test.
+6. **Rounding twice in the audit values.** `scripts/audit_islands.py`
+   writes covered and inside with 4 decimals, and the pages show 3, so a
+   value ending in 5 at the fourth decimal can round the wrong way. Found
+   on 2026-12-20; the three such values on the pages were checked from
+   the exact base counts in `work/diff/*/norm/` and corrected: EMBOSS
+   window 200 inside on hg38 chr21 0.996 (shown as 0.997 since
+   2026-12-10), marceelrf/cpg covered on danRer11 chr21 0.842 (was
+   0.843), CpGProD inside on hg38 chr21 0.793 (correct). Proposed fix,
+   not yet asked: write 6 decimals in the audit and rerun only the audit
+   jobs (no tool reruns).
 
 ## Running things on this machine
 
