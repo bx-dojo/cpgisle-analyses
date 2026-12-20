@@ -1,88 +1,116 @@
-# Analysis 1 on mouse (mm39) and zebrafish (danRer11)
+# The hg38 comparisons repeated on mouse (mm39) and zebrafish (danRer11)
 
-The comparisons of the hg38 pages repeated on mouse (mm39, whole assembly
-and chr19) and zebrafish (danRer11, whole assembly and chr21), UCSC
-assemblies.
+The checks of the hg38 pages, repeated on two more genomes to see whether
+their results depend on the genome.
 
 ## cpgisle `ucsc` vs the UCSC tables, whole assemblies
 
-cpgisle `ucsc` against UCSC's own CpG island tables of each assembly:
-`--mask soft` (lowercase as N, the hard-masked sequence) against
-`cpgIslandExt`, `--mask none` against `cpgIslandExtUnmasked`.
+UCSC publishes two CpG island tables per assembly, both made with its own
+tool `cpg_lh`: `cpgIslandExt` on the repeat-masked sequence and
+`cpgIslandExtUnmasked` on the whole sequence. cpgisle `ucsc` is run on the
+same assemblies in the same two ways (`--mask soft`, lowercase read as N;
+`--mask none`), and every island is compared by its coordinates and its
+printed columns.
 
-| assembly | table | cpgisle | UCSC | identical coordinates | only in UCSC |
-|---|---|---:|---:|---:|---:|
-| hg38 | `cpgIslandExt` | 30 476 | 32 038 | 30 476 | 1 562 ¹ |
-| hg38 | `cpgIslandExtUnmasked` | 55 147 | 55 149 | 55 147 | 2 ² |
-| mm39 | `cpgIslandExt` | 15 965 | 15 965 | 15 965 | 0 |
-| mm39 | `cpgIslandExtUnmasked` | 23 793 | 23 794 | 23 793 | 1 ³ |
-| danRer11 | `cpgIslandExt` | 13 673 | 13 673 | 13 673 | 0 |
-| danRer11 | `cpgIslandExtUnmasked` | 53 471 | 53 471 | 53 471 | 0 |
+| assembly | table | cpgisle | UCSC | identical | only in UCSC | `gcNum` differs | `obsExp` differs |
+|---|---|---:|---:|---:|---:|---:|---:|
+| hg38 | masked | 30 476 | 32 038 | 30 476 | 1 562 ¹ | 2 205 | 4 |
+| hg38 | unmasked | 55 147 | 55 149 | 55 147 | 2 ² | 2 668 | 23 |
+| mm39 | masked | 15 965 | 15 965 | 15 965 | 0 | 652 | 7 |
+| mm39 | unmasked | 23 793 | 23 794 | 23 793 | 1 ³ | 833 | 7 |
+| danRer11 | masked | 13 673 | 13 673 | 13 673 | 0 | 95 | 3 |
+| danRer11 | unmasked | 53 471 | 53 471 | 53 471 | 0 | 2 665 | 22 |
+
+"identical": islands with the same coordinates in both. The last two
+columns count those identical islands on which a printed column differs;
+every other column agrees on all of them.
 
 1. 1 561 on sequences not in `hg38.fa.gz`, 1 with obs/exp exactly 3/5.
 2. Both with obs/exp exactly 3/5.
 3. With obs/exp exactly 3/5 (chr5:118 375 287–118 375 503).
 
-No island is reported by cpgisle only. The islands only in UCSC are the
-known `cpg_lh` behaviour at obs/exp = 0.6 (`ucsc-oe-single-precision`:
-the documented criterion is "> 0.6"). On identical islands all columns
-agree except `gcNum` (mm39 15 313 / 15 965 and 22 960 / 23 793; danRer11
-13 578 / 13 673 and 50 806 / 53 471; `ucsc-gcnum`) and `obsExp` in the
-last printed digit (7, 7, 3 and 22 islands). Results:
-`results/validation/{mm39,danRer11}_ucsc_genome.md`; every island on one
-side only is recounted from the sequence and explained in
-`results/validation/{hg38,mm39,danRer11}_ucsc_classified.tsv`
-(`scripts/validation/classify_ucsc.py`).
+No island is reported by cpgisle only. Every difference is UCSC's own
+arithmetic, as on hg38 (`reports/validation-hg38.md`):
+
+- **Islands only in UCSC** have obs/exp exactly 0.6, which `cpg_lh`
+  accepts although the documented criterion is "> 0.6"
+  (`ucsc-oe-single-precision`).
+- **`gcNum`** in the UCSC tables is not the C+G count of the island
+  (`ucsc-gcnum`).
+- **`obsExp`** differs in the last printed digit, from UCSC's
+  single-precision ratio.
+
+Every island on one side only is recounted from the sequence and
+explained in `results/validation/{hg38,mm39,danRer11}_ucsc_classified.tsv`.
+
+Code: `scripts/validation/ucsc.sh` (comparison),
+`scripts/validation/classify_ucsc.py` (recount). Results:
+`results/validation/{mm39,danRer11}_ucsc_genome.md`.
 
 In short: cpgisle reproduces UCSC's tables on mouse and zebrafish as on
 human; the few differences are UCSC's own rounding.
 
-## All tools on one chromosome per assembly
+## Every tool on one chromosome per assembly
 
-The comparison of `reports/diff-chr21.md` on mm39 chr19, the smallest
-mouse autosome, and danRer11 chr21, close in size to hg38 chr21 (46.7 Mb).
-Island counts, with hg38 chr21 for comparison:
+The comparison of the Tool differences page (`reports/diff-chr21.md`) on
+mm39 chr19, the smallest mouse autosome, and danRer11 chr21, close in size
+to hg38 chr21 (46.7 Mb), with hg38 chr21 for comparison. The tools are
+grouped by method as in `reports/tools.md`.
 
-| tool | hg38 chr21 | mm39 chr19 | danRer11 chr21 |
-|---|---:|---:|---:|
-| cpg_lh | 754 | 667 | 1 519 |
-| cpgisle `ucsc` | 754 | 667 | 1 519 |
-| cpgisle `ggf` | 5 886 | 5 177 | 12 380 |
-| cpgisle `takai-jones` | 365 | 491 | 403 |
-| cpgisle `cpgcluster` | 3 056 | 2 993 | 5 340 |
-| CpGcluster.pl | 3 056 | 2 993 | 5 340 |
-| cpgisle `hmm` | 1 687 | 1 035 | 1 197 |
-| CpGIScan 200/50/0.6 | 6 847 | 5 839 | 14 389 |
-| marceelrf/cpg `gardiner` | 6 907 | 6 133 | 14 870 |
-| EMBOSS newcpgreport, window 200 | 2 022 | 1 500 | 5 427 |
-| CpGProD (defaults) | 1 256 | 1 096 | 2 507 |
-| CPGIFinder (defaults) | failed ¹ | failed ¹ | failed ¹ |
-| CPGIFinder, input split at N runs | 1 444 | 974 | 1 576 |
+### Islands
+
+| method | tool | setting | hg38 chr21 | mm39 chr19 | danRer11 chr21 |
+|---|---|---|---:|---:|---:|
+| GGF | cpgisle | `ggf` | 5 886 | 5 177 | 12 380 |
+|  | CpGIScan | 200/50/0.6 | 6 847 | 5 839 | 14 389 |
+|  | marceelrf/cpg | `gardiner` | 6 907 | 6 133 | 14 870 |
+|  | EMBOSS | newcpgreport, window 200 | 2 022 | 1 500 | 5 427 |
+| Takai–Jones | cpgisle | `takai-jones` | 365 | 491 | 403 |
+| UCSC running score | cpgisle | `ucsc` | 754 | 667 | 1 519 |
+|  | UCSC `cpg_lh` |  | 754 | 667 | 1 519 |
+| CpGcluster | cpgisle | `cpgcluster` | 3 056 | 2 993 | 5 340 |
+|  | CpGcluster.pl |  | 3 056 | 2 993 | 5 340 |
+| HMM | cpgisle | `hmm` | 1 687 | 1 035 | 1 197 |
+|  | CPGIFinder | defaults | failed ¹ | failed ¹ | failed ¹ |
+|  | CPGIFinder | input split at N runs | 1 444 | 974 | 1 576 |
+| own method | marceelrf/cpg | running sum ² | 1 177 | 1 008 | 1 512 |
+|  | CpGProD |  | 1 256 | 1 096 | 2 507 |
 
 1. `KeyError: 'N'` (`cpgifinder-n-lowercase` in `docs/DEFECTS.md`).
+2. `gardiner --algorithm runningsum`.
 
-Agreement, with the measures of `reports/diff-chr21.md` ("Method of the
-audit"): the bp Jaccard of a pair of runs (1.000: the same bases), and
-covered and inside, the share of the GGF region a run calls and the share
-of its bases in that region.
+### Agreement
 
-| measure: tools | hg38 chr21 | mm39 chr19 | danRer11 chr21 |
-|---|---:|---:|---:|
-| Jaccard: cpgisle `ucsc`, `cpg_lh` | 1.000 | 1.000 | 1.000 |
-| Jaccard: cpgisle `cpgcluster`, CpGcluster.pl | 1.000 | 1.000 | 1.000 |
-| Jaccard: cpgisle `ggf`, CpGIScan 200/50/0.6 | 0.761 | 0.785 | 0.779 |
-| Jaccard: cpgisle `ggf`, marceelrf/cpg `gardiner` | 0.698 | 0.673 | 0.772 |
-| Jaccard: cpgisle `ggf`, EMBOSS window 200 | 0.347 | 0.334 | 0.411 |
-| Jaccard: `cpg_lh`, marceelrf/cpg running sum | 0.249 | 0.310 | 0.181 |
-| Jaccard: cpgisle `hmm`, CPGIFinder split | 0.674 | 0.837 | 0.828 |
-| covered: CpGIScan 200/50/0.6 | 0.765 | 0.788 | 0.782 |
-| covered: marceelrf/cpg `gardiner` | 0.851 | 0.868 | 0.842 |
-| covered: EMBOSS window 200 | 0.348 | 0.335 | 0.416 |
-| inside: marceelrf/cpg `gardiner` | 0.795 | 0.750 | 0.902 |
+The measures of the audit (Tool differences page, "Method of the
+audit"): Jaccard is the bases two runs both call divided by the bases
+either calls (1.000: the same bases); covered is the share of the GGF
+region a run calls, inside the share of its bases in that region; ends
+CG is the share of islands that end with CG; GC wrong counts islands with
+a wrong printed GC.
 
-Tables: `results/diff/{mm39_chr19,danRer11_chr21}/summary.md` (generated,
-same columns and audit as `reports/diff-chr21.md`) and
-`results/diff/*/jaccard.tsv`.
+| method | tool | measure | hg38 chr21 | mm39 chr19 | danRer11 chr21 |
+|---|---|---|---:|---:|---:|
+| GGF | cpgisle `ggf` | covered | 1.000 | 1.000 | 1.000 |
+|  |  | inside | 1.000 | 1.000 | 1.000 |
+|  | CpGIScan 200/50/0.6 | Jaccard with cpgisle `ggf` | 0.761 | 0.785 | 0.779 |
+|  |  | covered | 0.765 | 0.788 | 0.782 |
+|  |  | inside | 0.993 | 0.995 | 0.996 |
+|  |  | ends CG | 0.041 | 0.044 | 0.039 |
+|  | marceelrf/cpg `gardiner` | Jaccard with cpgisle `ggf` | 0.698 | 0.673 | 0.772 |
+|  |  | covered | 0.851 | 0.868 | 0.842 |
+|  |  | inside | 0.795 | 0.750 | 0.902 |
+|  | EMBOSS window 200 | Jaccard with cpgisle `ggf` | 0.347 | 0.334 | 0.411 |
+|  |  | covered | 0.348 | 0.335 | 0.416 |
+|  |  | inside | 0.996 | 0.994 | 0.975 |
+|  |  | GC wrong | 1083/2022 | 795/1500 | 2627/5427 |
+| UCSC running score | UCSC `cpg_lh` | Jaccard with cpgisle `ucsc` | 1.000 | 1.000 | 1.000 |
+| CpGcluster | CpGcluster.pl | Jaccard with cpgisle `cpgcluster` | 1.000 | 1.000 | 1.000 |
+| HMM | CPGIFinder split | Jaccard with cpgisle `hmm` | 0.674 | 0.837 | 0.828 |
+| own method | marceelrf/cpg running sum | Jaccard with `cpg_lh` | 0.249 | 0.310 | 0.181 |
+|  |  | ends CG | 0.000 | 0.000 | 0.000 |
+
+Full tables, with every tool, setting and measure and the Jaccard index of
+every pair: `results/diff/{hg38_chr21,mm39_chr19,danRer11_chr21}/summary.md`.
 
 ### What the tables show
 
@@ -93,68 +121,71 @@ One item per measure, in the order of the tables.
   about twice as many islands as on hg38 chr21 of the same size (GGF
   12 380 vs 5 886; UCSC 1 519 vs 754), while Takai–Jones, the stricter
   definition, reports about the same number (403 vs 365). Counts alone do
-  not say which islands are real; that is the question of analysis 2
-  (`reports/refsets.md`). CPGIFinder with its defaults fails on every
-  chromosome at the first N (`cpgifinder-n-lowercase`).
-- **Jaccard, original and reimplementation.** 1.000 on all three: cpgisle
-  `ucsc` and `cpg_lh`, and cpgisle `cpgcluster` and CpGcluster.pl, report
-  identical coordinates (checked with `cmp` on the normalised outputs).
-- **Jaccard, cpgisle `ggf` and the other GGF-threshold tools.** About the
-  same on all three chromosomes: CpGIScan 0.76–0.79, marceelrf/cpg
-  0.67–0.77, EMBOSS 0.33–0.41. The differences among these tools do not
-  depend on the genome.
-- **Jaccard, `cpg_lh` and the marceelrf/cpg running sum.** 0.18–0.31, and
-  as on hg38 no running-sum island ends with a CpG: it is not the UCSC
+  not say which islands are real; that is the question of the Reference
+  sets page (`reports/refsets.md`). CPGIFinder with its defaults fails on
+  every chromosome at the first N (`cpgifinder-n-lowercase`).
+- **Jaccard.** The originals and their reimplementations call the same
+  bases on all three chromosomes (1.000; identical coordinates, checked
+  with `cmp` on the normalised outputs). The other GGF-threshold tools
+  differ from cpgisle `ggf` by about as much on every genome (CpGIScan
+  0.76–0.79, marceelrf/cpg 0.67–0.77, EMBOSS 0.33–0.41). The two HMM
+  detectors overlap by 0.67–0.84, with different parameters. The
+  marceelrf/cpg running sum overlaps `cpg_lh` by 0.18–0.31 only.
+- **covered.** cpgisle `ggf` calls all of the GGF region; CpGIScan calls
+  76–79% of it, marceelrf/cpg 84–87%, EMBOSS 33–42%.
+- **inside.** cpgisle `ggf` calls nothing outside the GGF region; CpGIScan
+  and EMBOSS almost nothing (0.975–0.996); marceelrf/cpg calls 10–25% of
+  its bases outside every qualifying window.
+- **ends CG.** As on hg38, about 4% of CpGIScan's islands end with a CpG,
+  and no running-sum island of marceelrf/cpg does: it is not the UCSC
   procedure (`marceelrf-runningsum`).
-- **Jaccard, cpgisle `hmm` and CPGIFinder.** 0.67–0.84: two HMM detectors
-  with different parameters.
-- **covered.** cpgisle `ggf` again calls all of the GGF region (1.000, full
-  tables); CpGIScan calls 76–79% of it on all three chromosomes,
-  marceelrf/cpg 84–87%, EMBOSS 33–42%.
-- **inside.** cpgisle `ggf` again calls nothing outside it (1.000);
-  marceelrf/cpg calls 10–25% of its bases outside every qualifying window.
+- **GC wrong.** EMBOSS prints wrong GC values on about half of its islands
+  on every chromosome: it leaves the island's first base out
+  (`emboss-first-base`).
 
 ### Other checks on these chromosomes
 
 Results that are not in the tables above.
 
-- **EMBOSS printed values.** newcpgreport prints wrong GC values for
-  795 / 1 500 (mm39) and 2 627 / 5 427 (danRer11) islands
-  (`emboss-first-base`).
 - **EMBOSS at N runs.** cpgplot and newcpgreport agree on mm39 chr19 but
   not on danRer11 chr21 (3 000 vs 3 002 islands with defaults); every
   difference lies within 150 bp of an N run (`emboss-cpgplot-nrun`).
-- **CpGIScan island ends.** About 4% of its islands end with a CpG, as on
-  hg38.
 - **CpGProD's inclusive thresholds hold.** GC ≥ 0.5, o/e ≥ 0.6 and
   length ≥ 500 reproduce 1 096 of 1 096 islands on mm39 chr19 and 2 506
   of 2 507 on danRer11 chr21; the documented strict reading reproduces 548
   and 147 (`results/cpgprod/*_definition.tsv`, `cpgprod-thresholds`).
 
+Code: `scripts/normalize_output.py` (conversion) and
+`scripts/audit_islands.py` (audit), as on the Tool differences page.
+
 In short: the results of hg38 chr21 hold on mouse and zebrafish.
 
 ## CpGcluster.pl vs cpgisle on every sequence
 
-CpGcluster.pl and cpgisle `cpgcluster` on every sequence of the three
-whole assemblies (p = 50, p-value cut-off 1E-5, uppercased).
+CpGcluster joins neighbouring CpGs into clusters when their distance is
+below a threshold, which it sets for each sequence from the distances
+between consecutive CpGs (by default their median). CpGcluster.pl and
+cpgisle `cpgcluster` are compared on every sequence of the three whole
+assemblies (p = 50, p-value cut-off 1E-5, uppercased).
 
-| assembly | sequences | CpGcluster.pl | cpgisle | identical | thresholds differ (primary) | sequences with a differing cluster |
+| assembly | sequences | CpGcluster.pl | cpgisle | identical | threshold differs ¹ | cluster differs ² |
 |---|---:|---:|---:|---:|---:|---:|
-| hg38 | 455 | 208 087 | 208 087 | 208 079 | 102 (0) | 8 |
-| mm39 | 61 | 123 643 | 123 643 | 123 642 | 16 (1) ¹ | 1 |
-| danRer11 | 1 923 | 189 927 | 189 927 | 189 775 | 350 (0) | 77 |
+| hg38 | 455 | 208 087 | 208 087 | 208 079 | 102 | 8 |
+| mm39 | 61 | 123 643 | 123 643 | 123 642 | 16 | 1 |
+| danRer11 | 1 923 | 189 927 | 189 927 | 189 775 | 350 | 77 |
 
-1. chrM, with no effect on its clusters.
+The middle columns count clusters; the last two count sequences.
 
-The thresholds compared are the script's inferred threshold and cpgisle's
-interpolated median, which leaves out the distances across N runs. Every
-sequence with a differing cluster is one on which the two thresholds
-differ, and the inferred rule of the script accounts for all 521 657 of
-its clusters on the three assemblies. Results:
-`results/cpgcluster/{asm}_per_sequence.tsv`, thresholds in
-`{asm}_thresholds.tsv`, check of the inferred threshold rule in
-`{asm}_rule_check.tsv` (`scripts/cpgcluster_genome.py`,
-`scripts/cpgcluster_rule.py`).
+1. Sequences on which the script's threshold and cpgisle's differ. Of
+   these, one is a primary chromosome: mm39 chrM, with no effect on its
+   clusters.
+2. Sequences with at least one cluster that differs.
+
+The thresholds compared are the script's, inferred from its output, and
+cpgisle's interpolated median, which leaves out the distances across N
+runs. Every sequence with a differing cluster is one on which the two
+thresholds differ, and the inferred rule of the script accounts for all
+521 657 of its clusters on the three assemblies.
 
 **Found on danRer11: N runs change the script's threshold**
 (`cpgcluster-n-runs` in `docs/DEFECTS.md`). chr9 has 699 N runs (mostly
@@ -172,6 +203,11 @@ median on chr9 is 24, and both tools report the same 6 453 clusters. On
 every sequence that differs, the script's threshold differs from cpgisle's
 median by the script's index rule (`cpgcluster-median`; cpgisle keeps
 the median, decided the same day).
+
+Code: `scripts/cpgcluster_genome.py` (comparison),
+`scripts/cpgcluster_rule.py` (threshold rule). Results:
+`results/cpgcluster/{asm}_per_sequence.tsv`, thresholds in
+`{asm}_thresholds.tsv`, rule check in `{asm}_rule_check.tsv`.
 
 In short: the two agree on more than 99.9% of the clusters; every
 difference comes from how the threshold is computed.
@@ -197,7 +233,7 @@ Date: 2026-12-17. Branch `analysis/setup`. Tools as pinned in
 same 22 runs as on hg38 (`config/runs.yaml`). Machine: Intel Core Ultra 7
 255H, 16 logical cores, 30 GB RAM, Linux 7.0.0. No timings in this report.
 This extends `reports/diff-chr21.md` and `reports/validation-hg38.md` to
-the other two assemblies of analysis 1 (decision 2026-12-10).
+mouse and zebrafish (decision 2026-12-10).
 
 | input | source | check |
 |---|---|---|
