@@ -5,56 +5,115 @@ faster tools, on the whole human genome, and how cpgisle scales with threads.
 
 ## Method
 
-How the timings were taken, the same way for every tool.
+Each run is a tool's command timed with hyperfine, the same way for every
+tool: first one warm-up run, then several timed runs, each without a shell
+around the command (`-N`). The tables report:
 
-- One job at a time: every benchmark job claims all 16 cores, so Snakemake
-  runs them one after another. The machine was otherwise idle (the user was
-  asked not to use it), with sleep blocked.
-- hyperfine without a shell (`-N`): 1 warm-up run and 5 timed runs; runs that
-  take about a minute or more (marceelrf/cpg, EMBOSS, CpGcluster.pl) 1 + 3;
-  CPGIFinder 0 + 3 (21 min a run); cpgisle at 1 thread on the whole assembly
-  1 + 3. Caches are warm: the warm-up run, and for CPGIFinder the earlier
-  jobs, leave the input in the page cache.
-- Wall time: median and range of the timed runs. CPU time: user + system,
-  median. Peak RSS: GNU time `%M` on every run (largest value reported),
-  next to hyperfine's own median; they agree.
-- The tool's output file is deleted before every run (CpGProD keeps an
-  existing file and exits without computing; `docs/TOOLS.md`). Every chr21
-  benchmark output equals the output of the same run in `work/diff/`
-  (`cmp`), apart from the date line in the EMBOSS `cpgplot` and `cpgreport`
-  headers.
-- Inputs: `work/inputs/hg38_chr21.fa` (uppercased, 46.7 Mb) and
-  `work/inputs/hg38_genome.fa` (the whole assembly uppercased, 455
-  sequences, 3.1 Gb), each with a samtools `.fai`, which lets cpgisle read
-  the sequences in parallel. The same files for every tool. Thread scaling:
-  the soft-masked `hg38.fa` (+ `.fai`) and the UCSC `hg38.fa.gz`.
-- `-t` is the thread count given to the tool. Only cpgisle and marceelrf/cpg
-  take one; the others are listed with `-t 1`. CpGIScan uses several
-  threads by itself (CPU time above wall time).
+| column | measure |
+|---|---|
+| runs | number of timed runs ¹ |
+| wall (s) | median wall-clock time of the timed runs |
+| range (s) | shortest and longest wall time |
+| CPU (s) | median CPU time (user + system) |
+| RSS (MiB) | peak memory (resident set size), the largest of all runs ² |
+
+1. The repetitions of each tool are under [Parameters](#parameters).
+2. GNU time `%M` on every run, warm-up included. hyperfine's own median
+   agrees (full tables).
+
+The conditions are the same for every run:
+
+- **One job at a time.** Every benchmark job claims all 16 cores, so
+  Snakemake runs them one after another. The machine was otherwise idle
+  (the user was asked not to use it), with sleep blocked.
+- **Warm caches.** The warm-up run (for CPGIFinder, the earlier jobs)
+  leaves the input in the page cache.
+- **A fresh output file.** The tool's output file is deleted before every
+  run: CpGProD keeps an existing file and exits without computing
+  (`docs/TOOLS.md`).
+- **The same output as the analyses.** Every chr21 benchmark output equals
+  the output of the same run on the Tool differences page
+  (`reports/diff-chr21.md`; `cmp`), apart from the date line in the EMBOSS
+  `cpgplot` and `cpgreport` headers.
+
+Code: `scripts/bench/run.sh` (one run), `scripts/bench/scaling.sh`
+(thread scaling) and `scripts/bench/table.py` (tables).
+
+## Input
+
+The same files for every tool:
+
+| input | file | size | used for |
+|---|---|---|---|
+| chr21 | `work/inputs/hg38_chr21.fa`, uppercased | 46.7 Mb | every tool |
+| whole hg38 | `work/inputs/hg38_genome.fa`, uppercased | 3.1 Gb, 455 sequences | the tools that finish in minutes |
+| `hg38.fa` | `work/inputs/hg38_genome_soft.fa`, the UCSC `hg38.fa.gz` decompressed (soft-masked) | 3.1 Gb | cpgisle thread scaling |
+| `hg38.fa.gz` | `data/hg38/genome.fa.gz`, the UCSC file itself | the same, gzip-compressed | cpgisle thread scaling |
+
+The three plain FASTA files each have a samtools index (`.fai`), which lets
+cpgisle read the sequences in parallel. A gzip file has no index and can
+only be read from start to end.
+
+## Parameters
+
+**Commands.** The runs of the Tool differences page, with the commands in
+`config/runs.yaml`: each tool with its defaults and, where they differ,
+with thresholds matched to the published method. The setting column of the
+tables names them as on that page.
+
+**Threads.** `-t` is the thread count given to the tool. Only cpgisle and
+marceelrf/cpg take one: cpgisle runs at 1 and at 16 threads, marceelrf/cpg
+at 16. The other tools have no thread option (blank `-t`); CpGIScan uses
+several threads by itself (CPU time above wall time).
+
+**Repetitions** (`bench` in `config/config.yaml`):
+
+| runs | warm-up | timed |
+|---|---:|---:|
+| most runs | 1 | 5 |
+| marceelrf/cpg, EMBOSS and CpGcluster.pl ¹ | 1 | 3 |
+| CPGIFinder (21 min a run) | 0 | 3 |
+| cpgisle at 1 thread on whole hg38 | 1 | 3 |
+
+1. Every run of these tools, although some take under a second; their
+   slowest runs take 21–67 s.
 
 ## chr21 (46.7 Mb)
 
-Every run on one chromosome.
+Every run on one chromosome, grouped by method as in `reports/tools.md`.
+Full table: `results/bench/hg38_chr21.md`.
 
-| run | timed runs | wall time median (s) | range (s) | CPU time median (s) | peak RSS (MiB) |
-|---|---:|---:|---:|---:|---:|
-| cpgisle `ucsc` -t 1 / -t 16 | 5 | 0.27 / 0.11 | 0.27–0.28 / 0.10–0.13 | 0.27 / 0.41 | 50 / 53 |
-| cpgisle `ggf` -t 1 / -t 16 | 5 | 0.67 / 0.27 | 0.66–0.68 / 0.25–0.30 | 0.67 / 1.00 | 51 / 53 |
-| cpgisle `takai-jones` -t 1 / -t 16 | 5 | 0.46 / 0.17 | 0.45–0.48 / 0.16–0.21 | 0.46 / 0.65 | 51 / 53 |
-| cpgisle `cpgcluster` -t 1 / -t 16 | 5 | 0.27 / 0.11 | 0.27–0.27 / 0.10–0.14 | 0.27 / 0.39 | 56 / 58 |
-| cpgisle `hmm` -t 1 / -t 16 | 5 | 0.66 / 0.48 | 0.65–0.67 / 0.46–0.55 | 0.65 / 0.81 | 58 / 58 |
-| UCSC cpg_lh | 5 | 0.69 | 0.65–0.70 | 0.69 | 65 |
-| CpGIScan, defaults / GGF thresholds | 5 | 1.76 / 1.77 | 1.75–1.77 / 1.76–1.79 | 1.75 / 1.77 | 68 / 67 |
-| marceelrf/cpg `gardiner` -t 16 | 3 | 61.04 | 60.97–61.08 | 61.00 | 93 |
-| marceelrf/cpg `takai` -t 16 | 3 | 67.05 | 66.89–67.41 | 67.02 | 92 |
-| marceelrf/cpg `gardiner --algorithm runningsum` -t 16 | 3 | 0.42 | 0.41–0.44 | 0.43 | 92 |
-| EMBOSS newcpgreport, defaults / GGF thresholds | 3 | 26.55 / 44.19 | 26.35–26.96 / 43.90–44.50 | 26.53 / 44.15 | 735 / 735 |
-| EMBOSS cpgplot, defaults / GGF thresholds | 3 | 32.14 / 52.13 | 31.54–32.23 / 52.10–52.23 | 32.11 / 52.06 | 1,983 / 1,983 |
-| EMBOSS cpgreport | 3 | 2.16 | 2.15–2.18 | 2.15 | 363 |
-| EMBOSS newcpgseek | 3 | 0.73 | 0.73–0.75 | 0.73 | 201 |
-| CpGcluster.pl | 3 | 21.29 | 21.27–21.33 | 21.27 | 550 |
-| CpGProD | 5 | 8.67 | 8.64–8.70 | 8.67 | 47 |
-| CPGIFinder (split at N runs) | 3 | 1,253.99 | 1,220.41–1,287.13 | 1,254.05 | 2,837 |
+| method | tool | setting | -t | runs | wall (s) | range (s) | CPU (s) | RSS (MiB) |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| GGF | cpgisle | `ggf` | 1 | 5 | 0.67 | 0.66–0.68 | 0.67 | 51 |
+|  | cpgisle | `ggf` | 16 | 5 | 0.27 | 0.25–0.30 | 1.00 | 53 |
+|  | CpGIScan | 200/50/0.6 |  | 5 | 1.77 | 1.76–1.79 | 1.77 | 67 |
+|  | marceelrf/cpg | `gardiner` | 16 | 3 | 61.04 | 60.97–61.08 | 61.00 | 93 |
+|  | EMBOSS | newcpgreport, defaults |  | 3 | 26.55 | 26.35–26.96 | 26.53 | 735 |
+|  | EMBOSS | newcpgreport, window 200 |  | 3 | 44.19 | 43.90–44.50 | 44.15 | 735 |
+|  | EMBOSS | cpgplot, defaults |  | 3 | 32.14 | 31.54–32.23 | 32.11 | 1 983 |
+|  | EMBOSS | cpgplot, window 200 |  | 3 | 52.13 | 52.10–52.23 | 52.06 | 1 983 |
+| Takai–Jones | cpgisle | `takai-jones` | 1 | 5 | 0.46 | 0.45–0.48 | 0.46 | 51 |
+|  | cpgisle | `takai-jones` | 16 | 5 | 0.17 | 0.16–0.21 | 0.65 | 53 |
+|  | CpGIScan | 500/55/0.65 (defaults) |  | 5 | 1.76 | 1.75–1.77 | 1.75 | 68 |
+|  | marceelrf/cpg | `--criteria takai` | 16 | 3 | 67.05 | 66.89–67.41 | 67.02 | 92 |
+| UCSC running score | cpgisle | `ucsc` | 1 | 5 | 0.27 | 0.27–0.28 | 0.27 | 50 |
+|  | cpgisle | `ucsc` | 16 | 5 | 0.11 | 0.10–0.13 | 0.41 | 53 |
+|  | UCSC `cpg_lh` |  |  | 5 | 0.69 | 0.65–0.70 | 0.69 | 65 |
+| CpGcluster | cpgisle | `cpgcluster` | 1 | 5 | 0.27 | 0.27–0.27 | 0.27 | 56 |
+|  | cpgisle | `cpgcluster` | 16 | 5 | 0.11 | 0.10–0.14 | 0.39 | 58 |
+|  | CpGcluster.pl |  |  | 3 | 21.29 | 21.27–21.33 | 21.27 | 550 |
+| HMM | cpgisle | `hmm` | 1 | 5 | 0.66 | 0.65–0.67 | 0.65 | 58 |
+|  | cpgisle | `hmm` | 16 | 5 | 0.48 | 0.46–0.55 | 0.81 | 58 |
+|  | CPGIFinder | input split at N runs ¹ |  | 3 | 1 253.99 | 1 220.41–1 287.13 | 1 254.05 | 2 837 |
+| own method | marceelrf/cpg | running sum ² | 16 | 3 | 0.42 | 0.41–0.44 | 0.43 | 92 |
+|  | EMBOSS | cpgreport |  | 3 | 2.16 | 2.15–2.18 | 2.15 | 363 |
+|  | EMBOSS | newcpgseek |  | 3 | 0.73 | 0.73–0.75 | 0.73 | 201 |
+|  | CpGProD |  |  | 5 | 8.67 | 8.64–8.70 | 8.67 | 47 |
+
+1. With its defaults CPGIFinder fails on chr21 (`cpgifinder-n-lowercase`
+   in `docs/DEFECTS.md`), so it gets the input split at N runs.
+2. `gardiner --algorithm runningsum`.
 
 The cpgisle `ggf --reevaluate` run is in the full table; it times the same
 as `ggf`. marceelrf/cpg uses one core on this single-sequence input although
@@ -63,59 +122,89 @@ it is given 16 threads (CPU time equals wall time).
 In short: cpgisle finishes every method in under a second; the other tools
 take from under a second to 21 minutes.
 
-## Whole hg38 (3.1 Gb, uppercased)
+## Whole hg38 (3.1 Gb)
 
 The tools that finish in minutes. The others were not run on the whole
 assembly in this benchmark: at their chr21 rates they would take about 25 min
 (CpGcluster.pl) to over an hour (marceelrf/cpg) per run. CPGIFinder has a
-single whole-genome run (about 27 h of CPU time, `docs/TOOLS.md`).
+single whole-genome run (about 27 h of CPU time, `docs/TOOLS.md`). Full
+table, with the cpgisle `ggf --reevaluate` run: `results/bench/hg38_genome.md`.
 
-| run | timed runs | wall time median (s) | range (s) | CPU time median (s) | peak RSS (MiB) |
-|---|---:|---:|---:|---:|---:|
-| cpgisle `ucsc` -t 1 / -t 16 | 3 / 5 | 15.24 / 1.45 | 15.23–15.50 / 1.41–1.50 | 15.27 / 19.98 | 244 / 2,342 |
-| cpgisle `ggf` -t 1 / -t 16 | 3 / 5 | 42.96 / 4.32 | 42.92–43.05 / 4.18–4.50 | 43.12 / 59.59 | 249 / 2,462 |
-| cpgisle `takai-jones` -t 1 / -t 16 | 3 / 5 | 28.72 / 2.50 | 28.69–28.76 / 2.47–2.56 | 28.72 / 37.19 | 244 / 2,459 |
-| cpgisle `cpgcluster` -t 1 / -t 16 | 3 / 5 | 14.46 / 1.78 | 14.42–14.46 / 1.75–1.81 | 14.56 / 18.52 | 276 / 2,432 |
-| cpgisle `hmm` -t 1 / -t 16 | 3 / 5 | 44.08 / 4.16 | 44.04–44.14 / 3.95–4.54 | 44.12 / 52.58 | 292 / 2,636 |
-| UCSC cpg_lh | 5 | 42.06 | 42.01–42.12 | 42.02 | 3,176 |
-| CpGIScan, defaults / GGF thresholds | 5 | 16.01 / 17.77 | 15.96–16.08 / 16.60–18.08 | 139.13 / 140.83 | 2,225 / 2,465 |
+| method | tool | setting | -t | runs | wall (s) | range (s) | CPU (s) | RSS (MiB) |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| GGF | cpgisle | `ggf` | 1 | 3 | 42.96 | 42.92–43.05 | 43.12 | 249 |
+|  | cpgisle | `ggf` | 16 | 5 | 4.32 | 4.18–4.50 | 59.59 | 2 462 |
+|  | CpGIScan | 200/50/0.6 |  | 5 | 17.77 | 16.60–18.08 | 140.83 | 2 465 |
+| Takai–Jones | cpgisle | `takai-jones` | 1 | 3 | 28.72 | 28.69–28.76 | 28.72 | 244 |
+|  | cpgisle | `takai-jones` | 16 | 5 | 2.50 | 2.47–2.56 | 37.19 | 2 459 |
+|  | CpGIScan | 500/55/0.65 (defaults) |  | 5 | 16.01 | 15.96–16.08 | 139.13 | 2 225 |
+| UCSC running score | cpgisle | `ucsc` | 1 | 3 | 15.24 | 15.23–15.50 | 15.27 | 244 |
+|  | cpgisle | `ucsc` | 16 | 5 | 1.45 | 1.41–1.50 | 19.98 | 2 342 |
+|  | UCSC `cpg_lh` |  |  | 5 | 42.06 | 42.01–42.12 | 42.02 | 3 176 |
+| CpGcluster | cpgisle | `cpgcluster` | 1 | 3 | 14.46 | 14.42–14.46 | 14.56 | 276 |
+|  | cpgisle | `cpgcluster` | 16 | 5 | 1.78 | 1.75–1.81 | 18.52 | 2 432 |
+| HMM | cpgisle | `hmm` | 1 | 3 | 44.08 | 44.04–44.14 | 44.12 | 292 |
+|  | cpgisle | `hmm` | 16 | 5 | 4.16 | 3.95–4.54 | 52.58 | 2 636 |
+
+In short: on the whole assembly cpgisle takes 1.45–4.32 s per method at 16
+threads, against 42.06 s for `cpg_lh` and 16–18 s for CpGIScan.
 
 ## cpgisle `detect ucsc` thread scaling (hg38)
 
-cpgisle `ucsc` on the whole genome with 1 to 16 threads.
+cpgisle `ucsc` on the whole genome with 1 to 16 threads, from the two
+inputs `hg38.fa` (with its `.fai`) and `hg38.fa.gz` ([Input](#input)). The
+speed-up is the wall time at 1 thread divided by the wall time at `-t`
+threads. Full table: `results/bench/hg38_scaling.md`.
 
-| threads | `hg38.fa` + `.fai` (s) | speed-up | peak RSS (MiB) | `hg38.fa.gz` (s) | speed-up | peak RSS (MiB) |
-|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 15.28 (15.11–15.30) | 1.0× | 244 | 14.74 (14.67–14.76) | 1.0× | 657 |
-| 2 | 7.61 (7.59–7.69) | 2.0× | 475 | 12.90 (12.87–12.91) | 1.1× | 657 |
-| 4 | 3.83 (3.82–3.87) | 4.0× | 848 | 12.04 (11.98–12.05) | 1.2× | 657 |
-| 8 | 2.10 (2.08–2.11) | 7.3× | 1,488 | 11.92 (11.90–11.96) | 1.2× | 663 |
-| 16 | 1.34 (1.30–1.35) | 11.4× | 2,266 | 11.89 (11.85–11.96) | 1.2× | 685 |
+| input | -t | runs | wall (s) | range (s) | speed-up | RSS (MiB) |
+|---|---:|---:|---:|---:|---:|---:|
+| `hg38.fa` + `.fai` | 1 | 5 | 15.28 | 15.11–15.30 | 1.0× | 244 |
+|  | 2 | 5 | 7.61 | 7.59–7.69 | 2.0× | 475 |
+|  | 4 | 5 | 3.83 | 3.82–3.87 | 4.0× | 848 |
+|  | 8 | 5 | 2.10 | 2.08–2.11 | 7.3× | 1 488 |
+|  | 16 | 5 | 1.34 | 1.30–1.35 | 11.4× | 2 266 |
+| `hg38.fa.gz` | 1 | 5 | 14.74 | 14.67–14.76 | 1.0× | 657 |
+|  | 2 | 5 | 12.90 | 12.87–12.91 | 1.1× | 657 |
+|  | 4 | 5 | 12.04 | 11.98–12.05 | 1.2× | 657 |
+|  | 8 | 5 | 11.92 | 11.90–11.96 | 1.2× | 663 |
+|  | 16 | 5 | 11.89 | 11.85–11.96 | 1.2× | 685 |
 
-5 timed runs each. The output (55,147 islands, `-f tsv`) is byte-identical
-at every thread count. A gzip file can only be decompressed in sequence, so
-that input is bound by the reader beyond 2 threads.
+The output (55 147 islands, `-f tsv`) is byte-identical at every thread
+count. The gzip input is bound by the reader beyond 2 threads, because it
+can only be decompressed in sequence.
 
 In short: with an index (`.fai`) cpgisle runs 11× faster on 16 threads;
 a gzip file gives little speed-up.
 
-## Reading
+## cpgisle against the original tools
 
-The speed-ups of cpgisle over the original tools. Same method, original tool vs cpgisle (median wall times above):
+The speed-up is the original tool's median wall time divided by cpgisle's,
+for the two methods that have an original tool, UCSC `cpg_lh` and
+CpGcluster.pl (from the tables above).
 
-| method | original tool | cpgisle -t 1 | ratio | cpgisle -t 16 | ratio |
-|---|---|---:|---:|---:|---:|
-| UCSC running score, chr21 | cpg_lh 0.69 s | 0.27 s | 2.6× | 0.11 s | 6.3× |
-| UCSC running score, hg38 | cpg_lh 42.06 s, 3,176 MiB | 15.24 s, 244 MiB | 2.8× | 1.45 s | 29× |
-| CpGcluster, chr21 | CpGcluster.pl 21.29 s, 550 MiB | 0.27 s, 56 MiB | 79× | 0.11 s | 194× |
+| method | input | original tool | original (s) | cpgisle -t 1 (s) | speed-up | cpgisle -t 16 (s) | speed-up |
+|---|---|---|---:|---:|---:|---:|---:|
+| UCSC running score | chr21 | `cpg_lh` | 0.69 | 0.27 | 2.6× | 0.11 | 6.3× |
+|  | whole hg38 | `cpg_lh` | 42.06 | 15.24 | 2.8× | 1.45 | 29× |
+| CpGcluster | chr21 | CpGcluster.pl | 21.29 | 0.27 | 79× | 0.11 | 194× |
 
-Related tools that compute something different (see `reports/diff-chr21.md`),
-so the ratios compare run times, not the same work: on chr21 cpgisle
-`takai-jones` at 1 thread (0.46 s) against marceelrf/cpg `takai` (67.05 s,
-146×) and CpGIScan (1.76 s, 3.8×); cpgisle `ggf` (0.67 s) against EMBOSS
-newcpgreport with GGF thresholds (44.19 s, 66×) and marceelrf/cpg
-`gardiner` (61.04 s, 91×); cpgisle `hmm` (0.66 s) against CPGIFinder, an
-8-state HMM with other parameters (1,254 s, about 1,900×).
+Memory at 1 thread: on whole hg38, cpgisle `ucsc` peaks at 244 MiB and
+`cpg_lh` at 3 176 MiB; on chr21, cpgisle `cpgcluster` at 56 MiB and
+CpGcluster.pl at 550 MiB.
+
+The other tools compute something different from cpgisle
+(`reports/diff-chr21.md`), so these ratios compare run times, not the same
+work (chr21, cpgisle at 1 thread):
+
+| method | tool | setting | tool (s) | cpgisle (s) | ratio |
+|---|---|---|---:|---:|---:|
+| GGF | marceelrf/cpg | `gardiner` | 61.04 | 0.67 | 91× |
+|  | EMBOSS | newcpgreport, window 200 | 44.19 | 0.67 | 66× |
+| Takai–Jones | CpGIScan | 500/55/0.65 (defaults) | 1.76 | 0.46 | 3.8× |
+|  | marceelrf/cpg | `--criteria takai` | 67.05 | 0.46 | 146× |
+| HMM | CPGIFinder ¹ | input split at N runs | 1 253.99 | 0.66 | about 1 900× |
+
+1. An 8-state HMM with other parameters than cpgisle `hmm`.
 
 In short: cpgisle is 2.6–79× faster than the original tool of the same
 method at one thread, and up to 194× with 16 threads.
