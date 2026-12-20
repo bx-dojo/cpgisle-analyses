@@ -76,7 +76,7 @@ of its bases in that region.
 | Jaccard: `cpg_lh`, marceelrf/cpg running sum | 0.249 | 0.310 | 0.181 |
 | Jaccard: cpgisle `hmm`, CPGIFinder split | 0.674 | 0.837 | 0.828 |
 | covered: CpGIScan 200/50/0.6 | 0.765 | 0.788 | 0.782 |
-| covered: marceelrf/cpg `gardiner` | 0.851 | 0.868 | 0.843 |
+| covered: marceelrf/cpg `gardiner` | 0.851 | 0.868 | 0.842 |
 | covered: EMBOSS window 200 | 0.348 | 0.335 | 0.416 |
 | inside: marceelrf/cpg `gardiner` | 0.795 | 0.750 | 0.902 |
 
