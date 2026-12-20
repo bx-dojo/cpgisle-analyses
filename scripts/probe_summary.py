@@ -152,7 +152,7 @@ def main():
             cell["ends"] = short["ends"] = "failed"
         else:
             ov = overlapping(c, 2000, 2300)
-            short["ends"] = (f"{max(e for _, e in ov) - 2300:+d} bp".replace("-", "\u2212") if ov else "none")
+            short["ends"] = (f"{max(e for _, e in ov) - 2300:+d}".replace("-", "\u2212") if ov else "none")
             cell["ends"] = (f"{min(s for s, _ in ov) - 2000:+d} / {max(e for _, e in ov) - 2300:+d}"
                             .replace("-", "\u2212") if ov else "none")
         eq = []

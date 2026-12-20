@@ -169,23 +169,23 @@ windows should report.
 
 | tool | ends | equality | length | gaps | N runs | edges | lowercase | short block | pieces |
 |---|---|---|---|---|---|---|---|---|---|
-| GGF definition | +155 bp | 197 | 150 | 300 | 100 | 0 | yes | 428 | 0 |
-| Takai–Jones definition | +132 bp | 0 | 150 | 150 | 100 | 0 | yes | 366 | 0 |
-| cpg_lh | −4 bp | 0 | 201 | 300 | 100 | 6 | yes | 0 | 0 |
-| cpgisle `ucsc` | −4 bp | 0 | 201 | 300 | 100 | 6 | yes | 0 | 0 |
-| cpgisle `ggf` | +155 bp | 197 | 150 | 300 | 100 | 0 | yes | 428 | 0 |
-| cpgisle `takai-jones` | +132 bp | 0 | 499 | 300 | 100 | 600 | yes | 0 | 0 |
-| CpGcluster.pl | −4 bp | 0 | 150 | none | none | 6 | yes | 115 | 2 |
-| cpgisle `cpgcluster` | −4 bp | 0 | 150 | none | none | 6 | yes | 115 | 2 |
-| cpgisle `hmm` | −2 bp | 0 | 150 | 50 | 1000 | 0 | yes | 118 | 0 |
-| CpGIScan 200/50/0.6 | +156 bp | 404 | 150 | 100 | 10 | 0 | yes | 429 | 4 |
-| marceelrf/cpg `gardiner` | +636 bp | 599 | 150 | 300 | 100 | 0 | yes | 458 | 6 |
+| GGF definition | +155 | 197 | 150 | 300 | 100 | 0 | yes | 428 | 0 |
+| Takai–Jones definition | +132 | 0 | 150 | 150 | 100 | 0 | yes | 366 | 0 |
+| cpg_lh | −4 | 0 | 201 | 300 | 100 | 6 | yes | 0 | 0 |
+| cpgisle `ucsc` | −4 | 0 | 201 | 300 | 100 | 6 | yes | 0 | 0 |
+| cpgisle `ggf` | +155 | 197 | 150 | 300 | 100 | 0 | yes | 428 | 0 |
+| cpgisle `takai-jones` | +132 | 0 | 499 | 300 | 100 | 600 | yes | 0 | 0 |
+| CpGcluster.pl | −4 | 0 | 150 | none | none | 6 | yes | 115 | 2 |
+| cpgisle `cpgcluster` | −4 | 0 | 150 | none | none | 6 | yes | 115 | 2 |
+| cpgisle `hmm` | −2 | 0 | 150 | 50 | 1000 | 0 | yes | 118 | 0 |
+| CpGIScan 200/50/0.6 | +156 | 404 | 150 | 100 | 10 | 0 | yes | 429 | 4 |
+| marceelrf/cpg `gardiner` | +636 | 599 | 150 | 300 | 100 | 0 | yes | 458 | 6 |
 | marceelrf/cpg running sum | none | 0 | none | none | none | 301 | no island | 0 | 0 |
-| EMBOSS newcpgreport | +29 bp | 0 | 150 | 50 | 10 | 101 | yes | 0 | 0 |
-| EMBOSS newcpgreport, window 200 | +64 bp | 424 | 150 | 150 | 10 | 201 | yes | 260 | 0 |
-| EMBOSS newcpgseek | −4 bp | 118 | 150 | 300 | 10, 100 | 301 | yes | 115 | 2 |
-| CpGProD | +371 bp | 600 | 150 | 300 | 100 | 0 | yes | 0 | 0 |
-| CPGIFinder, input split at N runs | −4 bp | 0 | 150 | 50 | none | 0 | yes | 115 | 0 |
+| EMBOSS newcpgreport | +29 | 0 | 150 | 50 | 10 | 101 | yes | 0 | 0 |
+| EMBOSS newcpgreport, window 200 | +64 | 424 | 150 | 150 | 10 | 201 | yes | 260 | 0 |
+| EMBOSS newcpgseek | −4 | 118 | 150 | 300 | 10, 100 | 301 | yes | 115 | 2 |
+| CpGProD | +371 | 600 | 150 | 300 | 100 | 0 | yes | 0 | 0 |
+| CPGIFinder, input split at N runs | −4 | 0 | 150 | 50 | none | 0 | yes | 115 | 0 |
 
 Tools with their defaults unless a setting is named. "none": never (no
 island, or never joined); "10, 100": joined across 10 and 100 N but not
