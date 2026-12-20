@@ -66,6 +66,8 @@ grouped by method as in `reports/tools.md`.
 |  | marceelrf/cpg | `gardiner` | 6 907 | 6 133 | 14 870 |
 |  | EMBOSS | newcpgreport, window 200 | 2 022 | 1 500 | 5 427 |
 | Takai–Jones | cpgisle | `takai-jones` | 365 | 491 | 403 |
+|  | CpGIScan | 500/55/0.65 (defaults) | 687 | 848 | 885 |
+|  | marceelrf/cpg | `--criteria takai` | 729 | 905 | 923 |
 | UCSC running score | cpgisle | `ucsc` | 754 | 667 | 1 519 |
 |  | UCSC `cpg_lh` |  | 754 | 667 | 1 519 |
 | CpGcluster | cpgisle | `cpgcluster` | 3 056 | 2 993 | 5 340 |
@@ -103,6 +105,8 @@ a wrong printed GC.
 |  |  | covered | 0.348 | 0.335 | 0.416 |
 |  |  | inside | 0.996 | 0.994 | 0.975 |
 |  |  | GC wrong | 1083/2022 | 795/1500 | 2627/5427 |
+| Takai–Jones | CpGIScan 500/55/0.65 | Jaccard with cpgisle `takai-jones` | 0.568 | 0.654 | 0.615 |
+|  | marceelrf/cpg `takai` | Jaccard with cpgisle `takai-jones` | 0.464 | 0.506 | 0.584 |
 | UCSC running score | UCSC `cpg_lh` | Jaccard with cpgisle `ucsc` | 1.000 | 1.000 | 1.000 |
 | CpGcluster | CpGcluster.pl | Jaccard with cpgisle `cpgcluster` | 1.000 | 1.000 | 1.000 |
 | HMM | CPGIFinder split | Jaccard with cpgisle `hmm` | 0.674 | 0.837 | 0.828 |
@@ -139,10 +143,17 @@ One subsection per method, in the order of the tables.
 
 #### Takai–Jones
 
-- **Island counts** stay about the same on the three chromosomes (365, 491
-  and 403): the stricter definition does not double on danRer11 as the
-  window methods do. Counts alone do not say which islands are real; that
-  is the question of the Reference sets page (`reports/refsets.md`).
+- **The other tools with the same thresholds** report about twice as many
+  islands as cpgisle `takai-jones` on every chromosome (CpGIScan 687–885,
+  marceelrf/cpg 729–923, cpgisle 365–491), and their islands overlap
+  cpgisle's by about as much on every genome (Jaccard: CpGIScan
+  0.57–0.65, marceelrf/cpg 0.46–0.58). As for GGF, the same thresholds
+  give different islands.
+- **Island counts** vary by at most 35% across the three chromosomes for
+  all three tools (largest over smallest count 1.27–1.35), while the GGF
+  and UCSC counts more than double (cpgisle `ggf` 2.39, `ucsc` 2.28).
+  Counts alone do not say which islands are real; that is the question of
+  the Reference sets page (`reports/refsets.md`).
 
 #### UCSC running score
 
