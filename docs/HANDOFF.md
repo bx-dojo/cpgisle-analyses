@@ -13,9 +13,10 @@ All analyses agreed so far are done, reviewed by the user and merged.
 On 2026-12-18 all of them except `bench` were rerun with cpgisle 0.3.2
 (branch `analysis/cpgisle-0.3.2`, reviewed by the user and merged into
 `main` on 2026-12-18), and `bench` on 2026-12-20; only the `cpgcluster` results on assemblies with N
-runs changed (see open point 1). On 2026-12-19 no result of any analysis
-changed; the pages and documents did (all merged into `main` and pushed,
-last merge `d3df9a7` on 2026-12-20, site rebuilt):
+runs changed (see open point 1). On 2026-12-19 and 2026-12-20 no result
+changed except the benchmark (rerun 2026-12-20, see Decisions); the pages
+and documents did (all merged into `main` and pushed, last merge `cfecf31`
+on 2026-12-20, site rebuilt):
 - tools page (`reports/tools.md`): tables of the methods per tool and of
   the tools not compared, the four rules for inclusion with a reason per
   tool, and the input and output formats of each tool (tested by
@@ -37,9 +38,9 @@ last merge `d3df9a7` on 2026-12-20, site rebuilt):
   names, one row per column of the chr21 table and in its order (section
   "Every tool on human chr21", formerly "chr21 (46.7 Mb)"), which gained
   the "fail whole" column (from `results/diff/hg38_chr21/summary.md`);
-- Tool differences and Mouse and zebrafish pages: the findings under the
-  tables go one item per measure, in the table's order, with "Other
-  checks" for results outside the tables (2026-12-20);
+- Tool differences page: the findings under the table go one item per
+  measure, in the table's order, with "Other checks" for results outside
+  the table (2026-12-20);
 - Tool differences page, synthetic probes: a table of the tests (with the
   value each column of the results table shows), a results table with one
   row per tool and one short value per cell (no wrapping), and one
@@ -57,15 +58,37 @@ last merge `d3df9a7` on 2026-12-20, site rebuilt):
   the definitions give"), not among the tools;
 - website: numbers with space-separated digit groups (`582 323`) are kept
   on one line (narrow no-break space, `keep_numbers_whole` in
-  `scripts/site_pages.py`; the reports keep plain spaces).
+  `scripts/site_pages.py`; the reports keep plain spaces), and so are
+  ranges of numbers (`1 220.41–1 287.13`: word joiners around the en
+  dash, 2026-12-20);
+- Mouse and zebrafish page (2026-12-20): new title, "The hg38 comparisons
+  repeated on mouse (mm39) and zebrafish (danRer11)"; both tables grouped
+  by method, the measures in the Agreement table, the findings in one
+  subsection per method; the Takai–Jones runs (CpGIScan defaults,
+  marceelrf/cpg `--criteria takai`) added to both tables;
+- Tool differences page (2026-12-20): a Takai–Jones group (cpgisle
+  `takai-jones`, CpGIScan defaults, marceelrf/cpg `--criteria takai`) in
+  the chr21 table and in the probe results table, with the findings and
+  test paragraphs updated;
+- Speed and memory page (2026-12-20): sections Method, Input and
+  Parameters; tables grouped by method, one value per cell (see
+  Decisions for the rerun);
+- Reference sets page (2026-12-20): title without "Analysis 2"; results
+  tables grouped by method (MCC per set, islands against the atlas `all`
+  set, zebrafish), which until then existed only in the text; one section
+  per reference (see Decisions). Corrected on the way: zebrafish island
+  recall of the 200-bp runs on liver 0.537–0.543 (was 0.51–0.54), the
+  Takai–Jones runs in zebrafish at most MCC 0.029 (was 0.021, without
+  CpGIScan), Bio-CAP CpG density 3.7 to 4.5 times the genome's for all
+  samples (was 4 to 5, liver only).
 
 | report | analysis | status |
 |---|---|---|
 | `reports/validation-hg38.md` | the pinned cpgisle against the UCSC tables and the original tools on hg38 | done 2026-12-16 with 0.3.1, rerun with 0.3.2 on 2026-12-18 (same results); page restructured 2026-12-19 |
-| `reports/diff-chr21.md` | all installable tools on hg38 chr21 and 25 synthetic probes, islands audited against each tool's criteria | done 2026-12-10, extended to 2026-12-17 |
-| `reports/species-mm39-danRer11.md` | analysis 1 on mm39 and danRer11 | done 2026-12-17 |
+| `reports/diff-chr21.md` | all installable tools on hg38 chr21 and 25 synthetic probes, islands audited against each tool's criteria | done 2026-12-10, extended to 2026-12-17; page restructured 2026-12-19 and 2026-12-20 |
+| `reports/species-mm39-danRer11.md` | the hg38 comparisons repeated on mm39 and danRer11 | done 2026-12-17; page restructured 2026-12-20 |
 | `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16; cpgisle (0.3.2) and the 3-run tools rerun 2026-12-20 with 5 timed runs |
-| `reports/refsets.md` | analysis 2: every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18 |
+| `reports/refsets.md` | every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18; page restructured 2026-12-20 |
 | `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `ucsc-iupac-shift` added) |
 
 Goal 3 of `CLAUDE.md` was decided on 2026-12-18: no further analyses for
@@ -247,6 +270,25 @@ rerun is merged, so the evidence for writing is complete.
   cell. On the website, number ranges stay on one line (word joiners in
   `scripts/site_pages.py`).
 
+- **2026-12-20, Mouse and zebrafish page title.** "Analysis 1" did not
+  say that the page repeats the hg38 comparisons on mouse and zebrafish;
+  the page is titled "The hg38 comparisons repeated on mouse (mm39) and
+  zebrafish (danRer11)". The page follows the layout of the other pages.
+- **2026-12-20, findings by method.** On the Mouse and zebrafish page the
+  findings under the tables are split into one subsection per method (as
+  in the tables). A method discussed in the findings has its rows in the
+  tables: leaving the Takai–Jones runs out of a table while discussing
+  them afterwards was confusing, so they are in the tables of both the
+  Mouse and zebrafish and the Tool differences pages.
+- **2026-12-20, Reference sets page layout** (proposed by the user). The
+  page starts with the motivation and both references in one table, then
+  the methods common to both (inputs and runs, scoring, composition), then
+  one independent section per reference, Bio-CAP first (all three
+  species, the zebrafish result, the runs without GC), then the Human
+  Methylation Atlas; each with the reference, its limits, its composition
+  and its results by method. Findings that need both references go in a
+  final section, "The two references together".
+
 ## Open points
 
 1. **Rerun with cpgisle 0.3.2: done.** Reviewed by the user and merged
@@ -303,9 +345,27 @@ rerun is merged, so the evidence for writing is complete.
    the exact base counts in `work/diff/*/norm/` and corrected: EMBOSS
    window 200 inside on hg38 chr21 0.996 (shown as 0.997 since
    2026-12-10), marceelrf/cpg covered on danRer11 chr21 0.842 (was
-   0.843), CpGProD inside on hg38 chr21 0.793 (correct). Proposed fix,
-   not yet asked: write 6 decimals in the audit and rerun only the audit
-   jobs (no tool reruns).
+   0.843), CpGProD inside on hg38 chr21 0.793 (correct). Checked the same
+   way later that day: EMBOSS window 200 inside on danRer11 chr21 0.975,
+   cpgisle `takai-jones` inside on hg38 chr21 1.000. Proposed fix, not yet
+   asked: write 6 decimals in the audit and rerun only the audit jobs (no
+   tool reruns).
+7. **An older EMBOSS `cpgreport` output in `work/diff/`** (found
+   2026-12-20). `work/diff/hg38_chr21/raw/emboss.cpgreport.out` is the GFF
+   of 2026-12-10, from before `config/runs.yaml` switched to the text
+   report (`-outfeat /dev/null`); Snakemake does not rerun it because a
+   changed command is not a trigger with `--rerun-triggers=mtime`. On hg38
+   chr21 both give the same 296 357 islands (checked with
+   `scripts/normalize_output.py`), so no result changes. Not checked on
+   mm39 and danRer11 chr21; rerunning these jobs needs the user's go.
+8. **Possible defect, not catalogued: Takai–Jones settings of CpGIScan and
+   marceelrf/cpg** (seen 2026-12-20 in the probes). CpGIScan defaults and
+   marceelrf/cpg `--criteria takai` report a 500-bp island 1699–2199 on
+   probe p01 (block 2000–2300), leaving out the last third of the block,
+   and islands around the 199- and 201-bp blocks but not the 200-bp one
+   (`reports/diff-chr21.md`, "Each test"). Before an entry in
+   `docs/DEFECTS.md`: check against their documented methods and make a
+   minimal input. Ask the user first.
 
 ## Running things on this machine
 
