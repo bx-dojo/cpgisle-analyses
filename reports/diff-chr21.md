@@ -144,57 +144,77 @@ What each test found:
 
 | test | probes | question | result |
 |---|---|---|---|
-| ends | p01 | Where does an island end? | on the block's CpGs, or about 150 bp beyond ¹ |
-| equality | p02–p05 | `>` or `≥` at a threshold? | cpgisle `ggf` as defined; others not ² |
-| length | p06 | What is the shortest block reported? | 201 bp (UCSC), 150 bp (most others) ³ |
-| gaps | p07 | When are two blocks one island? | up to a gap of 50–300 bp; CpGcluster never ⁴ |
-| N runs | p08 | Is an island joined across N? | most up to 100 N; HMM up to 1 000 ⁵ |
-| edges | p09, p10 | Is an island at a sequence edge cut? | by EMBOSS, Takai–Jones, one other ⁶ |
-| lowercase | p11 | Is a lowercase island found? | yes, as in uppercase ⁷ |
-| short block | p12 | What is found around a 120-bp block? | about 430 bp (windows) or nothing ⁸ |
-| pieces | all | Is one block split into several? | by CpGIScan and marceelrf/cpg ⁹ |
+| ends | p01 | Where does an island end? | on the block's CpGs, or about 150 bp beyond |
+| equality | p02–p05 | `>` or `≥` at a threshold? | cpgisle `ggf` as defined; others not |
+| length | p06 | What is the shortest block reported? | 201 bp (UCSC), 150 bp (most others) |
+| gaps | p07 | When are two blocks one island? | up to a gap of 50–300 bp; CpGcluster never |
+| N runs | p08 | Is an island joined across N? | most up to 100 N; HMM up to 1 000 |
+| edges | p09, p10 | Is an island at a sequence edge cut? | by EMBOSS, Takai–Jones, one other |
+| lowercase | p11 | Is a lowercase island found? | yes, as in uppercase |
+| short block | p12 | What is found around a 120-bp block? | about 430 bp (windows) or nothing |
+| pieces | all | Is one block split into several? | by CpGIScan and marceelrf/cpg |
 
-1. The UCSC running score (`cpg_lh`, cpgisle `ucsc`), CpGcluster and
-   EMBOSS newcpgseek end islands on CpGs within 5 bp of the block. The
-   window methods extend about 150 bp into the background at each end, as
-   the GGF definition does: every 200-bp window that includes enough of
-   the block passes. CpGIScan ends 1 bp after that
-   (`cpgiscan-end-plus-one`), marceelrf/cpg 636 bp after the block
-   (`marceelrf-extension`), CpGProD 350–370 bp on both sides (its 500-bp
-   windows).
-2. The GGF definition (GC ≥ 50%, O/E > 0.6) calls the block with GC
-   exactly 50% and only the edge of the block with O/E exactly 0.60;
-   cpgisle `ggf` does exactly that. marceelrf/cpg, which documents `≥`,
-   calls nearly all of the O/E 0.60 block; CpGIScan calls about two thirds
-   of it, matching neither `>` nor `≥`. cpgisle `takai-jones` is not a
-   window union: it calls 582 of the 600 bp of the block with GC exactly
-   55% (the Takai–Jones window union: 600).
-3. `cpg_lh` and cpgisle `ucsc` need more than 200 bp. The window methods
-   report the 150-bp block, since the 200-bp windows around it pass.
-   cpgisle `takai-jones` reports the 499-bp block, which with its flanks
-   reaches 500 bp.
-4. The qualifying windows of two blocks 300 bp apart overlap, so the GGF
-   definition, cpgisle `ggf` and marceelrf/cpg join them; CpGIScan joins
-   up to 100 bp, EMBOSS up to 50 bp (default 100-bp window) or 150 bp
-   (200-bp window), cpgisle `hmm` and CPGIFinder up to 50 bp.
-5. cpgisle `hmm` bridges 1 000 N (one island 1994–3598). With a 200-bp
-   window EMBOSS cpgplot joins up to 100 N and newcpgreport up to 10,
-   although the two should agree (`emboss-cpgplot-nrun`).
-6. EMBOSS misses about 50 bp of an island at a sequence start or end with
-   its defaults and about 100 bp with a 200-bp window
-   (`emboss-sequence-edges`); EMBOSS newcpgseek misses the island at the
-   end entirely, and the marceelrf/cpg running sum the one at the start.
-   cpgisle `takai-jones` reports no island there: with a flank on one side
-   only, the region stays under 500 bp.
-7. cpgisle with `--mask none`. CPGIFinder with its defaults fails on
-   lowercase bases (`cpgifinder-n-lowercase`).
-8. The GGF-type window tools report about 430 bp; the length-filtered
-   methods (`ucsc`, Takai–Jones, EMBOSS defaults, CpGProD) nothing;
-   CpGcluster the 115-bp cluster.
-9. CpGIScan splits a block on 4 probes and marceelrf/cpg on 6, into
-   adjacent islands (`cpgiscan-split`). CpGcluster splits the two
-   threshold blocks whose CpGs are unevenly spaced into clusters, as its
-   method defines.
+### Each test
+
+In the order of the table: the probe, what the definitions lead one to
+expect, and what the tools did.
+
+- **ends.** One 300-bp strong block. A running score or a CpG cluster
+  starts and ends on a CpG; a window union reaches into the background,
+  since every 200-bp window that includes enough of the block passes
+  (GGF definition: about 150 bp at each end). That is what happens: the
+  UCSC running score (`cpg_lh`, cpgisle `ucsc`), CpGcluster and EMBOSS
+  newcpgseek end within 5 bp of the block, cpgisle `ggf` exactly where
+  the GGF definition ends. Three tools go further: CpGIScan 1 bp
+  (`cpgiscan-end-plus-one`), marceelrf/cpg 636 bp after the block while
+  the whole region stays at GC ≥ 50% (`marceelrf-extension`), CpGProD
+  350–370 bp on both sides (its 500-bp windows).
+- **equality.** Four 600-bp blocks whose windows sit exactly on a
+  threshold: GC exactly 50%, O/E at most exactly 0.60, O/E at most exactly
+  0.65, GC exactly 55%. The GGF definition (GC ≥ 50%, O/E > 0.6) admits
+  the first block and rejects the second except at its edge (197 bp);
+  cpgisle `ggf` calls exactly that. marceelrf/cpg, which documents `≥`,
+  calls nearly all of the O/E 0.60 block (599 bp); CpGIScan calls 404 bp
+  of it, matching neither `>` (197) nor `≥` (600). cpgisle `takai-jones`
+  is not a window union: it calls 582 of the 600 bp of the GC 55% block
+  (the Takai–Jones window union: 600).
+- **length.** Strong blocks of 150 to 501 bp. The UCSC method requires
+  more than 200 bp: `cpg_lh` and cpgisle `ucsc` report 201 bp and longer.
+  The window methods report even the 150-bp block, since the 200-bp
+  windows around it pass. cpgisle `takai-jones` reports the 499-bp block,
+  which with its flanks reaches 500 bp.
+- **gaps.** Two 300-bp blocks 50 to 300 bp apart. The qualifying windows
+  of the two blocks overlap even at 300 bp, so the GGF definition, cpgisle
+  `ggf` and marceelrf/cpg join them at every gap. CpGIScan joins them up
+  to 100 bp, EMBOSS up to 50 bp (default 100-bp window) or 150 bp (200-bp
+  window), cpgisle `hmm` and CPGIFinder up to 50 bp. CpGcluster keeps the
+  two blocks apart at every gap.
+- **N runs.** Two 300-bp blocks joined by 1 to 1 000 N. Most tools join
+  them across up to 100 N; cpgisle `hmm` bridges even 1 000 N (one island
+  1994–3598). With a 200-bp window EMBOSS cpgplot joins up to 100 N and
+  newcpgreport up to 10, although the two programs should agree
+  (`emboss-cpgplot-nrun`).
+- **edges.** A 300-bp block at the start and at the end of the sequence.
+  The GGF-type window tools miss nothing there. EMBOSS misses about 50 bp
+  with its defaults and about 100 bp with a 200-bp window
+  (`emboss-sequence-edges`); EMBOSS newcpgseek misses the island at the
+  end entirely, and the marceelrf/cpg running sum the one at the start.
+  cpgisle `takai-jones` reports no island at either edge: with a flank on
+  one side only, the region stays under 500 bp.
+- **lowercase.** The block of the first probe in lowercase, as in a
+  soft-masked genome. Every tool calls it as it calls the uppercase block
+  (cpgisle with `--mask none`), except CPGIFinder with its defaults, which
+  fails on lowercase bases (`cpgifinder-n-lowercase`).
+- **short block.** A strong block of only 120 bp, so every qualifying
+  window passes only because of it. The GGF-type window tools report
+  about 430 bp around it; the methods with a length limit (`ucsc`,
+  Takai–Jones, EMBOSS defaults, CpGProD) report nothing; CpGcluster
+  reports the 115-bp cluster.
+- **pieces.** Across all 25 probes, whether one block is called as more
+  than one island. The definitions never split a block. CpGIScan splits
+  one on 4 probes and marceelrf/cpg on 6, into adjacent islands
+  (`cpgiscan-split`). CpGcluster splits the two threshold blocks whose
+  CpGs are unevenly spaced into clusters, as its method defines.
 
 The values for every tool and setting, and the planted blocks:
 `results/probes/summary.md`, made by `scripts/probe_summary.py` from the
