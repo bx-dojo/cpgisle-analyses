@@ -54,6 +54,9 @@ pair: `results/diff/hg38_chr21/summary.md`.
 |  | CpGIScan | 200/50/0.6 | 6 847 | 1 816 706 | 0.041 | 0 | 0.765 | 0.993 | 0/6847 |
 |  | marceelrf/cpg | `gardiner` | 6 907 | 2 524 693 | 0.073 | 0 | 0.851 | 0.795 | 0/6907 |
 |  | EMBOSS | newcpgreport, window 200 | 2 022 | 823 073 | 0.044 | 151 | 0.348 | 0.996 | 1083/2022 |
+| Takai–Jones | cpgisle | `takai-jones` | 365 | 447 869 | 0.011 | 0 | 0.190 | 1.000 | 0/365 |
+|  | CpGIScan | 500/55/0.65 (defaults) | 687 | 566 767 | 0.060 | 0 | 0.220 | 0.914 | 0/687 |
+|  | marceelrf/cpg | `--criteria takai` | 729 | 891 684 | 0.089 | 0 | 0.267 | 0.707 | 0/729 |
 | UCSC running score | cpgisle | `ucsc` | 754 | 582 323 | 1.000 | 0 | 0.233 | 0.944 | 0/754 |
 |  | UCSC `cpg_lh` |  | 754 | 582 323 | 1.000 | 0 | 0.233 | 0.944 | 0/754 |
 | CpGcluster | cpgisle | `cpgcluster` | 3 056 | 737 409 | 1.000 | 0 | 0.292 | 0.933 | 0/3056 |
@@ -76,13 +79,17 @@ One item per column, in the order of the table.
 - **islands.** Each original tool and its reimplementation report the same
   number: `cpg_lh` and cpgisle `ucsc` 754, CpGcluster.pl and cpgisle
   `cpgcluster` 3 056. The four runs with the same GGF thresholds report
-  from 2 022 (EMBOSS) to 6 907 (marceelrf/cpg) islands. CPGIFinder with
+  from 2 022 (EMBOSS) to 6 907 (marceelrf/cpg) islands, the three with
+  the Takai–Jones thresholds from 365 (cpgisle) to 729 (marceelrf/cpg). CPGIFinder with
   its defaults reports none: it stops at the first N
   (`cpgifinder-n-lowercase`), so it is also run on the pieces between N
   runs.
 - **bp.** The same pairs also call the same bases: their bp Jaccard, in
   the full table, is 1.000. The GGF-threshold runs call from 0.8 Mb
-  (EMBOSS) to 2.5 Mb (marceelrf/cpg).
+  (EMBOSS) to 2.5 Mb (marceelrf/cpg), the Takai–Jones runs from 0.45 Mb
+  (cpgisle) to 0.89 Mb (marceelrf/cpg); their bp Jaccard with cpgisle
+  `takai-jones` is 0.568 (CpGIScan) and 0.464 (marceelrf/cpg), so these
+  thresholds too give different islands in different tools.
 - **ends CG.** The UCSC and CpGcluster procedures end every island on a
   CpG (1.000); window methods rarely do (0.027–0.073). The marceelrf/cpg
   running sum, which its issue #2 calls the "Tablebrowser strategy", ends
@@ -134,7 +141,8 @@ Results that are not in the table above.
   `reports/bench-hg38.md`.
 
 In short: the reimplementations match their originals exactly, while the
-tools that apply the same GGF thresholds report quite different islands.
+tools that apply the same thresholds (GGF or Takai–Jones) report quite
+different islands.
 
 ## Synthetic probes
 
@@ -156,8 +164,8 @@ The tests:
 | short block | p12 | What is found around a 120-bp block? | bp called around it |
 | pieces | all | Is one block split into several? | probes with a split block |
 
-1. Negative: the island ends before the block's last base (on its last
-   CpG). In every column only calls that overlap a planted block count.
+1. Negative: the island ends before the block's last base (−4: on its
+   last CpG). In every column only calls that overlap a planted block count.
 2. A 600-bp block whose windows have O/E at most exactly 0.60: `> 0.6`
    calls only its edge (197 bp), `≥ 0.6` all of it (600 bp).
 3. Of two 300-bp blocks, 600 bp in all.
@@ -188,6 +196,8 @@ setting it was run with, its defaults unless a setting is named.
 |  | EMBOSS | newcpgreport | +29 | 0 | 150 | 50 | 10 | 101 | yes | 0 | 0 |
 |  | EMBOSS | newcpgreport, window 200 | +64 | 424 | 150 | 150 | 10 | 201 | yes | 260 | 0 |
 | Takai–Jones | cpgisle | `takai-jones` | +132 | 0 | 499 | 300 | 100 | 600 | yes | 0 | 0 |
+|  | CpGIScan | 500/55/0.65 (defaults) | −101 | 0 | 199 ¹ | 300 | 100 | 0 | yes | 0 | 1 |
+|  | marceelrf/cpg | `--criteria takai` | −102 | 0 | 199 ¹ | 150 | 10 | 0 | yes | 0 | 3 |
 | UCSC running score | cpgisle | `ucsc` | −4 | 0 | 201 | 300 | 100 | 6 | yes | 0 | 0 |
 |  | UCSC `cpg_lh` |  | −4 | 0 | 201 | 300 | 100 | 6 | yes | 0 | 0 |
 | CpGcluster | cpgisle | `cpgcluster` | −4 | 0 | 150 | none | none | 6 | yes | 115 | 2 |
@@ -201,6 +211,8 @@ setting it was run with, its defaults unless a setting is named.
 "none": never (no island, or never joined); "10, 100": joined across 10
 and 100 N but not 1. CPGIFinder with its defaults fails on p08 and p11
 (N and lowercase bases).
+
+1. Not every longer block: also 201, 499, 500 and 501 bp, but not 200.
 
 ### Each test
 
@@ -216,7 +228,11 @@ expect, and what the tools did.
   the GGF definition ends. Three tools go further: CpGIScan 1 bp
   (`cpgiscan-end-plus-one`), marceelrf/cpg 636 bp after the block while
   the whole region stays at GC ≥ 50% (`marceelrf-extension`), CpGProD
-  350–370 bp on both sides (its 500-bp windows).
+  350–370 bp on both sides (its 500-bp windows). CpGIScan with its
+  defaults and marceelrf/cpg with `--criteria takai` report one 500-bp
+  island that starts about 300 bp before the block and stops about 100 bp
+  before its end, so they leave out a third of the block (cpgisle
+  `takai-jones` reaches past both ends, as the Takai–Jones windows do).
 - **equality.** Four 600-bp blocks whose windows sit exactly on a
   threshold: GC exactly 50%, O/E at most exactly 0.60, O/E at most exactly
   0.65, GC exactly 55%. The GGF definition (GC ≥ 50%, O/E > 0.6) admits
@@ -225,25 +241,36 @@ expect, and what the tools did.
   calls nearly all of the O/E 0.60 block (599 bp); CpGIScan calls 404 bp
   of it, matching neither `>` (197) nor `≥` (600). cpgisle `takai-jones`
   is not a window union: it calls 582 of the 600 bp of the GC 55% block
-  (the Takai–Jones window union: 600).
+  (the Takai–Jones window union: 600). Of the O/E 0.65 and GC 55% blocks,
+  which the Takai–Jones thresholds (`≥`) admit whole, CpGIScan with its
+  defaults calls 438 and 505 bp, marceelrf/cpg with `--criteria takai`
+  441 and 501 bp.
 - **length.** Strong blocks of 150 to 501 bp. The UCSC method requires
   more than 200 bp: `cpg_lh` and cpgisle `ucsc` report 201 bp and longer.
   The window methods report even the 150-bp block, since the 200-bp
   windows around it pass. cpgisle `takai-jones` reports the 499-bp block,
-  which with its flanks reaches 500 bp.
+  which with its flanks reaches 500 bp. CpGIScan with its defaults and
+  marceelrf/cpg with `--criteria takai` report a 500–560-bp island around
+  the 199- and 201-bp blocks, reaching into the background, but none
+  around the 150- and 200-bp blocks.
 - **gaps.** Two 300-bp blocks 50 to 300 bp apart. The qualifying windows
   of the two blocks overlap even at 300 bp, so the GGF definition, cpgisle
   `ggf` and marceelrf/cpg join them at every gap. CpGIScan joins them up
   to 100 bp, EMBOSS up to 50 bp (default 100-bp window) or 150 bp (200-bp
   window), cpgisle `hmm` and CPGIFinder up to 50 bp. CpGcluster keeps the
-  two blocks apart at every gap.
+  two blocks apart at every gap. With the Takai–Jones thresholds the
+  window union joins them up to 150 bp, as does marceelrf/cpg with
+  `--criteria takai`; cpgisle `takai-jones` and CpGIScan with its
+  defaults join them at every gap.
 - **N runs.** Two 300-bp blocks joined by 1 to 1 000 N. Most tools join
-  them across up to 100 N; cpgisle `hmm` bridges even 1 000 N (one island
-  1994–3598). With a 200-bp window EMBOSS cpgplot joins up to 100 N and
-  newcpgreport up to 10, although the two programs should agree
+  them across up to 100 N; marceelrf/cpg with `--criteria takai` only up
+  to 10 N, and cpgisle `hmm` even 1 000 N (one island 1994–3598). With a
+  200-bp window EMBOSS cpgplot joins up to 100 N and newcpgreport up to
+  10, although the two programs should agree
   (`emboss-cpgplot-nrun`).
 - **edges.** A 300-bp block at the start and at the end of the sequence.
-  The GGF-type window tools miss nothing there. EMBOSS misses about 50 bp
+  The GGF-type window tools miss nothing there, nor do CpGIScan and
+  marceelrf/cpg with the Takai–Jones thresholds. EMBOSS misses about 50 bp
   at each edge with its defaults and about 100 bp with a 200-bp window
   (`emboss-sequence-edges`); EMBOSS newcpgseek misses the island at the
   end entirely, and the marceelrf/cpg running sum the one at the start.
@@ -261,7 +288,7 @@ expect, and what the tools did.
 - **pieces.** Across all 25 probes, whether one block is called as more
   than one island. The definitions never split a block. CpGIScan splits
   one on 4 probes and marceelrf/cpg on 6, into adjacent islands
-  (`cpgiscan-split`). CpGcluster splits the two threshold blocks whose
+  (`cpgiscan-split`); with the Takai–Jones thresholds on 1 and 3. CpGcluster splits the two threshold blocks whose
   CpGs are unevenly spaced into clusters, as its method defines.
 
 The values for every tool and setting: `results/probes/summary_short.md`
