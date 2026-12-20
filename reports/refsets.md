@@ -6,106 +6,24 @@ in human, mouse and zebrafish.
 The UCSC CpG island track is the output of one method (`cpg_lh`), so it
 cannot be the ground truth for comparing methods. This page scores every
 run against regions that experiments found unmethylated, which no sequence
-rule defines (decision 2026-12-17).
+rule defines (decision 2026-12-17). Two such references are used: one
+assay applied to all three species, and a second human reference from a
+different assay.
 
-## Reference sets
-
-Two experimental references: one assay applied to all three species, and
-a second human reference from a different assay.
-
-| set | assay | assembly | samples |
+| reference | assay | assembly | samples |
 |---|---|---|---|
-| [Bio-CAP non-methylated islands](#bio-cap-non-methylated-islands) | CxxC affinity capture | hg19, mm9, danRer7 | 8 samples |
-| [Human Methylation Atlas unmethylated regions](#human-methylation-atlas-unmethylated-regions) | whole-genome bisulfite sequencing | hg38 | 39 cell types |
+| [Bio-CAP non-methylated islands](#bio-cap-human-mouse-and-zebrafish) | CxxC affinity capture | hg19, mm9, danRer7 | 8 samples |
+| [Human Methylation Atlas unmethylated regions](#human-methylation-atlas-hg38) | whole-genome bisulfite sequencing | hg38 | 39 cell types |
 
-Each set is scored on the assembly it was made on; there is no liftover.
-All tools are therefore also run on hg19, mm9 and danRer7 (approved for
-this analysis only).
+Each reference is scored on the assembly it was made on; there is no
+liftover. All tools are therefore also run on hg19, mm9 and danRer7
+(approved for this analysis only). The methods below are common to both;
+each reference then has its own section, and the last section puts the
+two together.
 
-### Bio-CAP non-methylated islands
+## Common methods
 
-Long et al. 2013, *eLife* 2:e00348. A protein domain that binds
-unmethylated CpG (CxxC) captures the unmethylated CpG-rich DNA, which is
-then sequenced. Peaks are called with MACS 1.4 against the input, kept
-when found in both biological replicates and merged when closer than
-200 bp (GEO sample descriptions). It is the one method applied to all
-three species, on the assemblies the peaks were called on. One set per
-sample:
-
-| species | assembly | sample | set | regions ¹ |
-|---|---|---|---|---:|
-| human | hg19 | liver | `hs_liver` | 35 325 |
-|  |  | testes | `hs_testes` | 40 697 |
-| mouse | mm9 | liver | `mm_liver` | 18 142 |
-|  |  | testes | `mm_testes` | 33 806 |
-|  |  | ES cells | `mm_es` | 26 115 |
-| zebrafish | danRer7 | liver | `dr_liver` | 34 300 |
-|  |  | testes | `dr_testes` | 26 322 |
-|  |  | 24 hpf embryos | `dr_24hpf` | 27 550 |
-
-1. After the cut to the scored universe ([Scoring](#scoring)), as in the
-   table headings of `results/refsets/summary.md`.
-
-Source: GEO GSE43512 (files Last-Modified 2013-01-15), downloaded
-2026-12-17 (UTC); SHA-256 per file in `config/config.yaml`.
-
-### Human Methylation Atlas unmethylated regions
-
-Loyfer et al. 2023, *Nature* 613:355. Whole-genome bisulfite sequencing of
-39 sorted cell types: a second human reference from a different assay
-(bisulfite sequencing, not affinity capture). Per cell type, the regions
-where at least 85% of the fragments covering at least 4 CpGs are
-unmethylated (UCSC track description), on hg38. The sets scored:
-
-| set | regions ¹ | the region is unmethylated in |
-|---|---:|---|
-| `any` | 156 836 | at least one cell type |
-| `all` | 8 021 | all 39 cell types (the constitutive core) |
-| `Liver-Hep` | 40 648 | hepatocytes, the cell type closest to the Bio-CAP liver samples |
-| one per other cell type |  | that cell type (38 sets) ² |
-
-1. After the cut to the scored universe, as for Bio-CAP.
-2. MCC and island recall in `results/refsets/hg38_hma_sets.md`; the main
-   tables use `any`, `all` and `Liver-Hep`.
-
-Source: UCSC track `humanMethylationAtlasSummary`, subtrack "All
-Unmethylated Regions", `hmaSummaryUnmethylated.bb` (Last-Modified
-2026-02-05), downloaded 2026-12-17 (UTC); SHA-256 in `config/config.yaml`.
-
-Code: `scripts/refsets/prepare.py` (both sets).
-
-## What the references are and are not
-
-Four limits of the references that bound every score below.
-
-- **Not every non-methylated region is a CpG island.** Tissue-specific
-  unmethylated regions include enhancers and other CpG-poor elements that no
-  sequence-based definition is meant to find. The atlas `any` set holds
-  them all, from every cell type; `all` is the constitutively unmethylated
-  core and is the set closest to what CpG island methods aim at. The
-  composition tables (below) show it: 94.5% of the `all` regions meet the
-  Gardiner-Garden & Frommer criteria as a whole, 15.3% of the `any`
-  regions. Recall against `any` is bounded well below 1 for every method.
-- **Bio-CAP peaks are broad.** The peaks are merged within 200 bp, so they
-  are often longer than the islands of any method; per-base sensitivity is
-  bounded below 1 for that reason alone. Per-island recall (a reference
-  region with any predicted base) is less affected. As whole regions, few
-  peaks meet a CpG island definition even in mammals (Gardiner-Garden &
-  Frommer: hg19 liver 32.7%, mm9 liver 15.5%), although their pooled CpG
-  density is 4 to 5 times the genome's.
-- **Repeats.** Bio-CAP used "only uniquely mapping reads" (Long et al.
-  2013, Materials and methods; Bowtie 0.12.7, MACS 1.4.0), so unmethylated regions
-  in repeats are under-represented in the reference, while every tool here
-  reads the uppercased, unmasked genome and reports islands in repeats.
-  This lowers precision for all tools; tools that report more islands in
-  repeats lose more.
-- **Many small islands win recall.** A run that reports a very large number
-  of short islands (EMBOSS `cpgreport`, `newcpgseek`) hits almost every
-  reference region and has near-perfect island recall with very low
-  precision. Recall is always shown next to precision, and MCC (per base)
-  is the single summary.
-
-## Inputs and runs
+### Inputs and runs
 
 The same inputs for every tool, and how three tool defects were handled.
 
@@ -133,7 +51,7 @@ The same inputs for every tool, and how three tool defects were handled.
   with more than one record the GFF lists every feature under the first
   record's name (defect `emboss-cpgreport-gff-names`).
 
-## Scoring
+### Scoring
 
 Every run is scored per base and per island on the primary chromosomes,
 for each assembly and reference set. The universe is the non-N bases of the
@@ -159,68 +77,124 @@ one row per (set, run) in `results/refsets/{asm}/{biocap,hma}.tsv`. It was
 checked against the older scoring script `scripts/score_islands.py` on
 hg38 chr21 against the UCSC unmasked islands: identical values.
 
-## Composition of the reference sets
+One limit holds for both references:
+
+- **Many small islands win recall.** A run that reports a very large number
+  of short islands (EMBOSS `cpgreport`, `newcpgseek`) hits almost every
+  reference region and has near-perfect island recall with very low
+  precision. Recall is always shown next to precision, and MCC (per base)
+  is the single summary.
+
+### Composition
 
 How CpG-rich each reference set is, compared with its genome. Regions are
-united per set and cut to the scored sequences; L = A+C+G+T.
+united per set and cut to the scored sequences. The columns:
 
-| set | regions | GC | CpG per kb | CpG o/e | meet GGF | meet Takai–Jones |
-|---|---:|---:|---:|---:|---:|---:|
-| hg38 atlas `all` | 8 021 | 0.625 | 78.3 | 0.802 | 0.945 | 0.808 |
-| hg38 atlas `Liver-Hep` | 40 646 | 0.622 | 72.9 | 0.755 | 0.423 | 0.291 |
-| hg38 genome | | 0.409 | 10.0 | 0.240 | | |
-| hg19 Bio-CAP liver | 35 325 | 0.559 | 45.0 | 0.576 | 0.327 | 0.172 |
-| hg19 genome | | 0.409 | 9.9 | 0.236 | | |
-| mm9 Bio-CAP liver | 18 142 | 0.518 | 33.9 | 0.505 | 0.155 | 0.036 |
-| mm9 genome | | 0.418 | 8.3 | 0.191 | | |
-| danRer7 Bio-CAP liver | 34 300 | 0.378 | 25.5 | 0.714 | 0.004 | 0.000 |
-| danRer7 genome | | 0.366 | 17.9 | 0.534 | | |
+| column | measure |
+|---|---|
+| GC | (C+G)/L, pooled over all bases of the set (L = A+C+G+T) |
+| CpG per kb | CpG count per 1 000 bases, pooled |
+| CpG o/e | observed over expected CpG, CpG·L/(C·G), pooled |
+| meet GGF | fraction of regions that as a whole have L ≥ 200, GC ≥ 50% and o/e > 0.6 |
+| meet Takai–Jones | fraction of regions that as a whole have L ≥ 500, GC ≥ 55% and o/e ≥ 0.65 |
 
-GC, CpG per kb and o/e are pooled over all bases of a set; "meet" is the
-fraction of regions that as a whole pass the definition (GGF: L ≥ 200,
-GC ≥ 50%, o/e > 0.6; Takai–Jones: L ≥ 500, GC ≥ 55%, o/e ≥ 0.65).
 Code: `scripts/refsets/composition.py` (rule `refset_composition`);
-tables `results/refsets/{asm}/{refset}_composition.tsv`, rendered in
-`results/refsets/summary.md` and, for every atlas cell type,
-`results/refsets/hg38_hma_sets.md`.
+tables `results/refsets/{asm}/{refset}_composition.tsv`, rendered with
+medians over regions in `results/refsets/summary.md` and, for every atlas
+cell type, `results/refsets/hg38_hma_sets.md`.
 
-In short: the human and mouse references are CpG-rich; the zebrafish
-regions are hardly different from their genome.
+## Bio-CAP: human, mouse and zebrafish
 
-## Human and mouse
+### The reference
 
-How well each run finds the reference regions of human and mouse, grouped
-by method as in `reports/tools.md`. The rows are the runs of the Tool
-differences page. Full tables, with every run and measure:
-`results/refsets/summary.md` (main sets) and
-`results/refsets/hg38_hma_sets.md` (MCC and island recall for every atlas
-cell type), made by `scripts/refsets/summarize.py`.
+Long et al. 2013, *eLife* 2:e00348. A protein domain that binds
+unmethylated CpG (CxxC) captures the unmethylated CpG-rich DNA, which is
+then sequenced. Peaks are called with MACS 1.4 against the input, kept
+when found in both biological replicates and merged when closer than
+200 bp (GEO sample descriptions). It is the one method applied to all
+three species, on the assemblies the peaks were called on. One set per
+sample:
 
-### MCC
+| species | assembly | sample | set | regions ¹ |
+|---|---|---|---|---:|
+| human | hg19 | liver | `hs_liver` | 35 325 |
+|  |  | testes | `hs_testes` | 40 697 |
+| mouse | mm9 | liver | `mm_liver` | 18 142 |
+|  |  | testes | `mm_testes` | 33 806 |
+|  |  | ES cells | `mm_es` | 26 115 |
+| zebrafish | danRer7 | liver | `dr_liver` | 34 300 |
+|  |  | testes | `dr_testes` | 26 322 |
+|  |  | 24 hpf embryos | `dr_24hpf` | 27 550 |
 
-Per-base MCC against the hg38 atlas sets (`all`, `any`, `Liver-Hep`) and
-the Bio-CAP samples of hg19 and mm9.
+1. After the cut to the scored universe ([Scoring](#scoring)), as in the
+   table headings of `results/refsets/summary.md`.
 
-| method | tool | setting | `all` | `any` | `Liver-Hep` | `hs_liver` | `hs_testes` | `mm_liver` | `mm_testes` | `mm_es` |
-|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| GGF | cpgisle | `ggf` | 0.247 | 0.322 | 0.313 | 0.319 | 0.363 | 0.309 | 0.336 | 0.329 |
-|  | CpGIScan | 200/50/0.6 | 0.225 | 0.293 | 0.287 | 0.284 | 0.325 | 0.291 | 0.312 | 0.307 |
-|  | marceelrf/cpg | `gardiner` | 0.254 | 0.330 | 0.319 | 0.376 | 0.426 | 0.425 | 0.403 | 0.411 |
-|  | EMBOSS | newcpgreport, window 200 ¹ | 0.357 | 0.402 | 0.434 | 0.368 | 0.399 | 0.342 | 0.321 | 0.341 |
-| Takai–Jones | cpgisle | `takai-jones` | 0.493 | 0.528 | 0.586 | 0.490 | 0.482 | 0.436 | 0.380 | 0.422 |
-|  | CpGIScan | 500/55/0.65 (defaults) | 0.462 | 0.506 | 0.550 | 0.508 | 0.515 | 0.476 | 0.423 | 0.467 |
-|  | marceelrf/cpg | `--criteria takai` | 0.421 | 0.478 | 0.505 | 0.534 | 0.552 | 0.540 | 0.466 | 0.512 |
-| UCSC running score | cpgisle | `ucsc` | 0.406 | 0.455 | 0.497 | 0.408 | 0.415 | 0.356 | 0.314 | 0.348 |
-|  | UCSC `cpg_lh` |  | 0.406 | 0.454 | 0.497 | 0.408 | 0.415 | 0.356 | 0.314 | 0.348 |
-| CpGcluster | cpgisle | `cpgcluster` | 0.303 | 0.368 | 0.380 | 0.331 | 0.360 | 0.327 | 0.329 | 0.339 |
-|  | CpGcluster.pl |  | 0.303 | 0.368 | 0.380 | 0.331 | 0.360 | 0.327 | 0.329 | 0.339 |
-| HMM | cpgisle | `hmm` | 0.295 | 0.390 | 0.385 | 0.381 | 0.362 | 0.350 | 0.319 | 0.353 |
-|  | CPGIFinder | defaults | no output ² |  |  |  |  |  |  |  |
-|  | CPGIFinder | input split at N runs ³ | 0.333 | 0.418 | 0.428 | 0.391 | 0.384 | 0.353 | 0.318 | 0.353 |
-| own method | marceelrf/cpg | running sum ⁴ | 0.316 | 0.332 | 0.354 | 0.374 | 0.415 | 0.456 | 0.397 | 0.425 |
-|  | EMBOSS | cpgreport | 0.206 | 0.274 | 0.263 | 0.246 | 0.260 | 0.189 | 0.189 | 0.195 |
-|  | EMBOSS | newcpgseek | 0.251 | 0.327 | 0.319 | 0.291 | 0.306 | 0.239 | 0.236 | 0.246 |
-|  | CpGProD |  | 0.355 | 0.421 | 0.434 | 0.463 | 0.517 | 0.448 | 0.432 | 0.451 |
+Source: GEO GSE43512 (files Last-Modified 2013-01-15), downloaded
+2026-12-17 (UTC); SHA-256 per file in `config/config.yaml`.
+Code: `scripts/refsets/prepare.py`.
+
+### What it can and cannot show
+
+- **Bio-CAP peaks are broad.** The peaks are merged within 200 bp, so they
+  are often longer than the islands of any method; per-base sensitivity is
+  bounded below 1 for that reason alone. Per-island recall (a reference
+  region with any predicted base) is less affected. As whole regions, few
+  peaks meet a CpG island definition even in mammals (composition below),
+  although their pooled CpG density is 3.7 to 4.5 times the genome's.
+- **Repeats.** Bio-CAP used "only uniquely mapping reads" (Long et al.
+  2013, Materials and methods; Bowtie 0.12.7, MACS 1.4.0), so unmethylated
+  regions in repeats are under-represented in the reference, while every
+  tool here reads the uppercased, unmasked genome and reports islands in
+  repeats. This lowers precision for all tools; tools that report more
+  islands in repeats lose more.
+
+### Composition
+
+| set | GC | CpG per kb | CpG o/e | meet GGF | meet Takai–Jones |
+|---|---:|---:|---:|---:|---:|
+| `hs_liver` | 0.559 | 45.0 | 0.576 | 0.327 | 0.172 |
+| `hs_testes` | 0.540 | 43.1 | 0.591 | 0.266 | 0.115 |
+| hg19 genome | 0.409 | 9.9 | 0.236 | | |
+| `mm_liver` | 0.518 | 33.9 | 0.505 | 0.155 | 0.036 |
+| `mm_testes` | 0.509 | 31.1 | 0.479 | 0.122 | 0.033 |
+| `mm_es` | 0.521 | 33.8 | 0.498 | 0.167 | 0.053 |
+| mm9 genome | 0.418 | 8.3 | 0.191 | | |
+| `dr_liver` | 0.378 | 25.5 | 0.714 | 0.004 | 0.000 |
+| `dr_testes` | 0.379 | 26.9 | 0.750 | 0.004 | 0.001 |
+| `dr_24hpf` | 0.379 | 26.8 | 0.748 | 0.004 | 0.001 |
+| danRer7 genome | 0.366 | 17.9 | 0.534 | | |
+
+In short: the human and mouse peaks are CpG-rich, yet only 12–33% of
+them meet the GGF criteria as a whole; the zebrafish peaks are hardly
+different from their genome.
+
+### Human and mouse
+
+Per-base MCC against the hg19 and mm9 samples, grouped by method as in
+`reports/tools.md`; the rows are the runs of the Tool differences page.
+Full tables, with every run and measure: `results/refsets/summary.md`,
+made by `scripts/refsets/summarize.py`.
+
+| method | tool | setting | `hs_liver` | `hs_testes` | `mm_liver` | `mm_testes` | `mm_es` |
+|---|---|---|---:|---:|---:|---:|---:|
+| GGF | cpgisle | `ggf` | 0.319 | 0.363 | 0.309 | 0.336 | 0.329 |
+|  | CpGIScan | 200/50/0.6 | 0.284 | 0.325 | 0.291 | 0.312 | 0.307 |
+|  | marceelrf/cpg | `gardiner` | 0.376 | 0.426 | 0.425 | 0.403 | 0.411 |
+|  | EMBOSS | newcpgreport, window 200 ¹ | 0.368 | 0.399 | 0.342 | 0.321 | 0.341 |
+| Takai–Jones | cpgisle | `takai-jones` | 0.490 | 0.482 | 0.436 | 0.380 | 0.422 |
+|  | CpGIScan | 500/55/0.65 (defaults) | 0.508 | 0.515 | 0.476 | 0.423 | 0.467 |
+|  | marceelrf/cpg | `--criteria takai` | 0.534 | 0.552 | 0.540 | 0.466 | 0.512 |
+| UCSC running score | cpgisle | `ucsc` | 0.408 | 0.415 | 0.356 | 0.314 | 0.348 |
+|  | UCSC `cpg_lh` |  | 0.408 | 0.415 | 0.356 | 0.314 | 0.348 |
+| CpGcluster | cpgisle | `cpgcluster` | 0.331 | 0.360 | 0.327 | 0.329 | 0.339 |
+|  | CpGcluster.pl |  | 0.331 | 0.360 | 0.327 | 0.329 | 0.339 |
+| HMM | cpgisle | `hmm` | 0.381 | 0.362 | 0.350 | 0.319 | 0.353 |
+|  | CPGIFinder | defaults | no output ² |  |  |  |  |
+|  | CPGIFinder | input split at N runs ³ | 0.391 | 0.384 | 0.353 | 0.318 | 0.353 |
+| own method | marceelrf/cpg | running sum ⁴ | 0.374 | 0.415 | 0.456 | 0.397 | 0.425 |
+|  | EMBOSS | cpgreport | 0.246 | 0.260 | 0.189 | 0.189 | 0.195 |
+|  | EMBOSS | newcpgseek | 0.291 | 0.306 | 0.239 | 0.236 | 0.246 |
+|  | CpGProD |  | 0.463 | 0.517 | 0.448 | 0.432 | 0.451 |
 
 1. `cpgplot` with a 200-bp window scores the same in human and mouse
    (two more islands on hg38, defect `emboss-cpgplot-nrun`); full tables.
@@ -231,101 +205,43 @@ the Bio-CAP samples of hg19 and mm9.
    CPGIFinder one by one.
 4. `gardiner --algorithm runningsum`.
 
-### Islands against the atlas `all` set
-
-The constitutively unmethylated regions of hg38 (8 021 regions), island
-by island and base by base. Notes 1–4 as under the MCC table.
-
-| method | tool | setting | islands | island recall | island precision | bp sensitivity | bp precision |
-|---|---|---|---:|---:|---:|---:|---:|
-| GGF | cpgisle | `ggf` | 361 921 | 0.999 | 0.028 | 0.875 | 0.074 |
-|  | CpGIScan | 200/50/0.6 | 424 232 | 0.990 | 0.038 | 0.710 | 0.076 |
-|  | marceelrf/cpg | `gardiner` | 432 045 | 0.999 | 0.036 | 0.927 | 0.073 |
-|  | EMBOSS | newcpgreport, window 200 ¹ | 122 352 | 0.994 | 0.096 | 0.726 | 0.180 |
-| Takai–Jones | cpgisle | `takai-jones` | 26 441 | 0.954 | 0.301 | 0.759 | 0.324 |
-|  | CpGIScan | 500/55/0.65 (defaults) | 49 481 | 0.983 | 0.244 | 0.826 | 0.263 |
-|  | marceelrf/cpg | `--criteria takai` | 52 006 | 0.986 | 0.253 | 0.888 | 0.204 |
-| UCSC running score | cpgisle | `ucsc` | 51 400 | 0.973 | 0.156 | 0.658 | 0.255 |
-|  | UCSC `cpg_lh` |  | 51 402 | 0.973 | 0.156 | 0.658 | 0.255 |
-| CpGcluster | cpgisle | `cpgcluster` | 198 445 | 0.992 | 0.092 | 0.655 | 0.145 |
-|  | CpGcluster.pl |  | 198 445 | 0.992 | 0.092 | 0.655 | 0.145 |
-| HMM | cpgisle | `hmm` | 80 428 | 0.977 | 0.114 | 0.663 | 0.136 |
-|  | CPGIFinder | defaults | no output ² |  |  |  |  |
-|  | CPGIFinder | input split at N runs ³ | 72 201 | 0.979 | 0.130 | 0.649 | 0.175 |
-| own method | marceelrf/cpg | running sum ⁴ | 75 030 | 0.845 | 0.096 | 0.699 | 0.147 |
-|  | EMBOSS | cpgreport | 20 040 157 | 1.000 | 0.004 | 0.719 | 0.064 |
-|  | EMBOSS | newcpgseek | 2 893 025 | 1.000 | 0.010 | 0.705 | 0.094 |
-|  | CpGProD |  | 77 987 | 0.996 | 0.102 | 0.938 | 0.139 |
-
-### What the tables show
-
 #### GGF
 
-- **Permissive 200-bp definitions win island recall and lose precision.**
-  cpgisle `ggf`, CpGIScan 200/50/0.6 and marceelrf/cpg `gardiner` report
-  361 921 to 432 045 islands on hg38 and hit almost every constitutive
-  region (atlas `all`: island recall 0.990–0.999) with island precision
-  0.028–0.038; their MCC against `all` is 0.225–0.254.
-- **EMBOSS with a 200-bp window** reports about a third as many islands as
-  cpgisle `ggf` (122 352) and scores higher (MCC 0.357 against `all`).
+- Among the 200-bp definitions marceelrf/cpg `gardiner` scores highest on
+  every sample (MCC 0.376–0.426), as `takai` does among the Takai–Jones
+  runs: the same extension of its islands into the flanks (see
+  [The two references together](#the-two-references-together)).
 
 #### Takai–Jones
 
-- **Stricter definitions agree best per base.** Against the constitutive
-  atlas set (`all`, hg38) the highest MCC of all runs is cpgisle
-  `takai-jones` (0.493), then CpGIScan defaults (0.462) and marceelrf/cpg
-  `takai` (0.421). Against Bio-CAP the order is marceelrf/cpg `takai`
-  first (hg19 liver 0.534, mm9 liver 0.540), then CpGIScan defaults (0.508,
-  0.476) and cpgisle `takai-jones` (0.490, 0.436).
-- **marceelrf/cpg `takai` gains from its defect on broad references.** Its
-  islands extend into CpG-poor flanks while the whole region still passes
-  (defect `marceelrf-extension`), so they are longer than islands that meet
-  the Takai–Jones criteria as a whole (twice as many islands as cpgisle
-  `takai-jones` on hg38, 52 006 vs 26 441). Against the broad Bio-CAP peaks
-  that raises per-base sensitivity (hg19 liver 0.474 vs 0.317) and MCC;
-  against the narrower atlas regions cpgisle's exact implementation scores
-  higher (`all` 0.493 vs 0.421). This is a property of the references, not
-  evidence for the extension.
-
-#### UCSC running score
-
-- **cpgisle `ucsc` scores as `cpg_lh`.** The two differ by the islands
-  with o/e exactly 0.6 (defect `ucsc-oe-single-precision`; hg38 51 400 vs
-  51 402), and their MCC by at most 0.001 (`any` 0.455 vs 0.454). With
-  MCC 0.406 against `all` they come after the three Takai–Jones runs.
-
-#### CpGcluster
-
-- **cpgisle `cpgcluster` and CpGcluster.pl are identical** on hg38, hg19,
-  mm9 and danRer7 (danRer7: 155 942 islands each; both leave the distances
-  across N runs out of the threshold, `cpgcluster-n-runs`), so their scores
-  are too (MCC 0.303 against `all`).
+- **The Takai–Jones runs score highest.** On every sample the order is
+  marceelrf/cpg `takai` (hg19 liver 0.534, mm9 liver 0.540), then
+  CpGIScan defaults (0.508, 0.476) and cpgisle `takai-jones` (0.490,
+  0.436). marceelrf/cpg `takai` covers more of the broad peaks (bp
+  sensitivity, hg19 liver: 0.474 against 0.317 for cpgisle).
 
 #### HMM
 
-- **CPGIFinder** (input split at N runs) is in the middle of the field:
-  MCC 0.333 against atlas `all` (island recall 0.979, island precision
-  0.130), 0.365–0.469 across the 39 atlas cell types, 0.391 against hg19
-  liver and 0.353 against mm9 liver.
-- **cpgisle `hmm`** scores close to it: MCC 0.295 against `all`, 0.381
-  against hg19 liver and 0.350 against mm9 liver.
+- CPGIFinder (input split at N runs) gives 0.391 against hg19 liver and
+  0.353 against mm9 liver; cpgisle `hmm` 0.381 and 0.350.
 
 #### Own method
 
-- **CpGProD** is close to the Takai–Jones runs against Bio-CAP (hg19 liver
-  0.463, mm9 liver 0.448) and lower against `all` (0.355).
-- **EMBOSS `cpgreport` and `newcpgseek`** report millions of short islands
-  (20 040 157 and 2 893 025 on hg38). They hit every constitutive region
-  (island recall 1.000) at island precision 0.004 and 0.010, the extreme
-  case of "Many small islands win recall" above.
+- **CpGProD** is close to the Takai–Jones runs (hg19 liver 0.463, mm9
+  liver 0.448; hg19 testes 0.517, above cpgisle `takai-jones`).
+- **EMBOSS `cpgreport` and `newcpgseek`** score MCC 0.189–0.306.
 
-In short: in human and mouse the stricter definitions (Takai–Jones and
-similar) agree best with the experiments.
+The UCSC running score and CpGcluster rows are discussed with both
+references together.
 
-## Zebrafish
+In short: against Bio-CAP in human and mouse the Takai–Jones runs and
+CpGProD score highest, led by marceelrf/cpg `takai`, whose long islands
+suit the broad peaks.
 
-The same runs against the three zebrafish Bio-CAP samples (danRer7:
-liver, testes, 24 hpf embryos). Notes 1–4 as under the MCC table.
+### Zebrafish
+
+The same runs against the three zebrafish samples. Notes 1–4 as under the
+human and mouse table.
 
 | method | tool | setting | MCC liver | MCC testes | MCC 24 hpf | island recall, liver | island precision, liver |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -370,7 +286,8 @@ from two definitions directly.
 
 In short: no sequence method finds the zebrafish regions.
 
-### Without a GC criterion (exploratory)
+### Zebrafish without a GC criterion (exploratory)
+
 
 Does the GC criterion cause the failure in zebrafish? Two cpgisle runs use
 their published thresholds with the GC criterion off (`--min-gc 0`):
@@ -419,6 +336,182 @@ run covers.
 In short: dropping the GC criterion helps in zebrafish only a little and
 hurts in human and mouse.
 
+## Human Methylation Atlas: hg38
+
+### The reference
+
+Loyfer et al. 2023, *Nature* 613:355. Whole-genome bisulfite sequencing of
+39 sorted cell types: a second human reference from a different assay
+(bisulfite sequencing, not affinity capture). Per cell type, the regions
+where at least 85% of the fragments covering at least 4 CpGs are
+unmethylated (UCSC track description), on hg38. The sets scored:
+
+| set | regions ¹ | the region is unmethylated in |
+|---|---:|---|
+| `any` | 156 836 | at least one cell type |
+| `all` | 8 021 | all 39 cell types (the constitutive core) |
+| `Liver-Hep` | 40 648 | hepatocytes, the cell type closest to the Bio-CAP liver samples |
+| one per other cell type |  | that cell type (38 sets) ² |
+
+1. After the cut to the scored universe ([Scoring](#scoring)), as in the
+   table headings of `results/refsets/summary.md`.
+2. MCC and island recall in `results/refsets/hg38_hma_sets.md`; the
+   tables below use `all`, `any` and `Liver-Hep`.
+
+Source: UCSC track `humanMethylationAtlasSummary`, subtrack "All
+Unmethylated Regions", `hmaSummaryUnmethylated.bb` (Last-Modified
+2026-02-05), downloaded 2026-12-17 (UTC); SHA-256 in `config/config.yaml`.
+Code: `scripts/refsets/prepare.py`.
+
+### What it can and cannot show
+
+- **Not every non-methylated region is a CpG island.** Tissue-specific
+  unmethylated regions include enhancers and other CpG-poor elements that
+  no sequence-based definition is meant to find. The `any` set holds them
+  all, from every cell type; `all` is the constitutively unmethylated core
+  and is the set closest to what CpG island methods aim at. Recall against
+  `any` is bounded well below 1 for every method.
+
+### Composition
+
+| set | GC | CpG per kb | CpG o/e | meet GGF | meet Takai–Jones |
+|---|---:|---:|---:|---:|---:|
+| `all` | 0.625 | 78.3 | 0.802 | 0.945 | 0.808 |
+| `any` | 0.592 | 58.8 | 0.672 | 0.153 | 0.086 |
+| `Liver-Hep` | 0.622 | 72.9 | 0.755 | 0.423 | 0.291 |
+| hg38 genome | 0.409 | 10.0 | 0.240 | | |
+
+In short: 94.5% of the `all` regions meet the GGF criteria as a whole,
+against 15.3% of the `any` regions.
+
+### Results
+
+Per-base MCC against the three main sets, grouped by method as in
+`reports/tools.md`; the rows are the runs of the Tool differences page.
+Full tables: `results/refsets/summary.md` (main sets) and
+`results/refsets/hg38_hma_sets.md` (MCC and island recall for every cell
+type), made by `scripts/refsets/summarize.py`.
+
+| method | tool | setting | `all` | `any` | `Liver-Hep` |
+|---|---|---|---:|---:|---:|
+| GGF | cpgisle | `ggf` | 0.247 | 0.322 | 0.313 |
+|  | CpGIScan | 200/50/0.6 | 0.225 | 0.293 | 0.287 |
+|  | marceelrf/cpg | `gardiner` | 0.254 | 0.330 | 0.319 |
+|  | EMBOSS | newcpgreport, window 200 ¹ | 0.357 | 0.402 | 0.434 |
+| Takai–Jones | cpgisle | `takai-jones` | 0.493 | 0.528 | 0.586 |
+|  | CpGIScan | 500/55/0.65 (defaults) | 0.462 | 0.506 | 0.550 |
+|  | marceelrf/cpg | `--criteria takai` | 0.421 | 0.478 | 0.505 |
+| UCSC running score | cpgisle | `ucsc` | 0.406 | 0.455 | 0.497 |
+|  | UCSC `cpg_lh` |  | 0.406 | 0.454 | 0.497 |
+| CpGcluster | cpgisle | `cpgcluster` | 0.303 | 0.368 | 0.380 |
+|  | CpGcluster.pl |  | 0.303 | 0.368 | 0.380 |
+| HMM | cpgisle | `hmm` | 0.295 | 0.390 | 0.385 |
+|  | CPGIFinder | defaults | no output ² |  |  |
+|  | CPGIFinder | input split at N runs ³ | 0.333 | 0.418 | 0.428 |
+| own method | marceelrf/cpg | running sum ⁴ | 0.316 | 0.332 | 0.354 |
+|  | EMBOSS | cpgreport | 0.206 | 0.274 | 0.263 |
+|  | EMBOSS | newcpgseek | 0.251 | 0.327 | 0.319 |
+|  | CpGProD |  | 0.355 | 0.421 | 0.434 |
+
+1. `cpgplot` with a 200-bp window scores the same in human and mouse
+   (two more islands on hg38, defect `emboss-cpgplot-nrun`); full tables.
+2. CPGIFinder stops at the first N or lowercase base (defect
+   `cpgifinder-n-lowercase`) and writes no output on a genome; scored as a
+   run with no output (0 in the full tables).
+3. Not a default run: the input cut into N-free records, given to
+   CPGIFinder one by one.
+4. `gardiner --algorithm runningsum`.
+
+Against the constitutive core (`all`, 8 021 regions), island by island and
+base by base. Notes 1–4 as above.
+
+| method | tool | setting | islands | island recall | island precision | bp sensitivity | bp precision |
+|---|---|---|---:|---:|---:|---:|---:|
+| GGF | cpgisle | `ggf` | 361 921 | 0.999 | 0.028 | 0.875 | 0.074 |
+|  | CpGIScan | 200/50/0.6 | 424 232 | 0.990 | 0.038 | 0.710 | 0.076 |
+|  | marceelrf/cpg | `gardiner` | 432 045 | 0.999 | 0.036 | 0.927 | 0.073 |
+|  | EMBOSS | newcpgreport, window 200 ¹ | 122 352 | 0.994 | 0.096 | 0.726 | 0.180 |
+| Takai–Jones | cpgisle | `takai-jones` | 26 441 | 0.954 | 0.301 | 0.759 | 0.324 |
+|  | CpGIScan | 500/55/0.65 (defaults) | 49 481 | 0.983 | 0.244 | 0.826 | 0.263 |
+|  | marceelrf/cpg | `--criteria takai` | 52 006 | 0.986 | 0.253 | 0.888 | 0.204 |
+| UCSC running score | cpgisle | `ucsc` | 51 400 | 0.973 | 0.156 | 0.658 | 0.255 |
+|  | UCSC `cpg_lh` |  | 51 402 | 0.973 | 0.156 | 0.658 | 0.255 |
+| CpGcluster | cpgisle | `cpgcluster` | 198 445 | 0.992 | 0.092 | 0.655 | 0.145 |
+|  | CpGcluster.pl |  | 198 445 | 0.992 | 0.092 | 0.655 | 0.145 |
+| HMM | cpgisle | `hmm` | 80 428 | 0.977 | 0.114 | 0.663 | 0.136 |
+|  | CPGIFinder | defaults | no output ² |  |  |  |  |
+|  | CPGIFinder | input split at N runs ³ | 72 201 | 0.979 | 0.130 | 0.649 | 0.175 |
+| own method | marceelrf/cpg | running sum ⁴ | 75 030 | 0.845 | 0.096 | 0.699 | 0.147 |
+|  | EMBOSS | cpgreport | 20 040 157 | 1.000 | 0.004 | 0.719 | 0.064 |
+|  | EMBOSS | newcpgseek | 2 893 025 | 1.000 | 0.010 | 0.705 | 0.094 |
+|  | CpGProD |  | 77 987 | 0.996 | 0.102 | 0.938 | 0.139 |
+
+#### GGF
+
+- **Permissive 200-bp definitions win island recall and lose precision.**
+  cpgisle `ggf`, CpGIScan 200/50/0.6 and marceelrf/cpg `gardiner` report
+  361 921 to 432 045 islands on hg38 and hit almost every constitutive
+  region (`all`: island recall 0.990–0.999) with island precision
+  0.028–0.038; their MCC against `all` is 0.225–0.254.
+- **EMBOSS with a 200-bp window** reports about a third as many islands as
+  cpgisle `ggf` (122 352) and scores higher (MCC 0.357 against `all`).
+
+#### Takai–Jones
+
+- **cpgisle `takai-jones` scores highest of all runs** on every set
+  (`all` 0.493, `any` 0.528, `Liver-Hep` 0.586), then CpGIScan defaults
+  (`all` 0.462) and marceelrf/cpg `takai` (0.421).
+
+#### HMM
+
+- **CPGIFinder** (input split at N runs) is in the middle of the field:
+  MCC 0.333 against `all` (island recall 0.979, island precision 0.130)
+  and 0.365–0.469 across the 39 cell types. cpgisle `hmm` gives 0.295
+  against `all`.
+
+#### Own method
+
+- **CpGProD** gives 0.355 against `all`, below its Bio-CAP scores.
+- **EMBOSS `cpgreport` and `newcpgseek`** report millions of short islands
+  (20 040 157 and 2 893 025 on hg38). They hit every constitutive region
+  (island recall 1.000) at island precision 0.004 and 0.010, the extreme
+  case of "Many small islands win recall" ([Scoring](#scoring)).
+
+In short: against the atlas cpgisle `takai-jones` scores highest on every
+set.
+
+## The two references together
+
+- **Stricter definitions agree best with both.** The Takai–Jones runs lead
+  against the atlas `all` set and, with CpGProD, against Bio-CAP in human
+  and mouse.
+- **Their order depends on the reference: marceelrf/cpg `takai` gains
+  from its defect on broad references.** Its islands extend into CpG-poor
+  flanks while the whole region still passes (defect
+  `marceelrf-extension`), so they are longer than islands that meet the
+  Takai–Jones criteria as a whole (twice as many islands as cpgisle
+  `takai-jones` on hg38, 52 006 vs 26 441). Against the broad Bio-CAP
+  peaks that raises per-base sensitivity (hg19 liver 0.474 vs 0.317) and
+  MCC; against the narrower atlas regions cpgisle's exact implementation
+  scores higher (`all` 0.493 vs 0.421). This is a property of the
+  references, not evidence for the extension.
+- **Faithful reimplementations score as their originals.** cpgisle `ucsc`
+  and `cpg_lh` differ by the islands with o/e exactly 0.6 (defect
+  `ucsc-oe-single-precision`; hg38 51 400 vs 51 402) and their MCC differ
+  by at most 0.001; cpgisle `cpgcluster` and CpGcluster.pl are identical on
+  hg38, hg19, mm9 and danRer7 (danRer7: 155 942 islands each; both leave
+  the distances across N runs out of the threshold, `cpgcluster-n-runs`).
+  EMBOSS `cpgplot` and `newcpgreport` give the same scores in human and
+  mouse (two more islands for `cpgplot` with window 200 on hg38, defect
+  `emboss-cpgplot-nrun`).
+- **No sequence method finds the zebrafish regions**, with or without a GC
+  criterion ([Zebrafish](#zebrafish)).
+
+In short: in human and mouse the stricter definitions (Takai–Jones and
+similar) agree best with both experiments, and cpgisle's exact
+Takai–Jones scores highest against the atlas; in zebrafish no method
+works.
+
 ## Setup and reproduction
 
 Date: 2026-12-18 (reviewed and merged the same day). Every run is scored on every
@@ -435,7 +528,7 @@ export PATH=$PWD/work/envs/workflow/bin:$PATH     # envs/workflow.yaml
 snakemake -s workflow/Snakefile --use-conda --cores 16 --resources mem_mb=27000 refsets
 ```
 
-The exploratory runs without a GC criterion (below) have their
+The exploratory runs without a GC criterion have their
 own target, `refsets_gcfree` (same options).
 
 `--resources mem_mb=27000` keeps the memory-hungry jobs on whole assemblies
