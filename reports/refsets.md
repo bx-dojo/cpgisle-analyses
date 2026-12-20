@@ -15,42 +15,64 @@ a second human reference from a different assay.
 
 | set | assay | assembly | samples |
 |---|---|---|---|
-| Bio-CAP non-methylated islands ¹ | CxxC affinity capture ² | hg19, mm9, danRer7 ³ | 8 samples ⁶ |
-| Human Methylation Atlas unmethylated regions ⁴ | whole-genome bisulfite sequencing ⁵ | hg38 | 39 cell types |
+| [Bio-CAP non-methylated islands](#bio-cap-non-methylated-islands) | CxxC affinity capture | hg19, mm9, danRer7 | 8 samples |
+| [Human Methylation Atlas unmethylated regions](#human-methylation-atlas-unmethylated-regions) | whole-genome bisulfite sequencing | hg38 | 39 cell types |
 
-1. Long et al. 2013, eLife 2:e00348. GEO GSE43512 (files Last-Modified
-   2013-01-15), downloaded 2026-12-17 (UTC); SHA-256 per file in
-   `config/config.yaml`.
-2. Capture of unmethylated CpG-rich DNA, sequenced; MACS 1.4 peaks against
-   input, kept when found in both biological replicates, merged when closer
-   than 200 bp (GEO sample descriptions).
-3. The assemblies the peaks were called on.
-4. Loyfer et al. 2023, Nature 613:355. UCSC track
-   `humanMethylationAtlasSummary`, subtrack "All Unmethylated Regions",
-   `hmaSummaryUnmethylated.bb` (Last-Modified 2026-02-05), downloaded
-   2026-12-17 (UTC); SHA-256 in `config/config.yaml`.
-5. Of 39 sorted cell types; per cell type, regions where at least 85% of
-   the fragments covering at least 4 CpGs are unmethylated (UCSC track
-   description).
-6. Human liver, testes; mouse liver, testes, ES cells; zebrafish liver,
-   testes, 24 hpf embryos.
+Each set is scored on the assembly it was made on; there is no liftover.
+All tools are therefore also run on hg19, mm9 and danRer7 (approved for
+this analysis only).
 
-Bio-CAP is the one method applied to all three species; the atlas is a
-second human reference from a different assay (bisulfite sequencing, not
-affinity capture). Each set is scored on the assembly it was made on; there
-is no liftover. All tools are therefore also run on hg19, mm9 and danRer7
-(approved for this analysis only).
+### Bio-CAP non-methylated islands
 
-Sets scored:
+Long et al. 2013, *eLife* 2:e00348. A protein domain that binds
+unmethylated CpG (CxxC) captures the unmethylated CpG-rich DNA, which is
+then sequenced. Peaks are called with MACS 1.4 against the input, kept
+when found in both biological replicates and merged when closer than
+200 bp (GEO sample descriptions). It is the one method applied to all
+three species, on the assemblies the peaks were called on. One set per
+sample:
 
-- Bio-CAP: one set per sample.
-- Atlas: `any` (the region is unmethylated in at least one cell type),
-  `all` (in all 39), and one set per cell type. The main tables use `any`,
-  `all` and `Liver-Hep` (hepatocytes, the cell type closest to the Bio-CAP
-  liver samples); every cell type is in the supplement.
+| species | assembly | sample | set | regions ¹ |
+|---|---|---|---|---:|
+| human | hg19 | liver | `hs_liver` | 35 325 |
+|  |  | testes | `hs_testes` | 40 697 |
+| mouse | mm9 | liver | `mm_liver` | 18 142 |
+|  |  | testes | `mm_testes` | 33 806 |
+|  |  | ES cells | `mm_es` | 26 115 |
+| zebrafish | danRer7 | liver | `dr_liver` | 34 300 |
+|  |  | testes | `dr_testes` | 26 322 |
+|  |  | 24 hpf embryos | `dr_24hpf` | 27 550 |
 
-Code: `scripts/refsets/prepare.py`. Reference sizes after the cut to the
-universe are in the table headings of `results/refsets/summary.md`.
+1. After the cut to the scored universe ([Scoring](#scoring)), as in the
+   table headings of `results/refsets/summary.md`.
+
+Source: GEO GSE43512 (files Last-Modified 2013-01-15), downloaded
+2026-12-17 (UTC); SHA-256 per file in `config/config.yaml`.
+
+### Human Methylation Atlas unmethylated regions
+
+Loyfer et al. 2023, *Nature* 613:355. Whole-genome bisulfite sequencing of
+39 sorted cell types: a second human reference from a different assay
+(bisulfite sequencing, not affinity capture). Per cell type, the regions
+where at least 85% of the fragments covering at least 4 CpGs are
+unmethylated (UCSC track description), on hg38. The sets scored:
+
+| set | regions ¹ | the region is unmethylated in |
+|---|---:|---|
+| `any` | 156 836 | at least one cell type |
+| `all` | 8 021 | all 39 cell types (the constitutive core) |
+| `Liver-Hep` | 40 648 | hepatocytes, the cell type closest to the Bio-CAP liver samples |
+| one per other cell type |  | that cell type (38 sets) ² |
+
+1. After the cut to the scored universe, as for Bio-CAP.
+2. MCC and island recall in `results/refsets/hg38_hma_sets.md`; the main
+   tables use `any`, `all` and `Liver-Hep`.
+
+Source: UCSC track `humanMethylationAtlasSummary`, subtrack "All
+Unmethylated Regions", `hmaSummaryUnmethylated.bb` (Last-Modified
+2026-02-05), downloaded 2026-12-17 (UTC); SHA-256 in `config/config.yaml`.
+
+Code: `scripts/refsets/prepare.py` (both sets).
 
 ## What the references are and are not
 
