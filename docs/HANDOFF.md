@@ -37,6 +37,9 @@ last merge `d3df9a7` on 2026-12-20, site rebuilt):
   names, one row per column of the chr21 table and in its order (section
   "Every tool on human chr21", formerly "chr21 (46.7 Mb)"), which gained
   the "fail whole" column (from `results/diff/hg38_chr21/summary.md`);
+- Tool differences and Mouse and zebrafish pages: the findings under the
+  tables go one item per measure, in the table's order, with "Other
+  checks" for results outside the tables (2026-12-20);
 - website: numbers with space-separated digit groups (`582 323`) are kept
   on one line (narrow no-break space, `keep_numbers_whole` in
   `scripts/site_pages.py`; the reports keep plain spaces).
