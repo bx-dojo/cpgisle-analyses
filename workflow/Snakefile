@@ -604,11 +604,7 @@ def bench_jobs(inp):
 
 
 def bench_reps(w):
-    if w.input == BENCH["genome_input"] and w.run in CPGISLE_RUNS and int(w.t) == 1:
-        s = BENCH["genome_cpgisle_1thread"]
-    else:
-        s = BENCH["slow"].get(w.run, BENCH)
-    return s
+    return BENCH["slow"].get(w.run, BENCH)
 
 
 def bench_cmd(w, input):
@@ -704,7 +700,7 @@ rule bench_scaling:
         "work/bench/hg38_scaling.log",
     threads: workflow.cores
     params:
-        bin=tool_bin("cpgisle"),
+        bin=os.path.relpath(tool_bin("cpgisle")),  # relative: hyperfine records the command
         threads=" ".join(map(str, BENCH["scaling_threads"])),
         warmup=BENCH["warmup"],
         runs=BENCH["runs"],

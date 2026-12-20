@@ -37,7 +37,7 @@ PAGES = [  # report, page, menu name, one line for the index[, cpgisle version o
     ("reports/species-mm39-danRer11.md", "tools-mouse-zebrafish.md", "Mouse and zebrafish",
      "the same comparisons on mouse and zebrafish"),
     ("reports/bench-hg38.md", "speed-memory.md", "Speed and memory",
-     "run time, memory and thread scaling", "0.3.1"),
+     "run time, memory and thread scaling"),
     ("reports/refsets.md", "reference-sets.md", "Reference sets",
      "every tool against experimentally non-methylated regions"),
 ]

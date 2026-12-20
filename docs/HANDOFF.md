@@ -1,6 +1,6 @@
 # Handoff: the analyses, moved from cpgisle-manuscript
 
-Written 2026-12-18, updated 2026-12-19. Until 2026-12-18 the analyses lived in the private
+Written 2026-12-18, updated 2026-12-20. Until 2026-12-18 the analyses lived in the private
 repository bx-dojo/cpgisle-manuscript and were exported here by a script. On
 2026-12-18 the user moved them: this repository is now where analyses are
 run and summarized, and `../cpgisle-manuscript` is kept for writing the
@@ -12,7 +12,7 @@ repository started from an export of its state.
 All analyses agreed so far are done, reviewed by the user and merged.
 On 2026-12-18 all of them except `bench` were rerun with cpgisle 0.3.2
 (branch `analysis/cpgisle-0.3.2`, reviewed by the user and merged into
-`main` on 2026-12-18); only the `cpgcluster` results on assemblies with N
+`main` on 2026-12-18), and `bench` on 2026-12-20; only the `cpgcluster` results on assemblies with N
 runs changed (see open point 1). On 2026-12-19 no result of any analysis
 changed; the pages and documents did (all merged into `main` and pushed,
 last merge `d3df9a7` on 2026-12-20, site rebuilt):
@@ -64,7 +64,7 @@ last merge `d3df9a7` on 2026-12-20, site rebuilt):
 | `reports/validation-hg38.md` | the pinned cpgisle against the UCSC tables and the original tools on hg38 | done 2026-12-16 with 0.3.1, rerun with 0.3.2 on 2026-12-18 (same results); page restructured 2026-12-19 |
 | `reports/diff-chr21.md` | all installable tools on hg38 chr21 and 25 synthetic probes, islands audited against each tool's criteria | done 2026-12-10, extended to 2026-12-17 |
 | `reports/species-mm39-danRer11.md` | analysis 1 on mm39 and danRer11 | done 2026-12-17 |
-| `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16 |
+| `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16; cpgisle (0.3.2) and the 3-run tools rerun 2026-12-20 with 5 timed runs |
 | `reports/refsets.md` | analysis 2: every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18 |
 | `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `ucsc-iupac-shift` added) |
 
@@ -162,7 +162,7 @@ rerun is merged, so the evidence for writing is complete.
   users: each report keeps them in a final `## Version checks` section,
   which `scripts/site_pages.py` leaves out of the website (with "Open
   points"). The visible text gives the results of the pinned version and
-  names it (the benchmark page still says it was measured with 0.3.1).
+  names it.
   The validation page shows cpgisle against the other tools and the
   reference datasets, with the reason for each dataset. Any check or
   script about these analyses or cpgisle may be committed to this public
@@ -239,7 +239,9 @@ rerun is merged, so the evidence for writing is complete.
   1 warm-up + 5 timed runs for every run except CPGIFinder (0 + 3, 21 min a
   run). The marceelrf/cpg, EMBOSS and CpGcluster.pl jobs were rerun with
   5 on 2026-12-20 (`bench.slow` in `config/config.yaml` keeps only
-  CPGIFinder); cpgisle was not rerun (still 0.3.1 in the benchmark).
+  CPGIFinder). Then, asked the same day, every cpgisle benchmark job was
+  rerun with 0.3.2 and 1 + 5 runs (the 1-thread whole-hg38 exception
+  `genome_cpgisle_1thread` is gone); the page names one cpgisle version.
 - **2026-12-20, Speed and memory page.** Sections Method (how runs are
   timed), Input and Parameters; tables grouped by method with one value per
   cell. On the website, number ranges stay on one line (word joiners in
@@ -265,8 +267,8 @@ rerun is merged, so the evidence for writing is complete.
    `same` for all 19 (the `internal_N` threshold line of
    `cpgcluster-n-runs` was rerecorded, 10.5 to 10). Updated:
    `cpgcluster-median`, `cpgcluster-n-runs`, the reports, README.
-   `bench` stays on 0.3.1 (left out of the rerun as recommended on
-   2026-12-18; rerun only if the user asks). `docs/cpgisle-0.3.1/` stays as the snapshot the validation
+   `bench` was rerun with 0.3.2 on 2026-12-20 (asked by the user).
+   `docs/cpgisle-0.3.1/` stays as the snapshot the validation
    was checked against; whether to add a 0.3.2 snapshot is not decided.
 2. **Repository public, website live (done 2026-12-18).** The user made
    the repository public and set Settings > Pages > Source to GitHub
@@ -279,12 +281,12 @@ rerun is merged, so the evidence for writing is complete.
 3. **Not run** (`reports/species-mm39-danRer11.md`, "Not run here"):
    CPGIFinder on the whole of mm39 and danRer11; timings outside hg38.
    Ask before adding either.
-4. **Absolute paths in new benchmark results.** hyperfine JSON records each
-   command with the absolute path of the binary (the workflow passes
-   absolute tool paths). Until 2026-12-18 the export script rewrote them;
-   it is gone. Before committing new `results/bench/` files, make the
-   commands relative (for example, change the bench rules to record paths
-   relative to the repository, or rewrite the JSON in the rule).
+4. **Absolute paths in new benchmark results: done 2026-12-20.** The
+   per-run rules record `bash work/bench/...sh` (relative); only
+   `bench_scaling` passed the absolute cpgisle path. It now passes a
+   relative one, and the two scaling exports of 2026-12-20 were rewritten
+   the same way. Still check `grep -l /home/ results/bench/*/*.json`
+   before committing new results.
 
 5. **Local leftovers of the makeCGI trial** (gitignored, can be deleted
    when the user agrees): `data/tools/makecgi/`, `data/tools/makecgi-1.0/`

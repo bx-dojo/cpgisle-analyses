@@ -145,9 +145,7 @@ bench:
   # chr21: every run that succeeds there (cpgifinder needs N-free input; its
   # split run stands for it). cpgisle runs also at 1 thread.
   chr21_input: hg38_chr21
-  # Whole assembly (uppercased): the runs that finish in minutes; cpgisle at
-  # 1 thread with fewer repetitions.
+  # Whole assembly (uppercased): the runs that finish in minutes.
   genome_input: hg38_genome
   genome_runs: [cpg_lh, cpgiscan.defaults, cpgiscan.ggf]
-  genome_cpgisle_1thread: {warmup: 1, runs: 3}
   scaling_threads: [1, 2, 4, 8, 16]

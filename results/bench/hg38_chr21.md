@@ -2,18 +2,18 @@
 
 | run | timed runs | wall time median (s) | range (s) | CPU time median (s) | peak RSS, max (MiB) | peak RSS, hyperfine median (MiB) |
 |---|---:|---:|---:|---:|---:|---:|
-| cpgisle.ucsc -t 1 | 5 | 0.27 | 0.27–0.28 | 0.27 | 50 | 50 |
-| cpgisle.ucsc -t 16 | 5 | 0.11 | 0.10–0.13 | 0.41 | 53 | 51 |
-| cpgisle.ggf -t 1 | 5 | 0.67 | 0.66–0.68 | 0.67 | 51 | 51 |
-| cpgisle.ggf -t 16 | 5 | 0.27 | 0.25–0.30 | 1.00 | 53 | 52 |
-| cpgisle.ggf_reevaluate -t 1 | 5 | 0.67 | 0.66–0.68 | 0.67 | 51 | 51 |
-| cpgisle.ggf_reevaluate -t 16 | 5 | 0.28 | 0.23–0.30 | 1.06 | 53 | 51 |
-| cpgisle.takai_jones -t 1 | 5 | 0.46 | 0.45–0.48 | 0.46 | 51 | 50 |
-| cpgisle.takai_jones -t 16 | 5 | 0.17 | 0.16–0.21 | 0.65 | 53 | 51 |
-| cpgisle.cpgcluster -t 1 | 5 | 0.27 | 0.27–0.27 | 0.27 | 56 | 56 |
-| cpgisle.cpgcluster -t 16 | 5 | 0.11 | 0.10–0.14 | 0.39 | 58 | 58 |
-| cpgisle.hmm -t 1 | 5 | 0.66 | 0.65–0.67 | 0.65 | 58 | 58 |
-| cpgisle.hmm -t 16 | 5 | 0.48 | 0.46–0.55 | 0.81 | 58 | 58 |
+| cpgisle.ucsc -t 1 | 5 | 0.29 | 0.27–0.30 | 0.29 | 50 | 50 |
+| cpgisle.ucsc -t 16 | 5 | 0.11 | 0.09–0.12 | 0.36 | 53 | 53 |
+| cpgisle.ggf -t 1 | 5 | 0.67 | 0.66–0.67 | 0.66 | 51 | 51 |
+| cpgisle.ggf -t 16 | 5 | 0.27 | 0.27–0.30 | 1.04 | 53 | 52 |
+| cpgisle.ggf_reevaluate -t 1 | 5 | 0.68 | 0.67–0.69 | 0.68 | 51 | 51 |
+| cpgisle.ggf_reevaluate -t 16 | 5 | 0.27 | 0.27–0.32 | 1.04 | 53 | 53 |
+| cpgisle.takai_jones -t 1 | 5 | 0.46 | 0.42–0.46 | 0.46 | 50 | 50 |
+| cpgisle.takai_jones -t 16 | 5 | 0.17 | 0.16–0.20 | 0.65 | 53 | 52 |
+| cpgisle.cpgcluster -t 1 | 5 | 0.29 | 0.28–0.31 | 0.29 | 56 | 55 |
+| cpgisle.cpgcluster -t 16 | 5 | 0.13 | 0.11–0.17 | 0.37 | 58 | 58 |
+| cpgisle.hmm -t 1 | 5 | 0.67 | 0.66–0.67 | 0.67 | 58 | 58 |
+| cpgisle.hmm -t 16 | 5 | 0.50 | 0.48–0.51 | 0.86 | 59 | 58 |
 | cpg_lh -t 1 | 5 | 0.69 | 0.65–0.70 | 0.69 | 65 | 65 |
 | cpgiscan.defaults -t 1 | 5 | 1.76 | 1.75–1.77 | 1.75 | 68 | 67 |
 | cpgiscan.ggf -t 1 | 5 | 1.77 | 1.76–1.79 | 1.77 | 67 | 67 |
