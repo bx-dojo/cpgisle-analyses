@@ -199,9 +199,10 @@ rerun is merged, so the evidence for writing is complete.
     table and in its order, and that table uses those names as column
     headings (example: "Method of the audit" on the Tool differences
     page);
-  - findings under a table ("What the table shows", not "Reading") name
-    the rows and columns they use, say what the values mean and then
-    conclude; values from outside the table (such as the bp Jaccard of a
+  - findings under a table ("What the table shows", not "Reading") go
+    one item per column, in the table's order, each saying what that
+    column shows across the rows (decision 2026-12-20, after a version
+    per finding was still hard to follow); values from outside the table (such as the bp Jaccard of a
     pair) say where they come from, and findings that do not use the
     table go in a separate list ("Other checks").
   Keep this layout for new reports and new sections.
