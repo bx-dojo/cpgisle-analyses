@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Summarise the calls on the synthetic probes: one row per run, one column per test.
 
-Usage: probe_summary.py INPUT_DIR CALLS_TSV OUT_MD
+Usage: probe_summary.py INPUT_DIR CALLS_TSV OUT_MD OUT_SHORT_MD
 
 INPUT_DIR/probe_<probe>.fa are the probe sequences (scripts/make_probes.py),
 CALLS_TSV the calls of every run (scripts/probe_table.py; 0-based half-open
@@ -24,6 +24,17 @@ Columns (cells, from the calls):
   lowercase    p11: bp of the lowercase 300-bp block called
   short block  p12: bp called around the 120-bp block
   pieces       probes on which one block is called as more than one island
+
+OUT_SHORT_MD has one value per cell, for the website:
+  ends         bp past the end of the p01 block (negative: before it)
+  equality     bp called of the p03 block (O/E at most exactly 0.60)
+  length       the shortest block reported
+  gaps         the largest gap across which the two islands are one
+  N runs       the longest N run across which the two islands are one
+  edges        bp of the block missed at the start and end together
+  lowercase    yes: the p11 block is found as the p01 block is;
+               no island: neither is found; no: only one is
+  short block, pieces   as above
 """
 import sys
 
@@ -95,6 +106,16 @@ def merged(calls, bl):
     return any(s < b1 and e > a2 for s, e in calls)
 
 
+def largest(values, joined):
+    """'none', the largest value with joined True, or a list if they are not contiguous."""
+    yes = [v for v, j in zip(values, joined) if j]
+    if not yes:
+        return "none"
+    if all(j for v, j in zip(values, joined) if v <= max(yes)):
+        return str(max(yes))
+    return ", ".join(map(str, yes))
+
+
 def up_to(values, joined):
     """'none', 'all', '≤ X' or a list of the values with joined True."""
     yes = [v for v, j in zip(values, joined) if j]
@@ -108,7 +129,7 @@ def up_to(values, joined):
 
 
 def main():
-    indir, calls_tsv, out = sys.argv[1:4]
+    indir, calls_tsv, out, out_short = sys.argv[1:5]
     rows = [l.rstrip("\n").split("\t") for l in open(calls_tsv)]
     runs, data = rows[0][1:], {r[0]: dict(zip(rows[0][1:], r[1:])) for r in rows[1:]}
     bl, seqs = {}, {}
@@ -125,12 +146,13 @@ def main():
     nruns = [1, 10, 100, 1000]
     out_rows = []
     for run in runs:
-        cell = {}
+        cell, short = {}, {}
         c = calls(run, "p01_single")
         if c is None:
-            cell["ends"] = "failed"
+            cell["ends"] = short["ends"] = "failed"
         else:
             ov = overlapping(c, 2000, 2300)
+            short["ends"] = (f"{max(e for _, e in ov) - 2300:+d} bp".replace("-", "\u2212") if ov else "none")
             cell["ends"] = (f"{min(s for s, _ in ov) - 2000:+d} / {max(e for _, e in ov) - 2300:+d}"
                             .replace("-", "\u2212") if ov else "none")
         eq = []
@@ -138,6 +160,7 @@ def main():
             c = calls(run, p)
             eq.append("failed" if c is None else str(covered(c, 2000, 2600)))
         cell["equality"] = " · ".join(eq)
+        short["equality"] = eq[1]
         rep = []
         for L in lengths:
             c = calls(run, f"p06_len{L}")
@@ -150,15 +173,27 @@ def main():
             first = lengths[rep.index(True)]
             cell["length"] = str(first) if all(rep[rep.index(True):]) else \
                 ", ".join(str(L) for L, r in zip(lengths, rep) if r)
+        short["length"] = cell["length"]
         for key, prefix, vals in (("gaps", "p07_gap", gaps), ("N runs", "p08_nrun", nruns)):
             cs = [calls(run, f"{prefix}{v}") for v in vals]
-            cell[key] = "failed" if any(x is None for x in cs) else \
-                up_to(vals, [merged(x, bl[f"{prefix}{v}"]) for x, v in zip(cs, vals)])
+            if any(x is None for x in cs):
+                cell[key] = short[key] = "failed"
+                continue
+            joined = [merged(x, bl[f"{prefix}{v}"]) for x, v in zip(cs, vals)]
+            cell[key], short[key] = up_to(vals, joined), largest(vals, joined)
         e1, e2 = calls(run, "p09_at_start"), calls(run, "p10_at_end")
         cell["edges"] = " · ".join("failed" if x is None else str(300 - covered(x, a, b))
                                    for x, (a, b) in ((e1, (0, 300)), (e2, (3000, 3300))))
+        short["edges"] = "failed" if None in (e1, e2) else \
+            str(600 - covered(e1, 0, 300) - covered(e2, 3000, 3300))
         c = calls(run, "p11_lowercase")
         cell["lowercase"] = "failed" if c is None else str(covered(c, 2000, 2300))
+        c01 = calls(run, "p01_single")
+        if c is None or c01 is None:
+            short["lowercase"] = "failed"
+        else:
+            f11, f01 = covered(c, 2000, 2300) > 0, covered(c01, 2000, 2300) > 0
+            short["lowercase"] = "yes" if f11 and f01 else "no island" if not (f11 or f01) else "no"
         c = calls(run, "p12_dilute")
         cell["short block"] = "failed" if c is None else str(sum(e - s for s, e in overlapping(c, 2000, 2120)))
         pieces = 0
@@ -167,16 +202,23 @@ def main():
             if c is not None and any(len(overlapping(c, a, b)) > 1 for a, b in bl[probe]):
                 pieces += 1
         cell["pieces"] = str(pieces)
-        out_rows.append((run, cell))
+        short["short block"], short["pieces"] = cell["short block"], cell["pieces"]
+        out_rows.append((run, cell, short))
 
     cols = ["ends", "equality", "length", "gaps", "N runs", "edges", "lowercase", "short block", "pieces"]
     with open(out, "w") as f:
         f.write("| run | " + " | ".join(cols) + " |\n|---|" + "---|" * len(cols) + "\n")
-        for run, cell in out_rows:
+        for run, cell, _ in out_rows:
             f.write(f"| {run} | " + " | ".join(cell[k] for k in cols) + " |\n")
         f.write("\nColumns: see the docstring of scripts/probe_summary.py. "
                 f"{len(data)} probes; ref.* are the 200-bp window unions of the published "
                 "criteria (scripts/probe_table.py).\n")
+
+    with open(out_short, "w") as f:
+        f.write("| run | " + " | ".join(cols) + " |\n|---|" + "---|" * len(cols) + "\n")
+        for run, _, short in out_rows:
+            f.write(f"| {run} | " + " | ".join(short[k] for k in cols) + " |\n")
+        f.write("\nOne value per cell: see the docstring of scripts/probe_summary.py.\n")
 
 
 if __name__ == "__main__":

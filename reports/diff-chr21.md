@@ -140,19 +140,57 @@ Small sequences built to test one behaviour each. Each has a background
 with 40% GC and O/E ≈ 0.25, where no definition finds an island, and one
 or two planted blocks, most after 2 000 bp: a strong block (GC 80%), an
 island in every definition, or a block that sits exactly at a threshold.
-What each test found:
+The tests:
 
-| test | probes | question | result |
+| test | probes | question | value in the results table |
 |---|---|---|---|
-| ends | p01 | Where does an island end? | on the block's CpGs, or about 150 bp beyond |
-| equality | p02–p05 | `>` or `≥` at a threshold? | cpgisle `ggf` as defined; others not |
-| length | p06 | What is the shortest block reported? | 201 bp (UCSC), 150 bp (most others) |
-| gaps | p07 | When are two blocks one island? | up to a gap of 50–300 bp; CpGcluster never |
-| N runs | p08 | Is an island joined across N? | most up to 100 N; HMM up to 1 000 |
-| edges | p09, p10 | Is an island at a sequence edge cut? | by EMBOSS, Takai–Jones, one other |
-| lowercase | p11 | Is a lowercase island found? | yes, as in uppercase |
-| short block | p12 | What is found around a 120-bp block? | about 430 bp (windows) or nothing |
-| pieces | all | Is one block split into several? | by CpGIScan and marceelrf/cpg |
+| ends | p01 | Where does an island end? | bp past the block end ¹ |
+| equality | p02–p05 | `>` or `≥` at a threshold? | bp called of the O/E 0.60 block ² |
+| length | p06 | What is the shortest block reported? | its length (bp) |
+| gaps | p07 | When are two blocks one island? | largest gap still joined (bp) |
+| N runs | p08 | Is an island joined across N? | longest N run still joined |
+| edges | p09, p10 | Is an island at a sequence edge cut? | bp missed at both edges ³ |
+| lowercase | p11 | Is a lowercase island found? | yes: as in uppercase |
+| short block | p12 | What is found around a 120-bp block? | bp called around it |
+| pieces | all | Is one block split into several? | probes with a split block |
+
+1. Negative: the island ends before the block's last base (on its last
+   CpG). In every column only calls that overlap a planted block count.
+2. A 600-bp block whose windows have O/E at most exactly 0.60: `> 0.6`
+   calls only its edge (197 bp), `≥ 0.6` all of it (600 bp).
+3. Of two 300-bp blocks, 600 bp in all.
+
+### Results
+
+The first two rows are the definitions themselves: the union of the
+200-bp windows that pass the GGF criteria and the Takai–Jones thresholds,
+computed from the sequence, which is what a tool applying them to 200-bp
+windows should report.
+
+| tool | ends | equality | length | gaps | N runs | edges | lowercase | short block | pieces |
+|---|---|---|---|---|---|---|---|---|---|
+| GGF definition | +155 bp | 197 | 150 | 300 | 100 | 0 | yes | 428 | 0 |
+| Takai–Jones definition | +132 bp | 0 | 150 | 150 | 100 | 0 | yes | 366 | 0 |
+| cpg_lh | −4 bp | 0 | 201 | 300 | 100 | 6 | yes | 0 | 0 |
+| cpgisle `ucsc` | −4 bp | 0 | 201 | 300 | 100 | 6 | yes | 0 | 0 |
+| cpgisle `ggf` | +155 bp | 197 | 150 | 300 | 100 | 0 | yes | 428 | 0 |
+| cpgisle `takai-jones` | +132 bp | 0 | 499 | 300 | 100 | 600 | yes | 0 | 0 |
+| CpGcluster.pl | −4 bp | 0 | 150 | none | none | 6 | yes | 115 | 2 |
+| cpgisle `cpgcluster` | −4 bp | 0 | 150 | none | none | 6 | yes | 115 | 2 |
+| cpgisle `hmm` | −2 bp | 0 | 150 | 50 | 1000 | 0 | yes | 118 | 0 |
+| CpGIScan 200/50/0.6 | +156 bp | 404 | 150 | 100 | 10 | 0 | yes | 429 | 4 |
+| marceelrf/cpg `gardiner` | +636 bp | 599 | 150 | 300 | 100 | 0 | yes | 458 | 6 |
+| marceelrf/cpg running sum | none | 0 | none | none | none | 301 | no island | 0 | 0 |
+| EMBOSS newcpgreport | +29 bp | 0 | 150 | 50 | 10 | 101 | yes | 0 | 0 |
+| EMBOSS newcpgreport, window 200 | +64 bp | 424 | 150 | 150 | 10 | 201 | yes | 260 | 0 |
+| EMBOSS newcpgseek | −4 bp | 118 | 150 | 300 | 10, 100 | 301 | yes | 115 | 2 |
+| CpGProD | +371 bp | 600 | 150 | 300 | 100 | 0 | yes | 0 | 0 |
+| CPGIFinder, input split at N runs | −4 bp | 0 | 150 | 50 | none | 0 | yes | 115 | 0 |
+
+Tools with their defaults unless a setting is named. "none": never (no
+island, or never joined); "10, 100": joined across 10 and 100 N but not
+1. CPGIFinder with its defaults fails on p08 and p11 (N and lowercase
+bases).
 
 ### Each test
 
@@ -196,7 +234,7 @@ expect, and what the tools did.
   (`emboss-cpgplot-nrun`).
 - **edges.** A 300-bp block at the start and at the end of the sequence.
   The GGF-type window tools miss nothing there. EMBOSS misses about 50 bp
-  with its defaults and about 100 bp with a 200-bp window
+  at each edge with its defaults and about 100 bp with a 200-bp window
   (`emboss-sequence-edges`); EMBOSS newcpgseek misses the island at the
   end entirely, and the marceelrf/cpg running sum the one at the start.
   cpgisle `takai-jones` reports no island at either edge: with a flank on
@@ -216,9 +254,11 @@ expect, and what the tools did.
   (`cpgiscan-split`). CpGcluster splits the two threshold blocks whose
   CpGs are unevenly spaced into clusters, as its method defines.
 
-The values for every tool and setting, and the planted blocks:
-`results/probes/summary.md`, made by `scripts/probe_summary.py` from the
-calls of every tool on every probe (`results/probes/calls.tsv`).
+The values for every tool and setting: `results/probes/summary_short.md`
+(this table) and `results/probes/summary.md` (more detail, such as both
+ends of each island and every threshold block), made by
+`scripts/probe_summary.py` from the calls of every tool on every probe
+(`results/probes/calls.tsv`).
 
 In short: most differences come from where each tool puts island ends and
 how it treats thresholds, gaps, N runs and sequence edges.
