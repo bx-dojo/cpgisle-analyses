@@ -48,6 +48,23 @@ Called by the workflow targets `refsets` and `refsets_gcfree` (exploratory) (`re
 | `refsets/composition.py GENOME.fa REF.bed REGEX` | GC, CpG per kb and CpG o/e of each reference set (pooled and median per region) against its genome, and the fraction of regions that as a whole meet the GGF and Takai–Jones criteria |
 | `refsets/summarize.py [--title T] [--coverage] [--celltypes CELLS.md LABEL=SCORES=COMP] [--composition LABEL=COMP=SET,...] OUT.md LABEL=SCORES=SET,...` | Markdown tables of the scores and compositions: main sets (`analysis2.main_sets`) and, for the supplement, MCC, island recall and composition of every atlas set; `--coverage` adds the fraction of the universe each run covers |
 
+## `measures/`: per-island quality measures
+
+Called by the workflow targets `measures` and `measures_cost`
+(`results/measures/`, `reports/island-measures.md`); they run in the
+`envs/measures.yaml` environment, except `summarize.py` and `cost.py`
+(standard library).
+
+| script | does |
+|---|---|
+| `measures/measures.py seq [--only=FAMILY] GENOME.fa REGEX OUT RUN=TSV...` | per island: soft-masked fraction, flank contrast, entropy, DUST, CpG spacing, CpG_MI (`--only`: one family, for timing) |
+| `measures/measures.py kmer GENOME.fa REGEX K OUT RUN=TSV...` | per island: genome-wide copy number of its canonical k-mers, and the bases covered by k-mers of count ≥ T with their soft-masked share |
+| `measures/measures.py shuffle GENOME.fa REGEX WINDOW SEED OUT.fa` | the assembly with each N-free stretch of each window shuffled, dinucleotide counts kept (random Eulerian walk) |
+| `measures/measures.py selftest` | checks of the shuffle, the k-mer codes and the DUST score |
+| `measures/evaluate.py OUTDIR --label ... --mask ... --null ...` | labels from the reference sets; AUC, cross-validated gain, transfer between organisms, fixed cut-offs, other k, null model, k-mers against soft-masking |
+| `measures/summarize.py RESULTS_DIR OUT.md` | Markdown tables of the evaluation (`results/measures/summary.md`) |
+| `measures/cost.py OUT.tsv STEP=TIME,...` | median and range of wall time and peak RSS from `/usr/bin/time -v` records |
+
 ## `validation/`: ported from `from-cpgisle/`
 
 Called by the workflow targets `validation` (hg38) and `species` (mm39,

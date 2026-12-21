@@ -983,3 +983,248 @@ rule refsets_gcfree_summary:
     shell:
         "python3 -I scripts/refsets/summarize.py --coverage --title 'Analysis 2, exploratory: "
         "cpgisle GGF and Takai–Jones with and without their GC criterion' {output} {params.specs}"
+
+
+# Per-island quality measures (docs/brief-island-measures.md;
+# reports/island-measures.md): measures from the FASTA alone for the islands
+# of cpgisle's five algorithms, evaluated against the reference sets of
+# analysis 2, and a null model from locally shuffled assemblies.
+#
+#   snakemake --use-conda --cores 16 --resources mem_mb=27000 --rerun-triggers=mtime measures
+
+MS = config["measures"]
+MS_ASMS = sorted(set(MS["labels"]) | set(MS["mask_check"]))
+MS_K = MS["k"]
+MS_PY = 'export PATH="$CONDA_PREFIX/bin:$PATH"; /usr/bin/time -v -o {log.time} python -I scripts/measures/'
+MS_OUT = ["auc", "gain", "transfer", "null", "mask", "fixed", "kmer_k"]
+MS_KALT = [(asm, k) for asm in MS["k_check"]["assemblies"] for k in MS["k_check"]["k"]]
+
+
+def ms_islands(w):
+    return [f"work/diff/{w.asm}_genome/raw/{r}.out" for r in MS["runs"]]
+
+
+def ms_pairs(w):
+    return " ".join(f"{r}=work/diff/{w.asm}_genome/raw/{r}.out" for r in MS["runs"])
+
+
+def ms_null(asm, win, run):
+    return f"work/measures/null/{asm}_w{win}/{run}.out"
+
+
+rule measures:
+    input:
+        expand("results/measures/{t}.tsv", t=MS_OUT),
+        "results/measures/summary.md",
+        "results/measures/where_hg38_chr19_290594.txt",
+
+
+rule measures_where:
+    # Where the copies of one island's 16-mers lie: a hg38 `ucsc` island with
+    # a k-mer median of 2 (reports/island-measures.md, fixed cut-offs).
+    input:
+        "work/inputs/hg38_genome_soft.fa",
+    output:
+        "results/measures/where_hg38_chr19_290594.txt",
+    conda:
+        "../envs/measures.yaml"
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; '
+        "python -I scripts/measures/measures.py where {input} chr19 290594 292249 {MS_K} > {output}"
+
+
+rule measures_summary:
+    # Includes results/measures/cost.tsv when it exists (target measures_cost;
+    # rerun this rule with -R after it).
+    input:
+        expand("results/measures/{t}.tsv", t=MS_OUT),
+    output:
+        "results/measures/summary.md",
+    shell:
+        "python3 -I scripts/measures/summarize.py results/measures {output}"
+
+
+rule measures_seq:
+    input:
+        fa="work/inputs/{asm}_genome_soft.fa",
+        islands=ms_islands,
+    output:
+        "work/measures/{asm}/seq.tsv",
+    log:
+        time="work/measures/{asm}/seq.time",
+        err="work/measures/{asm}/seq.log",
+    params:
+        regex=A2["universe"],
+        pairs=ms_pairs,
+    conda:
+        "../envs/measures.yaml"
+    resources:
+        mem_mb=8000,
+    shell:
+        MS_PY + "measures.py seq {input.fa} '{params.regex}' {output} {params.pairs} 2> {log.err}"
+
+
+rule measures_kmer:
+    input:
+        fa="work/inputs/{asm}_genome_soft.fa",
+        islands=ms_islands,
+    output:
+        "work/measures/{asm}/kmer_k{k}.tsv",
+    log:
+        time="work/measures/{asm}/kmer_k{k}.time",
+        err="work/measures/{asm}/kmer_k{k}.log",
+    params:
+        regex=A2["universe"],
+        pairs=ms_pairs,
+    conda:
+        "../envs/measures.yaml"
+    resources:
+        mem_mb=12000,
+    shell:
+        MS_PY + "measures.py kmer {input.fa} '{params.regex}' {wildcards.k} {output} {params.pairs} 2> {log.err}"
+
+
+rule measures_shuffle:
+    input:
+        "work/inputs/{asm}_genome.fa",
+    output:
+        "work/measures/null/{asm}_w{window}.fa",
+    log:
+        time="work/measures/null/{asm}_w{window}.time",
+        err="work/measures/null/{asm}_w{window}.log",
+    wildcard_constraints:
+        window=r"[0-9]+",
+    params:
+        regex=A2["universe"],
+        seed=MS["null_seed"],
+    conda:
+        "../envs/measures.yaml"
+    resources:
+        mem_mb=6000,
+    shell:
+        MS_PY + "measures.py shuffle {input} '{params.regex}' {wildcards.window} {params.seed} {output} 2> {log.err}"
+
+
+rule measures_null_run:
+    # The run of config/runs.yaml on the shuffled assembly.
+    input:
+        fa="work/measures/null/{asm}_w{window}.fa",
+        tool="data/tools/cpgisle/INSTALLED.txt",
+    output:
+        raw="work/measures/null/{asm}_w{window}/{run}.out",
+    log:
+        "work/measures/null/{asm}_w{window}/{run}.log",
+    wildcard_constraints:
+        window=r"[0-9]+",
+    threads: config["threads"]
+    params:
+        cmd=lambda w, input, output, threads: RUNS[w.run]["cmd"].format(
+            bin=tool_bin("cpgisle"), fa=input.fa, out=output.raw, threads=threads),
+    shell:
+        RUN_SHELL
+
+
+def ms_label_specs():
+    out = []
+    for asm, v in MS["labels"].items():
+        out.append(f"{asm}:{v['ref']}:work/measures/{asm}/seq.tsv:work/measures/{asm}/kmer_k{MS_K}.tsv:"
+                   f"work/refsets/{asm}/{v['ref']}.bed:{v['set']}")
+    return out
+
+
+def ms_null_specs():
+    return [f"{asm}:{win}:{run}:work/diff/{asm}_genome/raw/{run}.out:{ms_null(asm, win, run)}"
+            for asm in MS["null_assemblies"] for win in MS["null_windows"] for run in MS["runs"]]
+
+
+rule measures_evaluate:
+    input:
+        seq=expand("work/measures/{asm}/seq.tsv", asm=MS_ASMS),
+        kmer=expand("work/measures/{asm}/kmer_k{k}.tsv", asm=MS_ASMS, k=MS_K),
+        refs=[f"work/refsets/{asm}/{v['ref']}.bed" for asm, v in MS["labels"].items()],
+        null=[ms_null(asm, win, run) for asm in MS["null_assemblies"] for win in MS["null_windows"] for run in MS["runs"]],
+        kalt=[f"work/measures/{asm}/kmer_k{k}.tsv" for asm, k in MS_KALT],
+    output:
+        expand("results/measures/{t}.tsv", t=MS_OUT),
+    log:
+        time="work/measures/evaluate.time",
+        err="work/measures/evaluate.log",
+    params:
+        labels=" ".join(f"--label '{s}'" for s in ms_label_specs()),
+        masks=" ".join(f"--mask {asm}:work/measures/{asm}/seq.tsv:work/measures/{asm}/kmer_k{MS_K}.tsv"
+                       for asm in MS["mask_check"]),
+        nulls=" ".join(f"--null {s}" for s in ms_null_specs()),
+        transfer=",".join(MS["transfer"]),
+        cutoffs=",".join(str(c) for c in MS["kmer_cutoffs"]),
+        kalt=" ".join(f"--kalt {asm}:{k}:work/measures/{asm}/seq.tsv:work/measures/{asm}/kmer_k{k}.tsv"
+                      for asm, k in MS_KALT),
+    threads: config["threads"]
+    conda:
+        "../envs/measures.yaml"
+    resources:
+        mem_mb=16000,
+    shell:
+        MS_PY + "evaluate.py results/measures {params.labels} {params.masks} {params.nulls} "
+        "--transfer {params.transfer} --cutoffs {params.cutoffs} {params.kalt} --jobs {threads} 2> {log.err}"
+
+
+rule measures_prepare:
+    # Everything the evaluation reads (a target to run before it).
+    input:
+        rules.measures_evaluate.input,
+
+
+# Cost of each measure on hg38 (target `measures_cost`; run it alone, with
+# nothing else on the machine, like `bench`): every step `bench.warmup` +
+# `bench.runs` times with /usr/bin/time, the first `bench.warmup` left out.
+# `none` reads the assembly and computes nothing per island: the other
+# `seq` steps include that reading.
+
+MS_COST_N = BENCH["warmup"] + BENCH["runs"]
+MS_COST_STEPS = ["none", "soft", "flank", "complexity", "spacing", "kmer", "shuffle"]
+
+
+def ms_cost_cmd(w):
+    soft, upper = "work/inputs/hg38_genome_soft.fa", "work/inputs/hg38_genome.fa"
+    pairs = ms_pairs(type("W", (), {"asm": "hg38"}))
+    rx = A2["universe"]
+    if w.step == "kmer":
+        return f"measures.py kmer {soft} '{rx}' {MS_K} work/measures/cost/out.tsv {pairs}"
+    if w.step == "shuffle":
+        return f"measures.py shuffle {upper} '{rx}' {MS['null_windows'][0]} {MS['null_seed']} work/measures/cost/out.fa"
+    return f"measures.py seq --only={w.step} {soft} '{rx}' work/measures/cost/out.tsv {pairs}"
+
+
+rule measures_cost_step:
+    input:
+        soft="work/inputs/hg38_genome_soft.fa",
+        upper="work/inputs/hg38_genome.fa",
+        islands=[f"work/diff/hg38_genome/raw/{r}.out" for r in MS["runs"]],
+    output:
+        [f"work/measures/cost/hg38_{{step}}_{i}.time" for i in range(MS_COST_N)],
+    wildcard_constraints:
+        step="|".join(MS_COST_STEPS),
+    params:
+        cmd=ms_cost_cmd,
+        n=MS_COST_N,
+    threads: config["threads"]   # one step at a time
+    conda:
+        "../envs/measures.yaml"
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; '
+        "for i in $(seq 0 $(({params.n} - 1))); do "
+        "/usr/bin/time -v -o work/measures/cost/hg38_{wildcards.step}_$i.time "
+        "python -I scripts/measures/{params.cmd} 2> work/measures/cost/hg38_{wildcards.step}_$i.log; done; "
+        "rm -f work/measures/cost/out.tsv work/measures/cost/out.fa"
+
+
+rule measures_cost:
+    input:
+        [f"work/measures/cost/hg38_{s}_{i}.time" for s in MS_COST_STEPS for i in range(MS_COST_N)],
+    output:
+        "results/measures/cost.tsv",
+    params:
+        specs=" ".join(f"{s}=" + ",".join(f"work/measures/cost/hg38_{s}_{i}.time"
+                                         for i in range(BENCH["warmup"], MS_COST_N)) for s in MS_COST_STEPS),
+    shell:
+        "python3 -I scripts/measures/cost.py {output} {params.specs}"

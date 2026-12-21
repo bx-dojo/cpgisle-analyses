@@ -58,8 +58,9 @@ export PATH=$PWD/work/envs/workflow/bin:$PATH
 snakemake -s workflow/Snakefile --use-conda --cores 16 --resources mem_mb=27000 <target>
 ```
 
-Targets: `validation`, `diff`, `probes`, `species`, `bench`, `refsets` and
-`refsets_gcfree`; each report names the ones it uses. The workflow
+Targets: `validation`, `diff`, `probes`, `species`, `bench`, `refsets`,
+`refsets_gcfree`, `measures` and `measures_cost`; each report names the
+ones it uses. The workflow
 downloads the assemblies, reference sets and tools itself and checks the
 pinned tools against their SHA-256. The whole-genome runs need about 30 GB
 of RAM, and some take many hours (CPGIFinder on a whole assembly); the
