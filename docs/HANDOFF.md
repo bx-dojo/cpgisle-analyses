@@ -12,13 +12,12 @@ repository started from an export of its state.
 All analyses agreed so far are done, reviewed by the user and merged.
 On 2026-12-18 all of them except `bench` were rerun with cpgisle 0.3.2
 (branch `analysis/cpgisle-0.3.2`, reviewed by the user and merged into
-`main` on 2026-12-18), and `bench` on 2026-12-20; only the `cpgcluster` results on assemblies with N
-runs changed (see open point 1). On 2026-12-19 and 2026-12-20 no result
-changed except the benchmark (rerun 2026-12-20, see Decisions); the pages
-and documents did (all merged into `main` and pushed, last merge `cfecf31`
-on 2026-12-20, site rebuilt). On 2026-12-21 CPGIFinder's chr21 benchmark
-was rerun with 1 + 5 runs (branch `analysis/bench-cpgifinder-5`, see
-Decisions):
+`main` on 2026-12-18), and `bench` on 2026-12-20; only the `cpgcluster`
+results on assemblies with N runs changed (see open point 1). From
+2026-12-19 to 2026-12-21 no result changed except the benchmark (reruns on
+2026-12-20 and, for CPGIFinder on chr21, on 2026-12-21; see Decisions); the
+pages and documents did (all merged into `main` and pushed, last merge
+`64a67be` on 2026-12-21, site rebuilt):
 - tools page (`reports/tools.md`): tables of the methods per tool and of
   the tools not compared, the four rules for inclusion with a reason per
   tool, and the input and output formats of each tool (tested by
@@ -263,23 +262,15 @@ rerun is merged, so the evidence for writing is complete.
   change was asked for; it would be a decision for the cpgisle session.
 - **2026-12-20, benchmark repetitions.** One repetition count on chr21:
   1 warm-up + 5 timed runs for every run except CPGIFinder (0 + 3, 21 min a
-  run; changed on 2026-12-21, below). The marceelrf/cpg, EMBOSS and CpGcluster.pl jobs were rerun with
-  5 on 2026-12-20 (`bench.slow` in `config/config.yaml` keeps only
-  CPGIFinder). Then, asked the same day, every cpgisle benchmark job was
+  run; changed on 2026-12-21, below). The marceelrf/cpg, EMBOSS and
+  CpGcluster.pl jobs were rerun with 5 on 2026-12-20 (`bench.slow` in
+  `config/config.yaml` then kept only CPGIFinder). Then, asked the same day, every cpgisle benchmark job was
   rerun with 0.3.2 and 1 + 5 runs (the 1-thread whole-hg38 exception
   `genome_cpgisle_1thread` is gone); the page names one cpgisle version.
 - **2026-12-20, Speed and memory page.** Sections Method (how runs are
   timed), Input and Parameters; tables grouped by method with one value per
   cell. On the website, number ranges stay on one line (word joiners in
   `scripts/site_pages.py`).
-- **2026-12-21, CPGIFinder repetitions.** Asked whether CPGIFinder on
-  chr21 could also get 1 + 5 runs (about 2 h, run overnight) so that the
-  `runs` columns could go: done. `bench.slow` and `bench_reps` are gone;
-  every run gets `bench.warmup` + `bench.runs`. Median 1 268.86 s
-  (1 209.23–1 290.14 s), against 1 253.99 s for the earlier 3 runs without
-  a warm-up; RSS unchanged (2 837 MiB); the speed-up against cpgisle `hmm`
-  stays about 1 900×.
-
 - **2026-12-20, Mouse and zebrafish page title.** "Analysis 1" did not
   say that the page repeats the hg38 comparisons on mouse and zebrafish;
   the page is titled "The hg38 comparisons repeated on mouse (mm39) and
@@ -298,6 +289,22 @@ rerun is merged, so the evidence for writing is complete.
   Methylation Atlas; each with the reference, its limits, its composition
   and its results by method. Findings that need both references go in a
   final section, "The two references together".
+- **2026-12-21, CPGIFinder repetitions** (proposed by the user). CPGIFinder
+  on chr21 also gets 1 warm-up and 5 timed runs (about 2 h), so that every
+  benchmark row has the same repetitions and the Speed and memory page
+  needs no `runs` columns (the full tables in `results/bench/` keep them).
+  `bench.slow` and `bench_reps` are gone; every run gets `bench.warmup` +
+  `bench.runs`. Median 1 268.86 s (1 209.23–1 290.14 s), against
+  1 253.99 s for the earlier 3 runs without a warm-up; RSS unchanged
+  (2 837 MiB); the 21 min and the about 1 900× against cpgisle `hmm` stay.
+  Merged as `64a67be`.
+- **2026-12-21, long benchmark runs at night.** The user chose to start
+  the 2-hour run when going to bed. For a long run that needs an idle
+  machine: prepare the branch, the config change and a dry run first,
+  then launch it detached (`setsid nohup systemd-inhibit ...`, see
+  [Running things](#running-things-on-this-machine)) only when the user
+  says to start, and check the log and `grep -l /home/` on the exports
+  when it ends.
 
 ## Open points
 
