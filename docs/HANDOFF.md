@@ -1,6 +1,6 @@
 # Handoff: the analyses, moved from cpgisle-manuscript
 
-Written 2026-12-18, updated 2026-12-20. Until 2026-12-18 the analyses lived in the private
+Written 2026-12-18, updated 2026-12-21. Until 2026-12-18 the analyses lived in the private
 repository bx-dojo/cpgisle-manuscript and were exported here by a script. On
 2026-12-18 the user moved them: this repository is now where analyses are
 run and summarized, and `../cpgisle-manuscript` is kept for writing the
@@ -16,7 +16,9 @@ On 2026-12-18 all of them except `bench` were rerun with cpgisle 0.3.2
 runs changed (see open point 1). On 2026-12-19 and 2026-12-20 no result
 changed except the benchmark (rerun 2026-12-20, see Decisions); the pages
 and documents did (all merged into `main` and pushed, last merge `cfecf31`
-on 2026-12-20, site rebuilt):
+on 2026-12-20, site rebuilt). On 2026-12-21 CPGIFinder's chr21 benchmark
+was rerun with 1 + 5 runs (branch `analysis/bench-cpgifinder-5`, see
+Decisions):
 - tools page (`reports/tools.md`): tables of the methods per tool and of
   the tools not compared, the four rules for inclusion with a reason per
   tool, and the input and output formats of each tool (tested by
@@ -72,7 +74,8 @@ on 2026-12-20, site rebuilt):
   test paragraphs updated;
 - Speed and memory page (2026-12-20): sections Method, Input and
   Parameters; tables grouped by method, one value per cell (see
-  Decisions for the rerun);
+  Decisions for the rerun); from 2026-12-21 no `runs` columns, since every
+  row has 1 warm-up and 5 timed runs;
 - Reference sets page (2026-12-20): title without "Analysis 2"; results
   tables grouped by method (MCC per set, islands against the atlas `all`
   set, zebrafish), which until then existed only in the text; one section
@@ -87,7 +90,7 @@ on 2026-12-20, site rebuilt):
 | `reports/validation-hg38.md` | the pinned cpgisle against the UCSC tables and the original tools on hg38 | done 2026-12-16 with 0.3.1, rerun with 0.3.2 on 2026-12-18 (same results); page restructured 2026-12-19 |
 | `reports/diff-chr21.md` | all installable tools on hg38 chr21 and 25 synthetic probes, islands audited against each tool's criteria | done 2026-12-10, extended to 2026-12-17; page restructured 2026-12-19 and 2026-12-20 |
 | `reports/species-mm39-danRer11.md` | the hg38 comparisons repeated on mm39 and danRer11 | done 2026-12-17; page restructured 2026-12-20 |
-| `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16; cpgisle (0.3.2) and the 3-run tools rerun 2026-12-20 with 5 timed runs |
+| `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16; cpgisle (0.3.2) and the 3-run tools rerun 2026-12-20, CPGIFinder 2026-12-21, all with 1 + 5 runs |
 | `reports/refsets.md` | every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18; page restructured 2026-12-20 |
 | `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `ucsc-iupac-shift` added) |
 
@@ -260,7 +263,7 @@ rerun is merged, so the evidence for writing is complete.
   change was asked for; it would be a decision for the cpgisle session.
 - **2026-12-20, benchmark repetitions.** One repetition count on chr21:
   1 warm-up + 5 timed runs for every run except CPGIFinder (0 + 3, 21 min a
-  run). The marceelrf/cpg, EMBOSS and CpGcluster.pl jobs were rerun with
+  run; changed on 2026-12-21, below). The marceelrf/cpg, EMBOSS and CpGcluster.pl jobs were rerun with
   5 on 2026-12-20 (`bench.slow` in `config/config.yaml` keeps only
   CPGIFinder). Then, asked the same day, every cpgisle benchmark job was
   rerun with 0.3.2 and 1 + 5 runs (the 1-thread whole-hg38 exception
@@ -269,6 +272,13 @@ rerun is merged, so the evidence for writing is complete.
   timed), Input and Parameters; tables grouped by method with one value per
   cell. On the website, number ranges stay on one line (word joiners in
   `scripts/site_pages.py`).
+- **2026-12-21, CPGIFinder repetitions.** Asked whether CPGIFinder on
+  chr21 could also get 1 + 5 runs (about 2 h, run overnight) so that the
+  `runs` columns could go: done. `bench.slow` and `bench_reps` are gone;
+  every run gets `bench.warmup` + `bench.runs`. Median 1 268.86 s
+  (1 209.23–1 290.14 s), against 1 253.99 s for the earlier 3 runs without
+  a warm-up; RSS unchanged (2 837 MiB); the speed-up against cpgisle `hmm`
+  stays about 1 900×.
 
 - **2026-12-20, Mouse and zebrafish page title.** "Analysis 1" did not
   say that the page repeats the hg38 comparisons on mouse and zebrafish;
