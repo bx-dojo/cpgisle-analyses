@@ -305,6 +305,25 @@ rerun is merged, so the evidence for writing is complete.
   [Running things](#running-things-on-this-machine)) only when the user
   says to start, and check the log and `grep -l /home/` on the exports
   when it ends.
+- **2026-12-21, per-island quality measures** (brief from the cpgisle
+  session, `docs/brief-island-measures.md`; branch
+  `analysis/island-measures`). Reopens goal 3 for this analysis only. The
+  literature check is in cpgisle's `docs/PRIOR_ART.md`, section "Island
+  quality measures" (commit `fa419fb` on
+  `feature/prior-art-quality-measures`); do not redo it. Decided by the
+  user on 2026-12-21:
+  - detectors: cpgisle's five algorithms only (`ucsc`, `ggf`,
+    `takai-jones`, `cpgcluster`, `hmm`), from the existing 0.3.2 outputs;
+  - null model: hg19, mm9, danRer7 and hg38, windows of 10 kb and 100 kb,
+    one fixed seed, cpgisle's algorithms only (8 shuffled genomes);
+  - a new conda environment, `envs/measures.yaml` with its lock file; the
+    k-mer counts and the shuffle are our own code (numpy, numba), no new
+    tool;
+  - the report (`reports/island-measures.md`) stays off the website until
+    measures are in a cpgisle release.
+  The soft-masking check of the k-mer measure on hg38, mm39 and danRer11
+  (named in the brief) needs cpgisle's five runs on whole mm39 and
+  danRer11, with the existing run definitions.
 
 ## Open points
 

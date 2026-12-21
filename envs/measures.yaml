@@ -1,0 +1,13 @@
+# Per-island quality measures (reports/island-measures.md): the measures,
+# the windowed dinucleotide shuffle and the evaluation. numba compiles the
+# loops that numpy cannot vectorize (the shuffle, the DUST windows).
+name: cpgm-measures
+channels: [conda-forge]
+dependencies:
+  - python=3.12
+  - numpy=2
+  - numba
+  - scipy
+  - pandas
+  - scikit-learn
+  - matplotlib
