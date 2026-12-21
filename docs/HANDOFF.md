@@ -91,6 +91,7 @@ pages and documents did (all merged into `main` and pushed, last merge
 | `reports/species-mm39-danRer11.md` | the hg38 comparisons repeated on mm39 and danRer11 | done 2026-12-17; page restructured 2026-12-20 |
 | `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16; cpgisle (0.3.2) and the 3-run tools rerun 2026-12-20, CPGIFinder 2026-12-21, all with 1 + 5 runs |
 | `reports/refsets.md` | every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18; page restructured 2026-12-20 |
+| `reports/island-measures.md` | per-island quality measures from the sequence alone (brief from the cpgisle session), against Bio-CAP and the atlas; null model from shuffled assemblies; not on the website | done 2026-12-21 except the cost on hg38 (`measures_cost`, not run) |
 | `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `ucsc-iupac-shift` added) |
 
 Goal 3 of `CLAUDE.md` was decided on 2026-12-18: no further analyses for
@@ -403,6 +404,13 @@ rerun is merged, so the evidence for writing is complete.
    `docs/DEFECTS.md`: check against their documented methods and make a
    minimal input. Ask the user first.
 
+9. **Per-island quality measures** (`reports/island-measures.md`, branch
+   `analysis/island-measures`, 2026-12-21). Open: the cost on hg38 that
+   the brief asks for (target `measures_cost`: 7 steps, 1 warm-up + 5
+   runs each, about 2.5 h on an idle machine; prepared and dry-run, not
+   started); then the section "What follows for cpgisle" goes back to the
+   cpgisle session, after the user's review.
+
 ## Running things on this machine
 
 - Machine: Intel Core Ultra 7 255H, 16 logical cores, 30 GB RAM, Linux
@@ -423,7 +431,8 @@ rerun is merged, so the evidence for writing is complete.
   which takes more than a day. With `mtime` every target is up to date
   (dry run on 2026-12-18: "Nothing to be done").
 - Targets: `validation`, `diff`, `probes`, `species`, `bench`, `refsets`,
-  `refsets_gcfree`. Run `bench` alone, with nothing else on the machine.
+  `refsets_gcfree`, `measures`, `measures_cost`. Run `bench` and
+  `measures_cost` alone, with nothing else on the machine.
 - `data/` (4.5 GB: assemblies, reference sets, tools) and `work/` (56 GB)
   were moved here from `../cpgisle-manuscript` on 2026-12-18 with their
   timestamps; the four tool environments under `.snakemake/conda/` were
