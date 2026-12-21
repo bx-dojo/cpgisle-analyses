@@ -60,6 +60,7 @@ Called by the workflow targets `measures` and `measures_cost`
 | `measures/measures.py seq [--only=FAMILY] GENOME.fa REGEX OUT RUN=TSV...` | per island: soft-masked fraction, flank contrast, entropy, DUST, CpG spacing, CpG_MI (`--only`: one family, for timing) |
 | `measures/measures.py kmer GENOME.fa REGEX K OUT RUN=TSV...` | per island: genome-wide copy number of its canonical k-mers, and the bases covered by k-mers of count ≥ T with their soft-masked share |
 | `measures/measures.py shuffle GENOME.fa REGEX WINDOW SEED OUT.fa` | the assembly with each N-free stretch of each window shuffled, dinucleotide counts kept (random Eulerian walk) |
+| `measures/measures.py where GENOME.fa CHROM START END K` | for one island: how many genome-wide copies its distinct canonical k-mers have, and where the second copies of some 2-copy k-mers lie (rule `measures_where`) |
 | `measures/measures.py selftest` | checks of the shuffle, the k-mer codes and the DUST score |
 | `measures/evaluate.py OUTDIR --label ... --mask ... --null ...` | labels from the reference sets; AUC, cross-validated gain, transfer between organisms, fixed cut-offs, other k, null model, k-mers against soft-masking |
 | `measures/summarize.py RESULTS_DIR OUT.md` | Markdown tables of the evaluation (`results/measures/summary.md`) |
