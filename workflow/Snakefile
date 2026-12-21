@@ -603,10 +603,6 @@ def bench_jobs(inp):
     return jobs
 
 
-def bench_reps(w):
-    return BENCH["slow"].get(w.run, BENCH)
-
-
 def bench_cmd(w, input):
     out = SimpleNamespace(raw=f"work/bench/{w.input}/{w.run}.t{w.t}.out")
     return run_cmd(w, input, out, int(w.t))
@@ -665,8 +661,8 @@ for _env in [None, "emboss", "cpgcluster", "cpgifinder"]:
         threads: workflow.cores
         params:
             cmd=bench_cmd,
-            warmup=lambda w: bench_reps(w)["warmup"],
-            runs=lambda w: bench_reps(w)["runs"],
+            warmup=BENCH["warmup"],
+            runs=BENCH["runs"],
         conda:
             ENV_OF[_env] if _env else None
         shell:
