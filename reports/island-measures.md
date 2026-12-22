@@ -373,6 +373,57 @@ What the table shows:
 In short: the result does not depend on k between 15 and 17; the rule
 that gives 16 for these assemblies can stay.
 
+### Cost on hg38
+
+Time and peak memory of each family of measures on the whole hg38
+assembly, for the calls of all five runs on the primary chromosomes at
+once (1 043 714 calls)¹. Each step is one process of the Python
+prototype on one thread².
+
+| step | measures | wall time, median (range) | over `none` | peak memory (MiB) |
+|---|---|---:|---:|---:|
+| `none` | none: reads the assembly and the calls | 58.1 s (57.7–60.1) | – | 4 866 |
+| `soft` | soft-masked | 59.4 s (58.3–60.3) | +1.4 s | 4 866 |
+| `flank` | the three flank measures | 78.4 s (77.8–79.2) | +20.3 s | 4 866 |
+| `complexity` | entropy 2–4, DUST max and mean | 66.0 s (65.5–67.6) | +7.9 s | 4 866 |
+| `spacing` | CpG spacing, largest CpG gap, CpG_MI | 62.1 s (61.9–64.4) | +4.1 s | 4 866 |
+| `kmer` | the four k-mer measures³ | 1 006 s (1 004–1 011) | – | 11 203 |
+| `shuffle` | one shuffled assembly, 10 kb windows⁴ | 157.6 s (157.1–158.2) | – | 4 943 |
+
+1. `ucsc` 51 400, `ggf` 361 921, `takai-jones` 26 441, `cpgcluster`
+   198 445, `hmm` 80 428.
+2. CPU time equals the wall time within 1.5 s in every step (one
+   thread). One warm-up run and five timed runs per step with
+   `/usr/bin/time -v`, the warm-up left out, so the assembly was in the
+   file cache. The steps `soft` to `spacing` each compute one family;
+   `none` reads the inputs and computes no measure, so its time is part
+   of each of them.
+3. A separate pass: the distinct canonical 16-mers of the islands
+   (81 236 043), their counts over the 2 948 609 696 k-mers of the
+   assembly, then the measures per island; this includes its own reading
+   of the assembly. The prototype holds per-base arrays of a whole
+   chromosome (8 bytes per base for the k-mer codes); the table a
+   k-mer count needs (the distinct island k-mers and their counts, 8
+   bytes each) is 1.3 GB here.
+4. The primary chromosomes, written as FASTA. The detector runs on the
+   shuffled copy are not included; they cost what a cpgisle run costs on
+   hg38 (`reports/bench-hg38.md`).
+
+What the table shows:
+- **Sequence measures**: 1–20 s on top of reading the inputs for about a
+  million calls, with no more memory; the flank measures cost the most
+  (they read 2 kb on each side of every call).
+- **k-mer measures**: 17 min and 11 GB, 13 times the slowest sequence
+  step and more than twice its memory. A cpgisle detector takes 14.6–44.0 s on one
+  thread on hg38 (`results/bench/hg38_genome.md`), so the k-mer count in
+  this prototype costs 23–69 times a detector run.
+- **Shuffle**: 2.6 min per shuffled assembly; the null model of the
+  brief needs one per window and assembly.
+
+In short: every sequence measure is cheap; the k-mer median, the measure
+that matters most, needs a second pass over all k-mers of the assembly
+and memory for the islands' distinct k-mers.
+
 ## What follows for cpgisle
 
 For the cpgisle session; the definitions are those of the
@@ -396,6 +447,12 @@ For the cpgisle session; the definitions are those of the
   ends, no value when the flanks have fewer than 500 A, C, G or T bases).
   It adds to the k-mer median in every organism, but its direction differs
   between organisms, so it is not a filter.
+- **Cost:** the sequence measures cost seconds for a million calls on
+  hg38. The k-mer median needs a second pass over every k-mer of the
+  input and a table of the islands' distinct k-mers with their counts
+  (1.3 GB for the five runs on hg38); in the one-thread Python prototype
+  it took 17 min and 11 GB ([Cost on hg38](#cost-on-hg38)). Whether it is
+  computed by default or on request is for the cpgisle session to decide.
 - **No default filter.** cpgisle's detectors implement the published
   methods exactly; a filter would change what they report. An optional
   filter on the k-mer median is supported by the fixed cut-offs above: a
@@ -470,7 +527,7 @@ relate to it.
 
 ## Setup and reproduction
 
-- Date: 2026-12-21. cpgisle 0.3.2 (pinned in `config/tools.yaml`), the
+- Date: 2026-12-21; the cost on hg38 on 2026-12-22. cpgisle 0.3.2 (pinned in `config/tools.yaml`), the
   existing whole-assembly outputs of its five runs
   (`work/diff/{asm}_genome/raw/cpgisle.*.out`, from the Reference sets
   analysis), and new runs with the same definitions on whole mm39 and
@@ -484,7 +541,8 @@ relate to it.
   `envs/measures.lock.txt`. Shuffle seed 1 (`measures.null_seed`); the
   shuffle draws from numba's generator, seeded per sequence.
 - Machine: `results/bench/machine.txt`; 16 threads for cpgisle, one per
-  measure job.
+  measure job. The cost steps ran one at a time with no other analysis
+  running; desktop applications kept the load average at about 1.
 - Commands:
 
   ```bash
@@ -500,9 +558,18 @@ relate to it.
   case), the canonical k-mer codes and the DUST score. The k check
   (k = 15 and 17 on hg19 and danRer7, `measures.k_check`) and the copies
   of one island's 16-mers (rule `measures_where`) are part of the
-  target.
+  target. The cost on hg38 is a separate target, to run alone (about
+  2.5 h), followed by the summary:
+
+  ```bash
+  snakemake -s workflow/Snakefile --use-conda --cores 16 --resources mem_mb=27000 --rerun-triggers=mtime measures_cost
+  snakemake -s workflow/Snakefile --use-conda --cores 16 --resources mem_mb=27000 --rerun-triggers=mtime -R measures_summary measures_summary
+  ```
+
+  It writes `results/measures/cost.tsv` from the `/usr/bin/time -v`
+  records in `work/measures/cost/`.
 
 ## Open points
 
-- The cost on hg38 (brief) needs repeated runs on an idle machine (target
-  `measures_cost`, about 2.5 h); not run yet.
+- The section [What follows for cpgisle](#what-follows-for-cpgisle) goes
+  to the cpgisle session after the user's review.
