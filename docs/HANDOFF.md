@@ -91,6 +91,7 @@ pages and documents did (all merged into `main` and pushed, last merge
 | `reports/species-mm39-danRer11.md` | the hg38 comparisons repeated on mm39 and danRer11 | done 2026-12-17; page restructured 2026-12-20 |
 | `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16; cpgisle (0.3.2) and the 3-run tools rerun 2026-12-20, CPGIFinder 2026-12-21, all with 1 + 5 runs |
 | `reports/refsets.md` | every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18; page restructured 2026-12-20 |
+| `reports/island-measures.md` | per-island quality measures from the sequence alone (brief from the cpgisle session), against Bio-CAP and the atlas; null model from shuffled assemblies; not on the website | done 2026-12-22 (cost on hg38 included) |
 | `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `ucsc-iupac-shift` added) |
 
 Goal 3 of `CLAUDE.md` was decided on 2026-12-18: no further analyses for
@@ -305,6 +306,25 @@ rerun is merged, so the evidence for writing is complete.
   [Running things](#running-things-on-this-machine)) only when the user
   says to start, and check the log and `grep -l /home/` on the exports
   when it ends.
+- **2026-12-21, per-island quality measures** (brief from the cpgisle
+  session, `docs/brief-island-measures.md`; branch
+  `analysis/island-measures`). Reopens goal 3 for this analysis only. The
+  literature check is in cpgisle's `docs/PRIOR_ART.md`, section "Island
+  quality measures" (commit `fa419fb` on
+  `feature/prior-art-quality-measures`); do not redo it. Decided by the
+  user on 2026-12-21:
+  - detectors: cpgisle's five algorithms only (`ucsc`, `ggf`,
+    `takai-jones`, `cpgcluster`, `hmm`), from the existing 0.3.2 outputs;
+  - null model: hg19, mm9, danRer7 and hg38, windows of 10 kb and 100 kb,
+    one fixed seed, cpgisle's algorithms only (8 shuffled genomes);
+  - a new conda environment, `envs/measures.yaml` with its lock file; the
+    k-mer counts and the shuffle are our own code (numpy, numba), no new
+    tool;
+  - the report (`reports/island-measures.md`) stays off the website until
+    measures are in a cpgisle release.
+  The soft-masking check of the k-mer measure on hg38, mm39 and danRer11
+  (named in the brief) needs cpgisle's five runs on whole mm39 and
+  danRer11, with the existing run definitions.
 
 ## Open points
 
@@ -384,6 +404,12 @@ rerun is merged, so the evidence for writing is complete.
    `docs/DEFECTS.md`: check against their documented methods and make a
    minimal input. Ask the user first.
 
+9. **Per-island quality measures** (`reports/island-measures.md`, branch
+   `analysis/island-measures`, 2026-12-21; cost on hg38 run on
+   2026-12-22, 2 h 29 min). Open: the user's review; then the section
+   "What follows for cpgisle" goes back to the cpgisle session, and the
+   branch is merged.
+
 ## Running things on this machine
 
 - Machine: Intel Core Ultra 7 255H, 16 logical cores, 30 GB RAM, Linux
@@ -404,7 +430,8 @@ rerun is merged, so the evidence for writing is complete.
   which takes more than a day. With `mtime` every target is up to date
   (dry run on 2026-12-18: "Nothing to be done").
 - Targets: `validation`, `diff`, `probes`, `species`, `bench`, `refsets`,
-  `refsets_gcfree`. Run `bench` alone, with nothing else on the machine.
+  `refsets_gcfree`, `measures`, `measures_cost`. Run `bench` and
+  `measures_cost` alone, with nothing else on the machine.
 - `data/` (4.5 GB: assemblies, reference sets, tools) and `work/` (56 GB)
   were moved here from `../cpgisle-manuscript` on 2026-12-18 with their
   timestamps; the four tool environments under `.snakemake/conda/` were

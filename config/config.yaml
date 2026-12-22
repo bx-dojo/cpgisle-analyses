@@ -147,3 +147,30 @@ bench:
   genome_input: hg38_genome
   genome_runs: [cpg_lh, cpgiscan.defaults, cpgiscan.ggf]
   scaling_threads: [1, 2, 4, 8, 16]
+
+# Per-island quality measures (decisions 2026-12-21; docs/brief-island-measures.md,
+# reports/island-measures.md): cpgisle's five algorithms only.
+measures:
+  runs: [cpgisle.ucsc, cpgisle.ggf, cpgisle.takai_jones, cpgisle.cpgcluster, cpgisle.hmm]
+  # Labels: an island overlapping a reference region is non-methylated.
+  # Bio-CAP: every sample of the assembly united; the atlas: set `any`.
+  labels:
+    hg19: {ref: biocap, set: "*"}
+    mm9: {ref: biocap, set: "*"}
+    danRer7: {ref: biocap, set: "*"}
+    hg38: {ref: hma, set: any}
+  # Cut-offs carried between organisms: the Bio-CAP assemblies (one method).
+  transfer: [hg19, mm9, danRer7]
+  # The k-mer measure against the soft-masking of the UCSC FASTA.
+  mask_check: [hg38, mm39, danRer11]
+  # k: the smallest k with 4^k at least the assembly's length (16 for all six).
+  k: 16
+  # Other k on the largest and the smallest labelled assembly, to check the choice.
+  k_check: {assemblies: [hg19, danRer7], k: [15, 17]}
+  # Fixed cut-offs of the median 16-mer copy number (islands kept at or below).
+  kmer_cutoffs: [1, 1.5, 2, 3, 5, 10, 20]
+  # Null model: each N-free stretch of each window shuffled with its
+  # dinucleotide counts kept; one seed (decision 2026-12-21).
+  null_assemblies: [hg19, mm9, danRer7, hg38]
+  null_windows: [10000, 100000]
+  null_seed: 1
