@@ -1,6 +1,6 @@
 # Handoff: the analyses, moved from cpgisle-manuscript
 
-Written 2026-12-18, updated 2026-12-21. Until 2026-12-18 the analyses lived in the private
+Written 2026-12-18, updated 2026-12-23. Until 2026-12-18 the analyses lived in the private
 repository bx-dojo/cpgisle-manuscript and were exported here by a script. On
 2026-12-18 the user moved them: this repository is now where analyses are
 run and summarized, and `../cpgisle-manuscript` is kept for writing the
@@ -91,13 +91,15 @@ pages and documents did (all merged into `main` and pushed, last merge
 | `reports/species-mm39-danRer11.md` | the hg38 comparisons repeated on mm39 and danRer11 | done 2026-12-17; page restructured 2026-12-20 |
 | `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16; cpgisle (0.3.2) and the 3-run tools rerun 2026-12-20, CPGIFinder 2026-12-21, all with 1 + 5 runs |
 | `reports/refsets.md` | every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18; page restructured 2026-12-20 |
-| `reports/island-measures.md` | per-island quality measures from the sequence alone (brief from the cpgisle session), against Bio-CAP and the atlas; null model from shuffled assemblies; not on the website | done 2026-12-22 (cost on hg38 included) |
+| `reports/island-measures.md` | per-island quality measures from the sequence alone (brief from the cpgisle session), against Bio-CAP and the atlas; null model from shuffled assemblies; not on the website | done 2026-12-22 (cost on hg38 included), merged 2026-12-22 (`e3231df`); measures implemented in cpgisle 0.4.0, not yet released (open point 9) |
 | `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `ucsc-iupac-shift` added) |
 
 Goal 3 of `CLAUDE.md` was decided on 2026-12-18: no further analyses for
 now; writing starts once the `cpgcluster` change is released in cpgisle
 and the analyses are rerun with it. Both happened on 2026-12-18, and the
-rerun is merged, so the evidence for writing is complete.
+rerun is merged, so the evidence for writing is complete. The per-island
+quality measures (2026-12-21 and 2026-12-22) were added later, for
+cpgisle's own development.
 
 ## Decisions by the user (do not re-ask)
 
@@ -354,8 +356,9 @@ rerun is merged, so the evidence for writing is complete.
    Actions; `main` was pushed and the Pages workflow built and deployed
    <https://bx-dojo.github.io/cpgisle-analyses/>. Each push to `main` now
    rebuilds the site; the first page, `reports/tools.md`, describes the
-   tools. Still open: in the cpgisle session, add a "Comparisons" link to
-   the site in cpgisle's book. Keep committed files free of personal
+   tools. The "Comparisons" page linking the site is in cpgisle's book on
+   its `develop` branch (commit `94a9b37`, 2026-12-18), not yet in a
+   release (seen 2026-12-23). Keep committed files free of personal
    details and absolute local paths (open point 4).
 3. **Not run** (`reports/species-mm39-danRer11.md`, "Not run here"):
    CPGIFinder on the whole of mm39 and danRer11; timings outside hg38.
@@ -404,11 +407,36 @@ rerun is merged, so the evidence for writing is complete.
    `docs/DEFECTS.md`: check against their documented methods and make a
    minimal input. Ask the user first.
 
-9. **Per-island quality measures** (`reports/island-measures.md`, branch
-   `analysis/island-measures`, 2026-12-21; cost on hg38 run on
-   2026-12-22, 2 h 29 min). Open: the user's review; then the section
-   "What follows for cpgisle" goes back to the cpgisle session, and the
-   branch is merged.
+9. **Per-island quality measures** (`reports/island-measures.md`): the
+   analysis is done and merged into `main` with the user's go (merge
+   `e3231df`, pushed 2026-12-22). The instructions for cpgisle (exact
+   definitions, evidence, five reference islands on hg38, decisions to
+   take) went to the cpgisle session on 2026-12-22, which implemented
+   them. State there on 2026-12-23 (its `docs/ALGORITHMS.md` section 8 and
+   `docs/MILESTONES.md` M10):
+   - both measures only on request, `--measures kmer,flank`, as the
+     columns `kmer_copies` and `flank_contrast`; no filter option;
+   - the k-mer counts cover everything in the input;
+     `--kmer-exclude-regex '_(alt|fix|hap\d*)$'` leaves out what our
+     prototype left out;
+   - by its own validation (`docs/validation/measures_m10.md`), both
+     columns equal our prototype's for all 718 635 hg38 islands of the
+     five detectors on the primary chromosomes. Not checked from here;
+   - it is in 0.4.0: branch `release/0.4.0` is pushed, but there is no
+     tag `v0.4.0` and `main` is still at 0.3.2.
+
+   Next, once 0.4.0 is released; each step needs the user's go:
+   - check the released binary against the prototype's tables
+     (`work/measures/hg38/seq.tsv` and `kmer_k16.tsv`, columns
+     `flank_cpg_lr` and `kmer_med`). Our tables come from cpgisle 0.3.2
+     output on hg38 with k = 16;
+   - decide whether to bump the pinned version (`config/tools.yaml`, now
+     0.3.2). cpgisle's changelog says the output without `--measures` is
+     unchanged, so a check of that may be enough instead of a full rerun;
+   - decide whether the report goes on the website (decision 2026-12-21:
+     not before the measures are in a release). Before that, remove its
+     "Open points" section (the hand-over is done) and point "What follows
+     for cpgisle" to the release.
 
 ## Running things on this machine
 
