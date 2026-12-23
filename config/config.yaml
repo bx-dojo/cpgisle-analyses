@@ -174,3 +174,6 @@ measures:
   null_assemblies: [hg19, mm9, danRer7, hg38]
   null_windows: [10000, 100000]
   null_seed: 1
+  # Gaussian mixtures of each measure, without labels (decision 2026-12-23;
+  # criteria fixed before the run, see scripts/measures/mixtures.py).
+  mixtures: {max_groups: 3, subsamples: 5, sample: 20000, min_sd: 0.1, min_sd_check: 0.05, dip: 0.1, ari: 0.8, figure: cpgisle.ucsc}

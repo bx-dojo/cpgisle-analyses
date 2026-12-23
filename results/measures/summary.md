@@ -891,6 +891,300 @@ AUC of the k-mer median alone and its gain over the existing columns, for each k
 | danRer7 Bio-CAP | `cpgcluster` | 0.138 | 0.142 | 0.151 | +0.333 | +0.332 | +0.324 |
 | danRer7 Bio-CAP | `hmm` | 0.147 | 0.162 | 0.167 | +0.279 | +0.277 | +0.273 |
 
+## Groups without labels (Gaussian mixtures)
+
+### Condensed: number of groups per measure
+
+Over the assemblies and detectors (`cases`): how many show 1, 2 or 3 groups, how many show more than one with a minimum component SD of 0.05 instead of 0.1, and how well the two components of the 2-component fit match the labels (AUC, in the better direction per case).
+
+| measure | cases | 1 group | 2 groups | 3 groups | > 1 group, SD 0.05 | AUC human, mouse | AUC zebrafish |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| flank CpG | 20 | 20 | 0 | 0 | 0 | 0.51–0.70 | 0.60–0.67 |
+| flank CpG, richer side | 20 | 20 | 0 | 0 | 0 | 0.50–0.71 | 0.58–0.67 |
+| flank o/e | 20 | 18 | 2 | 0 | 2 | 0.50–0.66 | 0.51–0.61 |
+| entropy 2 | 20 | 11 | 8 | 1 | 9 | 0.51–0.75 | 0.50–0.54 |
+| entropy 3 | 20 | 13 | 7 | 0 | 8 | 0.52–0.69 | 0.50–0.57 |
+| entropy 4 | 20 | 14 | 6 | 0 | 6 | 0.52–0.80 | 0.50–0.58 |
+| DUST max | 20 | 16 | 4 | 0 | 4 | 0.52–0.79 | 0.52–0.55 |
+| DUST mean | 20 | 17 | 3 | 0 | 2 | 0.50–0.73 | 0.51–0.59 |
+| k-mer median | 20 | 1 | 12 | 7 | 19 | 0.69–0.98 | 0.74–0.88 |
+| k-mer mean | 20 | 1 | 13 | 6 | 20 | 0.71–0.97 | 0.73–0.88 |
+| k-mers ≥ 10 | 20 | 0 | 8 | 12 | 20 | 0.72–0.96 | 0.72–0.88 |
+| bases in k-mers ≥ 10 | 20 | 0 | 16 | 4 | 20 | 0.74–0.97 | 0.73–0.89 |
+| CpG spacing | 20 | 20 | 0 | 0 | 0 | 0.50–0.65 | 0.50–0.60 |
+| largest CpG gap | 20 | 20 | 0 | 0 | 0 | 0.58–0.75 | 0.51–0.55 |
+| CpG_MI | 20 | 18 | 2 | 0 | 3 | 0.51–0.82 | 0.50–0.63 |
+| soft-masked | 20 | 0 | 10 | 10 | 20 | 0.61–0.95 | 0.74–0.88 |
+| length | 20 | 16 | 3 | 1 | 5 | 0.61–0.84 | 0.50–0.68 |
+| GC | 20 | 17 | 3 | 0 | 3 | 0.58–0.79 | 0.50–0.55 |
+| CpG density | 20 | 17 | 3 | 0 | 3 | 0.52–0.86 | 0.51–0.62 |
+| o/e | 20 | 16 | 4 | 0 | 4 | 0.51–0.73 | 0.50–0.65 |
+| score | 12 | 11 | 1 | 0 | 1 | 0.68–0.88 | 0.51–0.52 |
+| p-value | 4 | 4 | 0 | 0 | 0 | 0.65–0.68 | 0.51–0.51 |
+
+### Number of groups per assembly and detector
+
+#### hg19 Bio-CAP
+
+| measure | `ucsc` | `ggf` | `takai-jones` | `cpgcluster` | `hmm` |
+|---|---:|---:|---:|---:|---:|
+| flank CpG | 1 | 1 | 1 | 1 | 1 |
+| flank CpG, richer side | 1 | 1 | 1 | 1 | 1 |
+| flank o/e | 1 | 1 | 1 | 1 | 1 |
+| entropy 2 | 1 | 2 | 1 | 2 | 2 |
+| entropy 3 | 1 | 1 | 1 | 1 | 1 |
+| entropy 4 | 2 | 1 | 1 | 1 | 1 |
+| DUST max | 1 | 1 | 1 | 1 | 1 |
+| DUST mean | 1 | 1 | 1 | 1 | 1 |
+| k-mer median | 3 | 2 | 2 | 2 | 3 |
+| k-mer mean | 3 | 2 | 2 | 2 | 3 |
+| k-mers ≥ 10 | 3 | 2 | 3 | 3 | 3 |
+| bases in k-mers ≥ 10 | 2 | 2 | 2 | 2 | 2 |
+| CpG spacing | 1 | 1 | 1 | 1 | 1 |
+| largest CpG gap | 1 | 1 | 1 | 1 | 1 |
+| CpG_MI | 1 | 1 | 1 | 1 | 1 |
+| soft-masked | 2 | 2 | 2 | 3 | 3 |
+| length | 2 | 1 | 1 | 1 | 1 |
+| GC | 2 | 1 | 1 | 1 | 1 |
+| CpG density | 1 | 1 | 1 | 1 | 2 |
+| o/e | 1 | 1 | 1 | 1 | 2 |
+| score | 1 | – | – | 1 | 1 |
+| p-value | – | – | – | 1 | – |
+
+#### mm9 Bio-CAP
+
+| measure | `ucsc` | `ggf` | `takai-jones` | `cpgcluster` | `hmm` |
+|---|---:|---:|---:|---:|---:|
+| flank CpG | 1 | 1 | 1 | 1 | 1 |
+| flank CpG, richer side | 1 | 1 | 1 | 1 | 1 |
+| flank o/e | 1 | 1 | 1 | 2 | 2 |
+| entropy 2 | 1 | 1 | 1 | 2 | 3 |
+| entropy 3 | 1 | 2 | 1 | 2 | 2 |
+| entropy 4 | 1 | 2 | 1 | 2 | 2 |
+| DUST max | 1 | 1 | 1 | 1 | 1 |
+| DUST mean | 1 | 1 | 1 | 2 | 2 |
+| k-mer median | 2 | 2 | 2 | 2 | 2 |
+| k-mer mean | 2 | 2 | 3 | 2 | 2 |
+| k-mers ≥ 10 | 2 | 3 | 2 | 3 | 3 |
+| bases in k-mers ≥ 10 | 2 | 2 | 2 | 2 | 2 |
+| CpG spacing | 1 | 1 | 1 | 1 | 1 |
+| largest CpG gap | 1 | 1 | 1 | 1 | 1 |
+| CpG_MI | 1 | 1 | 1 | 2 | 1 |
+| soft-masked | 2 | 3 | 2 | 3 | 3 |
+| length | 1 | 1 | 1 | 1 | 1 |
+| GC | 1 | 1 | 1 | 1 | 1 |
+| CpG density | 1 | 1 | 1 | 2 | 1 |
+| o/e | 1 | 1 | 1 | 2 | 1 |
+| score | 1 | – | – | 1 | 1 |
+| p-value | – | – | – | 1 | – |
+
+#### danRer7 Bio-CAP
+
+| measure | `ucsc` | `ggf` | `takai-jones` | `cpgcluster` | `hmm` |
+|---|---:|---:|---:|---:|---:|
+| flank CpG | 1 | 1 | 1 | 1 | 1 |
+| flank CpG, richer side | 1 | 1 | 1 | 1 | 1 |
+| flank o/e | 1 | 1 | 1 | 1 | 1 |
+| entropy 2 | 1 | 1 | 1 | 2 | 2 |
+| entropy 3 | 2 | 1 | 2 | 2 | 2 |
+| entropy 4 | 1 | 1 | 1 | 2 | 1 |
+| DUST max | 2 | 2 | 1 | 2 | 2 |
+| DUST mean | 2 | 1 | 1 | 1 | 1 |
+| k-mer median | 3 | 1 | 2 | 3 | 2 |
+| k-mer mean | 2 | 2 | 3 | 1 | 2 |
+| k-mers ≥ 10 | 2 | 2 | 2 | 3 | 2 |
+| bases in k-mers ≥ 10 | 2 | 3 | 3 | 3 | 3 |
+| CpG spacing | 1 | 1 | 1 | 1 | 1 |
+| largest CpG gap | 1 | 1 | 1 | 1 | 1 |
+| CpG_MI | 1 | 1 | 1 | 2 | 1 |
+| soft-masked | 3 | 3 | 3 | 2 | 3 |
+| length | 3 | 1 | 2 | 1 | 1 |
+| GC | 1 | 1 | 2 | 1 | 1 |
+| CpG density | 1 | 1 | 1 | 1 | 1 |
+| o/e | 1 | 1 | 2 | 1 | 1 |
+| score | 1 | – | – | 1 | 2 |
+| p-value | – | – | – | 1 | – |
+
+#### hg38 atlas
+
+| measure | `ucsc` | `ggf` | `takai-jones` | `cpgcluster` | `hmm` |
+|---|---:|---:|---:|---:|---:|
+| flank CpG | 1 | 1 | 1 | 1 | 1 |
+| flank CpG, richer side | 1 | 1 | 1 | 1 | 1 |
+| flank o/e | 1 | 1 | 1 | 1 | 1 |
+| entropy 2 | 1 | 2 | 1 | 2 | 1 |
+| entropy 3 | 1 | 1 | 1 | 1 | 1 |
+| entropy 4 | 2 | 1 | 1 | 1 | 1 |
+| DUST max | 1 | 1 | 1 | 1 | 1 |
+| DUST mean | 1 | 1 | 1 | 1 | 1 |
+| k-mer median | 3 | 2 | 2 | 3 | 3 |
+| k-mer mean | 3 | 2 | 2 | 2 | 3 |
+| k-mers ≥ 10 | 3 | 2 | 3 | 3 | 3 |
+| bases in k-mers ≥ 10 | 2 | 2 | 2 | 2 | 2 |
+| CpG spacing | 1 | 1 | 1 | 1 | 1 |
+| largest CpG gap | 1 | 1 | 1 | 1 | 1 |
+| CpG_MI | 1 | 1 | 1 | 1 | 1 |
+| soft-masked | 2 | 2 | 2 | 3 | 2 |
+| length | 2 | 1 | 1 | 1 | 1 |
+| GC | 2 | 1 | 1 | 1 | 1 |
+| CpG density | 1 | 1 | 1 | 1 | 2 |
+| o/e | 1 | 1 | 1 | 1 | 2 |
+| score | 1 | – | – | 1 | 1 |
+| p-value | – | – | – | 1 | – |
+
+### The two components of the k-mer median
+
+Centres of the lower and the higher component (copies), the share of the islands in the higher one, and the fraction labelled non-methylated in each.
+
+| reference | detector | groups | lower centre | higher centre | share higher | labelled, lower | labelled, higher |
+|---|---|---:|---:|---:|---:|---:|---:|
+| hg19 Bio-CAP | `ucsc` | 3 | 1.7 | 11741 | 0.43 | 0.81 | 0.17 |
+| hg19 Bio-CAP | `ggf` | 2 | 2.6 | 2129 | 0.63 | 0.40 | 0.07 |
+| hg19 Bio-CAP | `takai-jones` | 2 | 1.8 | 299 | 0.15 | 0.92 | 0.28 |
+| hg19 Bio-CAP | `cpgcluster` | 2 | 1.8 | 5830 | 0.46 | 0.60 | 0.13 |
+| hg19 Bio-CAP | `hmm` | 3 | 2.3 | 6081 | 0.22 | 0.57 | 0.14 |
+| mm9 Bio-CAP | `ucsc` | 2 | 1.1 | 928 | 0.32 | 0.97 | 0.04 |
+| mm9 Bio-CAP | `ggf` | 2 | 2.1 | 243 | 0.32 | 0.40 | 0.05 |
+| mm9 Bio-CAP | `takai-jones` | 2 | 1.2 | 276 | 0.11 | 0.99 | 0.17 |
+| mm9 Bio-CAP | `cpgcluster` | 2 | 1.5 | 393 | 0.40 | 0.61 | 0.05 |
+| mm9 Bio-CAP | `hmm` | 2 | 1.3 | 751 | 0.34 | 0.89 | 0.07 |
+| danRer7 Bio-CAP | `ucsc` | 3 | 1.1 | 105 | 0.75 | 0.52 | 0.04 |
+| danRer7 Bio-CAP | `ggf` | 1 | 1.3 | 81 | 0.61 | 0.19 | 0.04 |
+| danRer7 Bio-CAP | `takai-jones` | 2 | 1.1 | 80 | 0.76 | 0.48 | 0.02 |
+| danRer7 Bio-CAP | `cpgcluster` | 3 | 3.0 | 321 | 0.61 | 0.28 | 0.03 |
+| danRer7 Bio-CAP | `hmm` | 2 | 1.1 | 148 | 0.76 | 0.50 | 0.04 |
+| hg38 atlas | `ucsc` | 3 | 1.7 | 11673 | 0.42 | 0.68 | 0.04 |
+| hg38 atlas | `ggf` | 2 | 2.6 | 2103 | 0.63 | 0.33 | 0.03 |
+| hg38 atlas | `takai-jones` | 2 | 1.8 | 232 | 0.16 | 0.83 | 0.11 |
+| hg38 atlas | `cpgcluster` | 3 | 1.8 | 5573 | 0.46 | 0.49 | 0.04 |
+| hg38 atlas | `hmm` | 3 | 2.3 | 5508 | 0.22 | 0.51 | 0.03 |
+
+### Cases in which a measure other than the k-mer measures splits
+
+Centres in the measure's own units (length: bp), the share of the islands in the higher component, the share of repeated islands (the higher component of the k-mer mean) and the fraction labelled non-methylated in the lower and the higher component.
+
+| measure | assembly | detector | groups | lower centre | higher centre | share higher | repeated, lower | repeated, higher | labelled, lower | labelled, higher |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| flank o/e | mm9 | `cpgcluster` | 2 | 0.50 | 1.56 | 0.15 | 0.38 | 0.58 | 0.43 | 0.15 |
+| flank o/e | mm9 | `hmm` | 2 | 0.42 | 1.53 | 0.04 | 0.32 | 0.96 | 0.63 | 0.31 |
+| entropy 2 | hg19 | `cpgcluster` | 2 | 3.08 | 3.78 | 0.95 | 0.25 | 0.49 | 0.45 | 0.38 |
+| entropy 2 | hg19 | `ggf` | 2 | 3.56 | 3.90 | 0.92 | 0.35 | 0.68 | 0.33 | 0.18 |
+| entropy 2 | hg19 | `hmm` | 2 | 3.27 | 3.71 | 0.96 | 0.30 | 0.24 | 0.34 | 0.48 |
+| entropy 2 | mm9 | `cpgcluster` | 2 | 2.43 | 3.83 | 0.87 | 0.60 | 0.38 | 0.18 | 0.42 |
+| entropy 2 | mm9 | `hmm` | 3 | 2.47 | 3.72 | 0.89 | 0.81 | 0.29 | 0.28 | 0.65 |
+| entropy 2 | danRer7 | `cpgcluster` | 2 | 2.77 | 3.75 | 0.89 | 0.71 | 0.81 | 0.13 | 0.13 |
+| entropy 2 | danRer7 | `hmm` | 2 | 2.66 | 3.73 | 0.94 | 0.93 | 0.77 | 0.12 | 0.15 |
+| entropy 2 | hg38 | `cpgcluster` | 2 | 3.05 | 3.78 | 0.95 | 0.28 | 0.48 | 0.33 | 0.28 |
+| entropy 2 | hg38 | `ggf` | 2 | 3.53 | 3.90 | 0.92 | 0.36 | 0.68 | 0.24 | 0.14 |
+| entropy 3 | mm9 | `cpgcluster` | 2 | 3.35 | 5.58 | 0.84 | 0.59 | 0.37 | 0.18 | 0.42 |
+| entropy 3 | mm9 | `ggf` | 2 | 4.39 | 5.69 | 0.91 | 0.90 | 0.34 | 0.11 | 0.31 |
+| entropy 3 | mm9 | `hmm` | 2 | 3.40 | 5.45 | 0.88 | 0.80 | 0.29 | 0.28 | 0.65 |
+| entropy 3 | danRer7 | `cpgcluster` | 2 | 3.44 | 5.25 | 0.90 | 0.70 | 0.81 | 0.12 | 0.13 |
+| entropy 3 | danRer7 | `hmm` | 2 | 2.47 | 5.33 | 0.96 | 0.99 | 0.77 | 0.09 | 0.15 |
+| entropy 3 | danRer7 | `takai-jones` | 2 | 5.24 | 5.80 | 0.90 | 0.92 | 0.78 | 0.10 | 0.14 |
+| entropy 3 | danRer7 | `ucsc` | 2 | 5.04 | 5.71 | 0.94 | 0.90 | 0.76 | 0.06 | 0.17 |
+| entropy 4 | hg19 | `ucsc` | 2 | 5.60 | 6.99 | 0.97 | 0.19 | 0.45 | 0.33 | 0.54 |
+| entropy 4 | mm9 | `cpgcluster` | 2 | 4.07 | 6.91 | 0.82 | 0.58 | 0.37 | 0.19 | 0.43 |
+| entropy 4 | mm9 | `ggf` | 2 | 4.98 | 7.08 | 0.93 | 0.95 | 0.35 | 0.09 | 0.31 |
+| entropy 4 | mm9 | `hmm` | 2 | 4.14 | 6.91 | 0.87 | 0.80 | 0.28 | 0.27 | 0.66 |
+| entropy 4 | danRer7 | `cpgcluster` | 2 | 3.41 | 6.11 | 0.92 | 0.69 | 0.81 | 0.12 | 0.13 |
+| entropy 4 | hg38 | `ucsc` | 2 | 5.65 | 6.99 | 0.96 | 0.19 | 0.45 | 0.12 | 0.42 |
+| DUST max | danRer7 | `cpgcluster` | 2 | 0.88 | 2.94 | 0.05 | 0.79 | 0.93 | 0.13 | 0.10 |
+| DUST max | danRer7 | `ggf` | 2 | 1.12 | 5.73 | 0.10 | 0.66 | 0.86 | 0.09 | 0.12 |
+| DUST max | danRer7 | `hmm` | 2 | 1.27 | 4.45 | 0.09 | 0.77 | 0.90 | 0.15 | 0.11 |
+| DUST max | danRer7 | `ucsc` | 2 | 1.18 | 4.29 | 0.09 | 0.75 | 0.90 | 0.17 | 0.13 |
+| DUST mean | mm9 | `cpgcluster` | 2 | 0.67 | 2.65 | 0.11 | 0.37 | 0.73 | 0.40 | 0.26 |
+| DUST mean | mm9 | `hmm` | 2 | 0.85 | 4.16 | 0.11 | 0.28 | 0.86 | 0.65 | 0.27 |
+| DUST mean | danRer7 | `ucsc` | 2 | 0.66 | 1.61 | 0.07 | 0.75 | 0.94 | 0.17 | 0.09 |
+| CpG_MI | mm9 | `cpgcluster` | 2 | 0.29 | 1.60 | 0.13 | 0.39 | 0.55 | 0.41 | 0.19 |
+| CpG_MI | danRer7 | `cpgcluster` | 2 | 0.45 | 1.17 | 0.11 | 0.81 | 0.72 | 0.13 | 0.12 |
+| length | hg19 | `ucsc` | 2 | 260 | 751 | 0.46 | 0.71 | 0.13 | 0.29 | 0.82 |
+| length | danRer7 | `takai-jones` | 2 | 730 | 3823 | 0.21 | 0.74 | 0.99 | 0.17 | 0.02 |
+| length | danRer7 | `ucsc` | 3 | 351 | 2345 | 0.08 | 0.75 | 0.92 | 0.17 | 0.07 |
+| length | hg38 | `ucsc` | 2 | 260 | 749 | 0.46 | 0.71 | 0.13 | 0.15 | 0.71 |
+| GC | hg19 | `ucsc` | 2 | 0.61 | 0.71 | 0.43 | 0.70 | 0.10 | 0.35 | 0.79 |
+| GC | danRer7 | `takai-jones` | 2 | 0.57 | 0.67 | 0.05 | 0.79 | 0.84 | 0.14 | 0.07 |
+| GC | hg38 | `ucsc` | 2 | 0.61 | 0.71 | 0.44 | 0.70 | 0.10 | 0.22 | 0.66 |
+| CpG density | hg19 | `hmm` | 2 | 0.08 | 0.16 | 0.71 | 0.05 | 0.32 | 0.25 | 0.57 |
+| CpG density | mm9 | `cpgcluster` | 2 | 0.14 | 0.51 | 0.13 | 0.39 | 0.54 | 0.41 | 0.19 |
+| CpG density | hg38 | `hmm` | 2 | 0.09 | 0.17 | 0.69 | 0.05 | 0.33 | 0.28 | 0.46 |
+| o/e | hg19 | `hmm` | 2 | 0.43 | 0.79 | 0.55 | 0.13 | 0.33 | 0.30 | 0.62 |
+| o/e | mm9 | `cpgcluster` | 2 | 0.79 | 1.71 | 0.17 | 0.37 | 0.57 | 0.42 | 0.18 |
+| o/e | danRer7 | `takai-jones` | 2 | 0.82 | 1.27 | 0.21 | 0.77 | 0.85 | 0.12 | 0.18 |
+| o/e | hg38 | `hmm` | 2 | 0.43 | 0.79 | 0.54 | 0.13 | 0.33 | 0.28 | 0.51 |
+| score | danRer7 | `hmm` | 2 | 1.49 | 1.99 | 0.20 | 0.76 | 0.85 | 0.16 | 0.12 |
+
+### Measures fitted together
+
+Two components with full covariances on several measures at once. `stable`: cases in which every pair of subsamples agrees with an adjusted Rand index of at least 0.8. AUC of the two components against the labels, in the better direction per case. `above k-mer`: cases with a higher AUC than the k-mer mean alone.
+
+| measures | stable | AUC median | AUC human, mouse | AUC zebrafish | above k-mer |
+|---|---:|---:|---:|---:|---:|
+| k-mer mean alone | 19 of 20 | 0.83 | 0.71–0.97 | 0.73–0.88 |  |
+| k-mer mean + flank CpG | 19 of 20 | 0.85 | 0.62–0.99 | 0.74–0.90 | 13 |
+| existing columns | 13 of 20 | 0.68 | 0.54–0.87 | 0.51–0.68 | 0 |
+| existing + k-mer mean + flank CpG | 11 of 20 | 0.81 | 0.52–0.98 | 0.50–0.64 | 7 |
+| existing + all 14 | 16 of 20 | 0.79 | 0.50–0.97 | 0.53–0.80 | 5 |
+
+| reference | detector | k-mer mean alone | k-mer mean + flank CpG | existing columns | existing + k-mer mean + flank CpG | existing + all 14 |
+|---|---|---:|---:|---:|---:|---:|
+| hg19 Bio-CAP | `ucsc` | 0.84 | 0.89 | 0.83 | 0.83 | 0.81 |
+| hg19 Bio-CAP | `ggf` | 0.78 | 0.78 | 0.74 | 0.81 | 0.78 |
+| hg19 Bio-CAP | `takai-jones` | 0.85 | 0.90 | 0.80 | 0.84 | 0.86 |
+| hg19 Bio-CAP | `cpgcluster` | 0.79 | 0.78 | 0.68 | 0.82 | 0.79 |
+| hg19 Bio-CAP | `hmm` | 0.77 | 0.62 | 0.73 | 0.52 | 0.74 |
+| mm9 Bio-CAP | `ucsc` | 0.97 | 0.98 | 0.87 | 0.97 | 0.97 |
+| mm9 Bio-CAP | `ggf` | 0.71 | 0.66 | 0.66 | 0.63 | 0.73 |
+| mm9 Bio-CAP | `takai-jones` | 0.97 | 0.99 | 0.54 | 0.98 | 0.97 |
+| mm9 Bio-CAP | `cpgcluster` | 0.83 | 0.81 | 0.68 | 0.69 | 0.65 |
+| mm9 Bio-CAP | `hmm` | 0.95 | 0.94 | 0.74 | 0.95 | 0.50 |
+| danRer7 Bio-CAP | `ucsc` | 0.85 | 0.86 | 0.54 | 0.56 | 0.79 |
+| danRer7 Bio-CAP | `ggf` | 0.73 | 0.74 | 0.58 | 0.59 | 0.53 |
+| danRer7 Bio-CAP | `takai-jones` | 0.88 | 0.90 | 0.68 | 0.64 | 0.62 |
+| danRer7 Bio-CAP | `cpgcluster` | 0.86 | 0.87 | 0.51 | 0.53 | 0.56 |
+| danRer7 Bio-CAP | `hmm` | 0.85 | 0.85 | 0.53 | 0.50 | 0.80 |
+| hg38 atlas | `ucsc` | 0.87 | 0.90 | 0.87 | 0.87 | 0.80 |
+| hg38 atlas | `ggf` | 0.83 | 0.83 | 0.74 | 0.83 | 0.82 |
+| hg38 atlas | `takai-jones` | 0.81 | 0.84 | 0.67 | 0.80 | 0.84 |
+| hg38 atlas | `cpgcluster` | 0.83 | 0.82 | 0.70 | 0.84 | 0.79 |
+| hg38 atlas | `hmm` | 0.79 | 0.66 | 0.68 | 0.58 | 0.77 |
+
+### The k-mer median cut-off learned from each genome
+
+Where the 2-component fit of the k-mer median changes from the lower to the higher component (copies; range over the subsamples), used as a cut-off, against fixed cut-offs: MCC of the islands kept against the labels.
+
+| reference | detector | learned | range | precision | recall | MCC | MCC ≤ 2 | MCC ≤ 3 | MCC ≤ 5 | MCC ≤ 10 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| hg19 Bio-CAP | `ucsc` | 29.0 | 26.3–29.0 | 0.807 | 0.863 | 0.630 | 0.625 | 0.633 | 0.635 | 0.629 |
+| hg19 Bio-CAP | `ggf` | 18.2 | 16.9–18.2 | 0.402 | 0.761 | 0.397 | 0.379 | 0.394 | 0.400 | 0.400 |
+| hg19 Bio-CAP | `takai-jones` | 7.6 | 7.5–7.7 | 0.921 | 0.950 | 0.605 | 0.589 | 0.610 | 0.610 | 0.598 |
+| hg19 Bio-CAP | `cpgcluster` | 19.9 | 18.1–21.4 | 0.601 | 0.843 | 0.479 | 0.490 | 0.491 | 0.490 | 0.484 |
+| hg19 Bio-CAP | `hmm` | 20.0 | 20.0–20.3 | 0.572 | 0.935 | 0.359 | 0.494 | 0.410 | 0.380 | 0.365 |
+| mm9 Bio-CAP | `ucsc` | 5.2 | 5.1–5.4 | 0.969 | 0.981 | 0.922 | 0.909 | 0.916 | 0.922 | 0.924 |
+| mm9 Bio-CAP | `ggf` | 7.6 | 7.5–7.7 | 0.405 | 0.951 | 0.367 | 0.357 | 0.372 | 0.371 | 0.362 |
+| mm9 Bio-CAP | `takai-jones` | 4.0 | 3.9–4.0 | 0.991 | 0.979 | 0.861 | 0.836 | 0.861 | 0.876 | 0.882 |
+| mm9 Bio-CAP | `cpgcluster` | 6.6 | 6.4–6.7 | 0.590 | 0.945 | 0.536 | 0.531 | 0.538 | 0.538 | 0.531 |
+| mm9 Bio-CAP | `hmm` | 7.1 | 7.1–7.4 | 0.887 | 0.963 | 0.796 | 0.792 | 0.797 | 0.798 | 0.793 |
+| danRer7 Bio-CAP | `ucsc` | 2.4 | 2.3–2.4 | 0.517 | 0.806 | 0.560 | 0.560 | 0.541 | 0.514 | 0.466 |
+| danRer7 Bio-CAP | `ggf` | 3.3 | 3.3–3.5 | 0.187 | 0.770 | 0.254 | 0.267 | 0.254 | 0.235 | 0.208 |
+| danRer7 Bio-CAP | `takai-jones` | 2.3 | 2.3–2.3 | 0.481 | 0.869 | 0.575 | 0.575 | 0.564 | 0.537 | 0.490 |
+| danRer7 Bio-CAP | `cpgcluster` | 25.1 | 24.5–26.7 | 0.278 | 0.857 | 0.360 | 0.512 | 0.488 | 0.459 | 0.414 |
+| danRer7 Bio-CAP | `hmm` | 2.5 | 2.5–2.6 | 0.496 | 0.789 | 0.542 | 0.543 | 0.525 | 0.502 | 0.462 |
+| hg38 atlas | `ucsc` | 29.7 | 28.3–31.4 | 0.683 | 0.959 | 0.646 | 0.693 | 0.695 | 0.684 | 0.667 |
+| hg38 atlas | `ggf` | 19.0 | 16.9–19.0 | 0.334 | 0.871 | 0.420 | 0.434 | 0.448 | 0.443 | 0.430 |
+| hg38 atlas | `takai-jones` | 7.4 | 7.4–7.6 | 0.829 | 0.976 | 0.578 | 0.611 | 0.621 | 0.596 | 0.556 |
+| hg38 atlas | `cpgcluster` | 19.6 | 19.6–20.8 | 0.492 | 0.939 | 0.500 | 0.542 | 0.538 | 0.529 | 0.514 |
+| hg38 atlas | `hmm` | 19.4 | 19.4–20.5 | 0.511 | 0.984 | 0.407 | 0.486 | 0.468 | 0.445 | 0.423 |
+
+Cases in which the learned cut-off has the higher MCC:
+
+| against | human, mouse | zebrafish |
+|---|---:|---:|
+| ≤ 2 | 8 of 15 | 0 of 5 |
+| ≤ 3 | 3 of 15 | 3 of 5 |
+| ≤ 5 | 0 of 15 | 4 of 5 |
+| ≤ 10 | 6 of 15 | 4 of 5 |
+
 ## k-mer copy number against soft-masking
 
 Island bases covered by a k-mer (k = 16) of genome-wide count ≥ T, against the bases soft-masked in the UCSC FASTA: fraction covered, fraction soft-masked, precision and recall per base, and the Spearman correlation of the two fractions per island.
