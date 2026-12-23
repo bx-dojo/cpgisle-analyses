@@ -133,7 +133,7 @@ Source: GEO GSE43512 (files Last-Modified 2013-01-15), downloaded
 2026-12-17 (UTC); SHA-256 per file in `config/config.yaml`.
 Code: `scripts/refsets/prepare.py`.
 
-### What it can and cannot show
+### Limits
 
 - **Bio-CAP peaks are broad.** The peaks are merged within 200 bp, so they
   are often longer than the islands of any method; per-base sensitivity is
@@ -363,7 +363,7 @@ Unmethylated Regions", `hmaSummaryUnmethylated.bb` (Last-Modified
 2026-02-05), downloaded 2026-12-17 (UTC); SHA-256 in `config/config.yaml`.
 Code: `scripts/refsets/prepare.py`.
 
-### What it can and cannot show
+### Limits
 
 - **Not every non-methylated region is a CpG island.** Tissue-specific
   unmethylated regions include enhancers and other CpG-poor elements that

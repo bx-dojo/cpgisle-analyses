@@ -23,7 +23,7 @@ The data every check uses, and why.
    islands.
 4. Seed 1 (`scripts/validation/hmm.sh`).
 
-### Why these datasets
+### Choice of the datasets
 
 - **hg38.** The UCSC CpG island tables were computed by UCSC on this
   assembly, so they can only be reproduced on it. Its repeats are in
@@ -52,7 +52,7 @@ The data every check uses, and why.
 One section per method. `ucsc`, `ggf` and so on are `cpgisle detect`
 algorithms; the tool versions are under "Setup and reproduction". Each table gives a
 short result; the numbers follow in the notes below it, and the reasons
-for each difference under "Why they differ".
+under "Reasons for the differences".
 
 ### UCSC running score
 
@@ -71,7 +71,7 @@ cpgisle `ucsc` against UCSC's published tables, made by `cpg_lh`.
    30,476 (masked) and 55,124 of 55,147 (unmasked) rows, `gcNum` on 28,271
    and 52,479; every other column is equal.
 
-#### Why they differ
+#### Reasons for the differences
 
 - **UCSC tables, islands.** 1,561 of the 1,562 masked rows found only in
   UCSC are on 169 patch contigs (`*_fix`, `*_alt`) that are in the 2022
@@ -103,7 +103,7 @@ cpgisle `cpgcluster` against the original Perl script.
 1. Coordinates and CpG counts identical; p-values differ by a relative
    0.063% in the median, 0.5% at most.
 
-#### Why they differ
+#### Reasons for the differences
 
 - **CpGcluster.pl.** It prints p-values with 3 significant digits, so its
   rounding alone accounts for relative differences of up to 0.5%.
@@ -130,7 +130,7 @@ thresholds.
    95.9% of `takai-jones` islands and 14.8% of `ggf` islands overlap a UCSC
    island.
 
-#### Why they differ
+#### Reasons for the differences
 
 EMBOSS and marceelrf/cpg apply the same thresholds by other procedures, so
 identical islands are not expected; `ggf` and `takai-jones` themselves are
@@ -180,7 +180,7 @@ cpgisle `hmm` and `hmm-fit` on hg38 and on the simulated genomes.
    0.043 against `cpgIslandExt`. All HMM results:
    `results/validation/hg38_hmm.md`.
 
-#### Why they differ
+#### Reasons for the differences
 
 - **UCSC tables.** A different definition: the HMM also calls CpG-moderate
   stretches that the GGF thresholds of the UCSC method reject, so it calls
@@ -225,7 +225,7 @@ UCSC's `cpgIslandExtUnmasked` on the primary hg38 chromosomes:
 Sensitivity, specificity, precision, F1 and island recall and precision of
 these and five more `hmm` variants: `results/validation/hg38_hmm.md`.
 
-#### Why they differ
+#### Reasons for the differences
 
 - **Each genome favours one method by construction.** `markov` follows the
   HMM's own assumptions, so `hmm` scores best there. The islands planted in

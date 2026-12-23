@@ -72,7 +72,7 @@ pair: `results/diff/hg38_chr21/summary.md`.
    `config/runs.yaml`).
 3. `KeyError: 'N'` (`cpgifinder-n-lowercase` in `docs/DEFECTS.md`).
 
-### What the table shows
+### Findings
 
 One item per column, in the order of the table.
 
@@ -170,7 +170,7 @@ The tests:
    calls only its edge (197 bp), `≥ 0.6` all of it (600 bp).
 3. Of two 300-bp blocks, 600 bp in all.
 
-### What the definitions give
+### Expected result by definition
 
 Not a tool: the answer the definitions themselves give, computed by the
 audit from each probe's sequence as the union of the 200-bp windows that

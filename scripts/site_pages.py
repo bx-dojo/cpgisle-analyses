@@ -33,8 +33,8 @@ SECTIONS = [
     # heading in the menu and the index, one sentence for the index, pages:
     # report, page, menu name, one line for the index[, cpgisle version of its numbers: None for no measurements]
     ("Comparisons",
-     "How cpgisle compares with the original tools of each CpG island method, "
-     "and how all tools compare with experimentally defined reference sets.", [
+     "cpgisle against the original tools of each CpG island method, and all tools "
+     "against experimentally defined reference sets.", [
          ("reports/tools.md", "tools.md", "Tools",
           "each tool, its method and where to find it", None),
          ("reports/validation-hg38.md", "validation-hg38.md", "Validation on hg38",
@@ -49,9 +49,9 @@ SECTIONS = [
           "every tool against experimentally non-methylated regions"),
      ]),
     ("Island quality",
-     "Which of the islands a detector reports to trust, judged from the genome sequence alone.", [
+     "Reliable and doubtful islands told apart from the genome sequence alone.", [
          ("reports/island-quality.md", "island-quality.md", "Quality measures",
-          "how often an island's sequence recurs in the genome, and what other measures add"),
+          "copy number of an island's sequence in the genome, and other measures"),
      ]),
 ]
 PAGES = [page for _heading, _intro, pages in SECTIONS for page in pages]
@@ -151,7 +151,7 @@ def main():
         (out / page).write_text(title + "\n" + rest.rstrip("\n") + "\n" + note)  # the note at the end: provenance, not for a first read
         titles[page] = title.lstrip("# ").strip()
     for heading, intro, section in SECTIONS:
-        index.append(f"\n## {heading}\n\n{intro}\n\n| page | what it holds |\n|---|---|\n")
+        index.append(f"\n## {heading}\n\n{intro}\n\n| page | content |\n|---|---|\n")
         index += [f"| [{titles[page]}]({page}) | {blurb} |\n" for _src, page, _menu, blurb, *_ in section]
     index.append(
         f"\n---\n\n> These pages are the reports of [cpgisle-analyses]({REPO}), made at commit "
