@@ -1,8 +1,7 @@
-# Quality measures for CpG islands
+# Copy number: a quality measure for CpG islands
 
-Sequence measures that tell the CpG islands found non-methylated by
-experiments from the other islands a detector reports, and the use of the
-best one.
+A sequence measure that tells the CpG islands found non-methylated by
+experiments from the other islands a detector reports, and its use.
 
 A CpG island detector reports every stretch of sequence that meets its
 criteria. Repeats can meet them too, although most copies are methylated.
@@ -117,6 +116,9 @@ Findings:
 - **≤ 10 and more**: few more confirmed islands, more of the others; the
   share falls fastest in zebrafish.
 
+A cut-off learned from each genome is not better than a fixed one
+(`reports/island-other-measures.md`).
+
 In short: 3 to 5 is a good start in these genomes. Report the cut-off, the
 cpgisle version and the sequences left out of the counts with the results.
 
@@ -149,63 +151,32 @@ human (hg38), all samples united. Both are described on the Reference sets
 page (`reports/refsets.md`). An island counts as confirmed when it overlaps
 such a region by at least one base.
 
-| short name | question | measure |
-|---|---|---|
-| copy number | is the island's sequence repeated in the genome? | median copy number of its 16-letter words |
-| soft-masked | the same, from a repeat annotation | fraction of its bases in lowercase in the UCSC genome |
-| flank contrast | is it richer in CpG than its surroundings? | log2 of its CpG density over that of 2 kb on each side |
-| entropy | is its sequence diverse? | Shannon entropy of its 4-letter words |
-| DUST | does it contain simple repeats? | highest DUST score of its 64-bp windows |
-| CpG spacing | are its CpGs evenly spaced? | coefficient of variation of the distances between them |
-| CpG_MI | the same, as published | cumulative mutual information of the distances (Su et al. 2010) |
+### Separation of the confirmed islands
 
-### Each measure alone
+The AUC: how often a confirmed island has a higher copy number than another
+island. At 0.5 the measure would say nothing; at 0 it would separate the two
+completely.
 
-The AUC: how often a confirmed island has a higher value than another
-island. At 0.5 the measure says nothing; near 0 or 1 it separates the two
-well. Lowest and highest over the five detectors.
+| detector | hg38 | hg19 | mm9 | danRer7 |
+|---|---:|---:|---:|---:|
+| `ucsc` | 0.12 | 0.13 | 0.02 | 0.15 |
+| `ggf` | 0.16 | 0.20 | 0.24 | 0.26 |
+| `takai-jones` | 0.17 | 0.13 | 0.02 | 0.11 |
+| `cpgcluster` | 0.16 | 0.20 | 0.17 | 0.14 |
+| `hmm` | 0.18 | 0.20 | 0.05 | 0.16 |
 
-| measure | human, mouse | zebrafish |
-|---|---:|---:|
-| copy number | 0.02–0.24 | 0.11–0.26 |
-| soft-masked | 0.05–0.39 | 0.12–0.26 |
-| flank contrast | 0.30–0.60 | 0.60–0.67 |
-| entropy | 0.53–0.81 | 0.39–0.56 |
-| DUST | 0.54–0.82 | 0.45–0.54 |
-| CpG spacing | 0.57–0.72 | 0.49–0.60 |
-| CpG_MI | 0.53–0.81 | 0.51–0.64 |
+In every genome and for every detector, confirmed islands have the lower
+copy number. The repeat annotation of the UCSC genomes does about as well;
+the other measures tested do not work in all three organisms
+(`reports/island-other-measures.md`).
 
-Findings:
-- **copy number**: far below 0.5 everywhere: confirmed islands have few
-  copies.
-- **soft-masked**: similar, but it needs a repeat annotation of the genome.
-- **flank contrast**: changes direction. In zebrafish confirmed islands
-  stand out more from their surroundings, in human and mouse mostly less.
-- **entropy, DUST, CpG spacing, CpG_MI**: useful in human or mouse for some
-  detectors, close to 0.5 in zebrafish.
+The split is also visible without any experiment. In 19 of 20 cases (five
+detectors, four genomes) the copy numbers form separate groups, a narrow one
+of unique sequence and a broad one of repeats, and the confirmed islands are
+mostly in the first.
 
-In short: only the copy number and the repeat annotation work in all three
-organisms.
-
-### Groups without the experiments
-
-Do the islands fall into groups on their own? Two bell curves (a Gaussian
-mixture) were fitted to each measure without using the experiments. The
-figure shows the islands of `ucsc`.
-
-![Distributions of six measures for the ucsc islands of four genomes, with the two curves fitted to each](../results/measures/mixtures.svg)
-
-Each panel gives the number of groups found, up to three. The first row is
-the copy number (here the mean of its logarithm). It
-splits the islands into a narrow group of unique sequence and a broad one
-of repeats. Over the five detectors and four genomes, the median copy
-number forms more than one group in 19 of 20 cases; length, GC, CpG
-density and obs/exp each do so in 3 or 4, and the flank contrast in none.
-In every case the confirmed islands are more frequent in the low-copy
-group: for `ucsc` on hg38, 0.68 of it against 0.04 of the other.
-
-In short: the split between unique and repeated islands is in the genome
-itself; the experiments then show which side the confirmed islands are on.
+In short: unique and repeated islands are two groups in the genome itself,
+and the confirmed ones are among the unique.
 
 ### Read coverage of the repeated islands
 
@@ -233,26 +204,9 @@ Findings:
 In short: in human, repeated islands are rarely confirmed because they are
 methylated, not because the experiment could not see them.
 
-## Measures and methods without benefit
-
-- **A cut-off learned from each genome**, from the two fitted curves, is
-  not better than a fixed one: it beats ≤ 3 in 6 of 20 cases, measured by
-  the MCC.
-- **Several measures in one mixture** add little to the copy number, or
-  make the result worse.
-- **The flank contrast as a filter**: its direction differs between
-  organisms. cpgisle reports it (`flank_contrast`) as a description of the
-  island.
-- **Entropy, DUST and CpG spacing** add little: all 14 variants of the
-  measures together tell the islands apart only slightly better than the
-  copy number and the flank contrast do.
-- **A shuffled genome as background** does not give an error rate: the
-  result depends mostly on how the genome is shuffled, and shuffling
-  destroys the repeats.
-
 ## Setup and reproduction
 
-- Every measure, table and definition: `reports/island-measures.md` (the
+- Every table and definition: `reports/island-measures.md` (the
   full report) and `results/measures/summary.md`.
 - Date: 2026-12-21 to 2026-12-23. Islands: cpgisle 0.3.2, five detectors
   with default settings, whole genomes; islands on the primary chromosomes
@@ -270,10 +224,10 @@ methylated, not because the experiment could not see them.
   ```
 
 References: Long HK et al. *eLife* 2:e00348, 2013. Loyfer N et al. *Nature*
-613:355, 2023. Su J et al. *Nucleic Acids Res* 38(1):e6, 2010.
+613:355, 2023.
 
 ## Open points
 
 - Not to be merged before cpgisle 0.4.0 is released. Then compare the
-  released binary with `work/measures/hg38/` and correct this page if the
+  released binary with `work/measures/hg38/` and correct both pages if the
   option names or values differ.

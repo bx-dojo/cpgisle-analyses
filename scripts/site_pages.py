@@ -50,8 +50,10 @@ SECTIONS = [
      ]),
     ("Island quality",
      "Reliable and doubtful islands told apart from the genome sequence alone.", [
-         ("reports/island-quality.md", "island-quality.md", "Quality measures",
-          "copy number of an island's sequence in the genome, and other measures"),
+         ("reports/island-quality.md", "copy-number.md", "Copy number",
+          "copy number of an island's sequence in the genome, its cut-off and its limits"),
+         ("reports/island-other-measures.md", "other-measures.md", "Other measures",
+          "flank contrast, sequence diversity, CpG spacing, repeat annotation, groups, shuffled genomes"),
      ]),
 ]
 PAGES = [page for _heading, _intro, pages in SECTIONS for page in pages]

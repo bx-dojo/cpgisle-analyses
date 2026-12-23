@@ -65,6 +65,14 @@ Per measure, the lowest and highest value over the five detectors: AUC alone and
 | existing columns (cross-validated AUC) | 0.72–0.90 | 0.53–0.72 |  |  |
 | existing columns, trees (cross-validated AUC) | 0.76–0.95 | 0.64–0.83 |  |  |
 
+Change of the cross-validated AUC (logistic regression) when measures are added to the existing columns and the k-mer median, lowest and highest over the five detectors:
+
+| measures | human, mouse | zebrafish |
+|---|---:|---:|
+| k-mer median + flank CpG | 0.00–0.03 | 0.00–0.00 |
+| k-mer median + flank CpG + entropy 4 | 0.00–0.03 | 0.00–0.00 |
+| all 14 | 0.00–0.06 | 0.01–0.03 |
+
 ## AUC of each measure alone
 
 Probability that a labelled island has a higher value than an unlabelled one (below 0.5: lower values mark the labelled islands). Islands without a value are left out.

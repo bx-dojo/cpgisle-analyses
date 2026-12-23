@@ -244,6 +244,13 @@ def main(rd, out):
     rows.append(["existing columns, trees (cross-validated AUC)", rng(base(hm, "hgb")), rng(base(zf, "hgb")), "", ""])
     md.append(table(["measure", "AUC human, mouse", "AUC zebrafish", "gain human, mouse", "gain zebrafish"], rows))
 
+    md.append("Change of the cross-validated AUC (logistic regression) when measures are added to the existing columns "
+              "and the k-mer median, lowest and highest over the five detectors:\n")
+    cv = {(r["asm"], r["run"], r["features"]): float(r["cv_auc"]) for r in gain if r["model"] == "logit"}
+    more = lambda f, asms: rng([cv[(a, x, f"+{f}")] - cv[(a, x, "+kmer_med_log")] for a in asms for x in RUNS])
+    md.append(table(["measures", "human, mouse", "zebrafish"],
+                    [[FAMILY[f], more(f, hm), more(f, zf)] for f in ("sel2", "sel3", "all")]))
+
     md.append("## AUC of each measure alone\n")
     md.append("Probability that a labelled island has a higher value than an unlabelled one (below 0.5: "
               "lower values mark the labelled islands). Islands without a value are left out.\n")
