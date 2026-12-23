@@ -91,7 +91,7 @@ pages and documents did (all merged into `main` and pushed, last merge
 | `reports/species-mm39-danRer11.md` | the hg38 comparisons repeated on mm39 and danRer11 | done 2026-12-17; page restructured 2026-12-20 |
 | `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16; cpgisle (0.3.2) and the 3-run tools rerun 2026-12-20, CPGIFinder 2026-12-21, all with 1 + 5 runs |
 | `reports/refsets.md` | every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18; page restructured 2026-12-20 |
-| `reports/island-measures.md` | per-island quality measures from the sequence alone (brief from the cpgisle session), against Bio-CAP and the atlas; null model from shuffled assemblies; not on the website | done 2026-12-22 (cost on hg38 included), merged 2026-12-22 (`e3231df`); measures implemented in cpgisle 0.4.0, not yet released (open point 9) |
+| `reports/island-measures.md` | per-island quality measures from the sequence alone (brief from the cpgisle session), against Bio-CAP and the atlas; null model from shuffled assemblies; not on the website | done 2026-12-22 (cost on hg38 included), merged 2026-12-22 (`e3231df`); measures implemented in cpgisle 0.4.0, not yet released (open point 9); section "Groups without labels" added 2026-12-23 on `analysis/island-mixtures`, not merged |
 | `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `ucsc-iupac-shift` added) |
 
 Goal 3 of `CLAUDE.md` was decided on 2026-12-18: no further analyses for
@@ -327,6 +327,11 @@ cpgisle's own development.
   The soft-masking check of the k-mer measure on hg38, mm39 and danRer11
   (named in the brief) needs cpgisle's five runs on whole mm39 and
   danRer11, with the existing run definitions.
+- **2026-12-23, groups without labels** (the user's idea; branch
+  `analysis/island-mixtures`): Gaussian mixtures of every measure, existing
+  columns included, fitted without the reference sets, as a complement to
+  the AUC and not a replacement. A section of
+  `reports/island-measures.md`.
 
 ## Open points
 
@@ -422,6 +427,9 @@ cpgisle's own development.
    - by its own validation (`docs/validation/measures_m10.md`), both
      columns equal our prototype's for all 718 635 hg38 islands of the
      five detectors on the primary chromosomes. Not checked from here;
+   - no Gaussian mixture in cpgisle: recommended against on 2026-12-23
+     (the learned cut-off is not better than a fixed one, report section
+     "Groups without labels"); the user has not decided;
    - it is in 0.4.0: branch `release/0.4.0` is pushed, but there is no
      tag `v0.4.0` and `main` is still at 0.3.2.
 
