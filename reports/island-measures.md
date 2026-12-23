@@ -12,8 +12,7 @@ CpG density, obs/exp and, for some detectors, a score or p-value. This
 page asks whether further measures, computable for any assembly from its
 sequence alone, add to those columns, before any of them is built into
 cpgisle (brief from the cpgisle session, `docs/brief-island-measures.md`).
-The analysis is not on the website until measures are in a cpgisle
-release (decision 2026-12-21).
+A shorter page for users is `reports/island-quality.md`.
 
 ## Measures
 
@@ -81,6 +80,15 @@ types). Only islands on the primary chromosomes are used, as on the
 Reference sets page. An island outside every reference region may still be
 non-methylated in a tissue that was not sampled, so the labels undercount
 real islands; this affects every measure in the same way.
+
+A second limit does not affect them equally. Both assays place short reads
+on the genome, and reads from a repeat often fit several places. Bio-CAP
+used "only uniquely mapping reads" (Long et al. 2013; Reference sets page,
+"What it can and cannot show"), so non-methylated islands in repeats can be
+missing from the labels, which favours the k-mer measures and the
+soft-masked fraction. The atlas, with 150-bp paired-end reads (Loyfer et
+al. 2023), which fit one place more often, gives the same result, but how
+many repeated islands lack labels for this reason was not measured.
 
 Per measure, assembly and detector:
 - **AUC alone**: the probability that a labelled island has a higher value

@@ -5,8 +5,8 @@ Usage: python3 -I scripts/site_pages.py OUTDIR
 
 Run in a clean clone of https://github.com/bx-dojo/cpgisle-analyses whose
 HEAD is pushed: every page links its files to that commit. OUTDIR receives
-index.md, one page per report in PAGES and SUMMARY.md, the chapter list of
-the mdBook in site/ (build: mdbook build site; the Pages workflow does both).
+index.md, one page per report in SECTIONS (its headings are the parts of the
+menu) and SUMMARY.md, the chapter list of the mdBook in site/ (build: mdbook build site; the Pages workflow does both).
 
 Each page is its report with these changes only:
 - numbers with space-separated digit groups kept on one line (narrow no-break
@@ -17,30 +17,44 @@ Each page is its report with these changes only:
 - the branch the work was done on ("Branch `analysis/...`.") is left out,
   and so are the sections in DROP_SECTIONS (work items and checks of one
   cpgisle version against another: kept in the reports, not for users);
+- the figures it shows are copied next to the page;
 - a backticked path that exists in the repository at that commit becomes a
   link to it, and a backticked report of PAGES a link to its page.
 Numbers and text are not touched.
 """
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 REPO = "https://github.com/bx-dojo/cpgisle-analyses"
-PAGES = [  # report, page, menu name, one line for the index[, cpgisle version of its numbers: None for no measurements]
-    ("reports/tools.md", "tools.md", "Tools",
-     "each tool, its method and where to find it", None),
-    ("reports/validation-hg38.md", "validation-hg38.md", "Validation on hg38",
-     "cpgisle against the UCSC tables and the original tools"),
-    ("reports/diff-chr21.md", "tools-hg38-chr21.md", "Tool differences",
-     "every tool on human chr21 and on synthetic probes"),
-    ("reports/species-mm39-danRer11.md", "tools-mouse-zebrafish.md", "Mouse and zebrafish",
-     "the same comparisons on mouse and zebrafish"),
-    ("reports/bench-hg38.md", "speed-memory.md", "Speed and memory",
-     "run time, memory and thread scaling"),
-    ("reports/refsets.md", "reference-sets.md", "Reference sets",
-     "every tool against experimentally non-methylated regions"),
+SECTIONS = [
+    # heading in the menu and the index, one sentence for the index, pages:
+    # report, page, menu name, one line for the index[, cpgisle version of its numbers: None for no measurements]
+    ("Comparisons",
+     "How cpgisle compares with the original tools of each CpG island method, "
+     "and how all tools compare with experimentally defined reference sets.", [
+         ("reports/tools.md", "tools.md", "Tools",
+          "each tool, its method and where to find it", None),
+         ("reports/validation-hg38.md", "validation-hg38.md", "Validation on hg38",
+          "cpgisle against the UCSC tables and the original tools"),
+         ("reports/diff-chr21.md", "tools-hg38-chr21.md", "Tool differences",
+          "every tool on human chr21 and on synthetic probes"),
+         ("reports/species-mm39-danRer11.md", "tools-mouse-zebrafish.md", "Mouse and zebrafish",
+          "the same comparisons on mouse and zebrafish"),
+         ("reports/bench-hg38.md", "speed-memory.md", "Speed and memory",
+          "run time, memory and thread scaling"),
+         ("reports/refsets.md", "reference-sets.md", "Reference sets",
+          "every tool against experimentally non-methylated regions"),
+     ]),
+    ("Island quality",
+     "Which of the islands a detector reports to trust, judged from the genome sequence alone.", [
+         ("reports/island-quality.md", "island-quality.md", "Quality measures",
+          "how often an island's sequence recurs in the genome, and what other measures add"),
+     ]),
 ]
+PAGES = [page for _heading, _intro, pages in SECTIONS for page in pages]
 DROP_SECTIONS = {"Open points", "Open for cpgisle", "Version checks"}  # kept in the reports, not on the site
 
 
@@ -88,6 +102,16 @@ def link_paths(text, commit, files, dirs, pages):
     return "".join(parts)
 
 
+def copy_figures(text, src, out):
+    """Copy each figure of the report (a path relative to it) to OUTDIR and point to the copy."""
+    def repl(m):
+        fig = (src.parent / m.group(2)).resolve()
+        shutil.copyfile(fig, out / fig.name)
+        return f"![{m.group(1)}]({fig.name})"
+
+    return re.sub(r"!\[([^\]]*)\]\((?!https?:)([^)\s]+)\)", repl, text)
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -109,18 +133,15 @@ def main():
     short = commit[:7]
 
     out.mkdir(parents=True, exist_ok=True)
-    index = [
-        "# Comparisons\n\n",
-        "How cpgisle compares with the original tools of each CpG island method, "
-        "and how all tools compare with experimentally defined reference sets.\n\n",
-        "| page | what it holds |\n|---|---|\n",
-    ]
-    for src, page, _menu, blurb, *v in PAGES:
+    index = ["# Analyses of CpG island detection with cpgisle\n"]
+    titles = {}
+    for src, page, _menu, _blurb, *v in PAGES:
         measured = v[0] if v else version
         text = (root / src).read_text()
         title, rest = text.split("\n", 1)
         rest = re.sub(r"Branch\s+`analysis/[^`]+`\.\s?", "", rest)
         rest = drop_sections(rest)
+        rest = copy_figures(rest, root / src, out)
         rest = link_paths(rest, commit, files, dirs, pages)
         rest = keep_numbers_whole(rest)
         note = (f"\n---\n\n> Made from [`{src}`]({REPO}/blob/{commit}/{src}) at commit "
@@ -128,7 +149,10 @@ def main():
                 + (f"; measured with cpgisle {measured}" if measured else "")
                 + ". Later releases of cpgisle or of the other tools may differ.\n")
         (out / page).write_text(title + "\n" + rest.rstrip("\n") + "\n" + note)  # the note at the end: provenance, not for a first read
-        index.append(f"| [{title.lstrip('# ').strip()}]({page}) | {blurb} |\n")
+        titles[page] = title.lstrip("# ").strip()
+    for heading, intro, section in SECTIONS:
+        index.append(f"\n## {heading}\n\n{intro}\n\n| page | what it holds |\n|---|---|\n")
+        index += [f"| [{titles[page]}]({page}) | {blurb} |\n" for _src, page, _menu, blurb, *_ in section]
     index.append(
         f"\n---\n\n> These pages are the reports of [cpgisle-analyses]({REPO}), made at commit "
         f"[`{short}`]({REPO}/tree/{commit}). The numbers were measured with cpgisle "
@@ -137,8 +161,10 @@ def main():
         "commands that reproduce it. cpgisle's own documentation is at "
         "<https://bx-dojo.github.io/cpgisle/>.\n")
     (out / "index.md").write_text("".join(index))
-    summary = ["# Summary\n\n[Comparisons](index.md)\n\n"]
-    summary += [f"- [{menu}]({page})\n" for _src, page, menu, *_ in PAGES]
+    summary = ["# Summary\n\n[Overview](index.md)\n"]
+    for heading, _intro, section in SECTIONS:
+        summary.append(f"\n# {heading}\n\n")
+        summary += [f"- [{menu}]({page})\n" for _src, page, menu, *_ in section]
     (out / "SUMMARY.md").write_text("".join(summary))
     print(f"{len(PAGES) + 1} pages and SUMMARY.md from {short} in {out}")
 
