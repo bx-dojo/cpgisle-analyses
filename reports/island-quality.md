@@ -46,9 +46,9 @@ For each genome and detector, two values, for all islands and for those
 with a copy number of at most 3 or 5:
 - **share**: the fraction of the islands that overlap a region experiments
   found non-methylated ("confirmed islands" below);
-- **found**: the fraction of the confirmed islands that are kept.
+- **kept**: the fraction of the confirmed islands that pass the cut-off.
 
-| assembly | detector | share, all | share, ≤ 3 | share, ≤ 5 | found, ≤ 3 | found, ≤ 5 |
+| assembly | detector | share, all | share, ≤ 3 | share, ≤ 5 | kept, ≤ 3 | kept, ≤ 5 |
 |---|---|---:|---:|---:|---:|---:|
 | human, hg38 | `ucsc` | 0.41 | 0.74 | 0.73 | 0.93 | 0.94 |
 |  | `ggf` | 0.14 | 0.38 | 0.37 | 0.80 | 0.84 |
@@ -76,7 +76,7 @@ What the table shows:
   human and mouse it was high already, because its strict criteria let few
   repeats through. In zebrafish, where most islands of every detector are
   repeats, it grows about two- to threefold but stays below 0.5.
-- **found**: 0.67–0.98 at ≤ 3 and 0.71–0.99 at ≤ 5.
+- **kept**: 0.67–0.98 at ≤ 3 and 0.71–0.99 at ≤ 5.
 
 In short: the cut-off helps every detector, but many of the islands kept
 are still not confirmed, most of all for `ggf` and in zebrafish.
@@ -85,22 +85,35 @@ are still not confirmed, most of all for `ggf` and in zebrafish.
 
 The same two values for `ucsc` with other cut-offs:
 
-| kept | hg38 share | hg38 found | hg19 share | hg19 found | mm9 share | mm9 found | danRer7 share | danRer7 found |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all islands | 0.41 | 1.00 | 0.54 | 1.00 | 0.67 | 1.00 | 0.16 | 1.00 |
-| ≤ 1 | 0.79 | 0.48 | 0.88 | 0.41 | 0.98 | 0.87 | 0.56 | 0.77 |
-| ≤ 2 | 0.76 | 0.90 | 0.86 | 0.78 | 0.98 | 0.96 | 0.52 | 0.81 |
-| ≤ 3 | 0.74 | 0.93 | 0.84 | 0.81 | 0.97 | 0.97 | 0.49 | 0.81 |
-| ≤ 5 | 0.73 | 0.94 | 0.83 | 0.83 | 0.97 | 0.98 | 0.46 | 0.83 |
-| ≤ 10 | 0.70 | 0.95 | 0.82 | 0.85 | 0.96 | 0.99 | 0.40 | 0.85 |
-| ≤ 20 | 0.69 | 0.96 | 0.81 | 0.86 | 0.96 | 0.99 | 0.35 | 0.87 |
+Share of confirmed islands among those that pass:
 
-What the table shows:
+| copies | hg38 | hg19 | mm9 | danRer7 |
+|---|---:|---:|---:|---:|
+| all islands | 0.41 | 0.54 | 0.67 | 0.16 |
+| ≤ 1 | 0.79 | 0.88 | 0.98 | 0.56 |
+| ≤ 2 | 0.76 | 0.86 | 0.98 | 0.52 |
+| ≤ 3 | 0.74 | 0.84 | 0.97 | 0.49 |
+| ≤ 5 | 0.73 | 0.83 | 0.97 | 0.46 |
+| ≤ 10 | 0.70 | 0.82 | 0.96 | 0.40 |
+| ≤ 20 | 0.69 | 0.81 | 0.96 | 0.35 |
+
+Confirmed islands kept:
+
+| copies | hg38 | hg19 | mm9 | danRer7 |
+|---|---:|---:|---:|---:|
+| ≤ 1 | 0.48 | 0.41 | 0.87 | 0.77 |
+| ≤ 2 | 0.90 | 0.78 | 0.96 | 0.81 |
+| ≤ 3 | 0.93 | 0.81 | 0.97 | 0.81 |
+| ≤ 5 | 0.94 | 0.83 | 0.98 | 0.83 |
+| ≤ 10 | 0.95 | 0.85 | 0.99 | 0.85 |
+| ≤ 20 | 0.96 | 0.86 | 0.99 | 0.87 |
+
+What the tables show:
 - **≤ 1**: too strict for human, where it loses more than half of the
   confirmed islands. In a genome of that size, a GC-rich 16-letter word
   often occurs a second time by chance.
-- **≤ 2 to ≤ 5**: most confirmed islands are kept, and the share stays
-  high.
+- **≤ 2 to ≤ 5**: most confirmed islands are kept, and the share changes
+  little between these cut-offs.
 - **≤ 10 and more**: few more confirmed islands, more of the others; the
   share falls fastest in zebrafish.
 
@@ -181,7 +194,8 @@ figure shows the islands of `ucsc`.
 
 ![Distributions of six measures for the ucsc islands of four genomes, with the two curves fitted to each](../results/measures/mixtures.svg)
 
-The first row is the copy number (here the mean of its logarithm). It
+Each panel gives the number of groups found, up to three. The first row is
+the copy number (here the mean of its logarithm). It
 splits the islands into a narrow group of unique sequence and a broad one
 of repeats. Over the five detectors and four genomes, the median copy
 number forms more than one group in 19 of 20 cases; length, GC, CpG
