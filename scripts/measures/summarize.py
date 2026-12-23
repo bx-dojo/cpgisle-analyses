@@ -4,7 +4,8 @@
 Usage: summarize.py RESULTS_DIR OUT.md
 
 Reads auc.tsv, gain.tsv, transfer.tsv, null.tsv, mask.tsv, fixed.tsv and
-kmer_k.tsv (evaluate.py)
+kmer_k.tsv (evaluate.py), mixtures.tsv, mixtures_joint.tsv and
+mixtures_cut.tsv (mixtures.py)
 and, if present, cost.tsv (cost.py). Standard library only.
 """
 
@@ -55,6 +56,107 @@ def table(head, rows, left=1):
     out = ["| " + " | ".join(head) + " |", "|" + "|".join(["---"] * left + ["---:"] * (len(head) - left)) + "|"]
     out += ["| " + " | ".join(r) + " |" for r in rows]
     return "\n".join(out) + "\n"
+
+
+JOINT = {"kmer_logmean": "k-mer mean alone", "kmer+flank": "k-mer mean + flank CpG", "existing": "existing columns",
+         "existing+kmer+flank": "existing + k-mer mean + flank CpG", "existing+all": "existing + all 14"}
+
+
+def mixtures(rd):
+    mix, joint = read(f"{rd}/mixtures.tsv"), read(f"{rd}/mixtures_joint.tsv")
+    cut, fixed = read(f"{rd}/mixtures_cut.tsv"), read(f"{rd}/fixed.tsv")
+    f2 = lambda x: "–" if x in ("", "nan", None) else f"{float(x):.2f}"
+    rng = lambda v: f"{min(v):.2f}–{max(v):.2f}" if v else "–"
+    zf = lambda r: r["asm"] == "danRer7"
+    best = lambda r: max(float(r["auc_group"]), 1 - float(r["auc_group"]))
+    meas = [m for m in NAMES if any(r["measure"] == m for r in mix)]
+    get = {(r["asm"], r["run"], r["measure"]): r for r in mix}
+    md = ["## Groups without labels (Gaussian mixtures)\n",
+          "### Condensed: number of groups per measure\n",
+          "Over the assemblies and detectors (`cases`): how many show 1, 2 or 3 groups, how many show more than "
+          "one with a minimum component SD of 0.05 instead of 0.1, and how well the two components of the "
+          "2-component fit match the labels (AUC, in the better direction per case).\n"]
+    rows = []
+    for m in meas:
+        g = [r for r in mix if r["measure"] == m]
+        rows.append([NAMES[m], str(len(g))] + [str(sum(r["groups"] == k for r in g)) for k in "123"]
+                    + [str(sum(r["groups_check"] != "1" for r in g)),
+                       rng([best(r) for r in g if not zf(r)]), rng([best(r) for r in g if zf(r)])])
+    md.append(table(["measure", "cases", "1 group", "2 groups", "3 groups", "> 1 group, SD 0.05",
+                     "AUC human, mouse", "AUC zebrafish"], rows))
+    md.append("### Number of groups per assembly and detector\n")
+    for asm in ASMS:
+        md.append(f"#### {ASM_NAME[asm]}\n")
+        md.append(table(["measure"] + [RUN_NAME[x] for x in RUNS],
+                        [[NAMES[m]] + [get[(asm, x, m)]["groups"] if (asm, x, m) in get else "–" for x in RUNS]
+                         for m in meas]))
+    md.append("### The two components of the k-mer median\n")
+    md.append("Centres of the lower and the higher component (copies), the share of the islands in the higher "
+              "one, and the fraction labelled non-methylated in each.\n")
+    rows = []
+    for asm in ASMS:
+        for x in RUNS:
+            r = get[(asm, x, "kmer_med_log")]
+            rows.append([ASM_NAME[asm], RUN_NAME[x], r["groups"], f"{10 ** float(r['mean_low']):.1f}",
+                         f"{10 ** float(r['mean_high']):.0f}", f2(r["share_high"]), f2(r["real_low"]), f2(r["real_high"])])
+    md.append(table(["reference", "detector", "groups", "lower centre", "higher centre", "share higher",
+                     "labelled, lower", "labelled, higher"], rows, left=2))
+    md.append("### Cases in which a measure other than the k-mer measures splits\n")
+    md.append("Centres in the measure's own units (length: bp), the share of the islands in the higher component, "
+              "the share of repeated islands (the higher component of the k-mer mean) and the fraction labelled "
+              "non-methylated in the lower and the higher component.\n")
+    rows = []
+    for r in mix:
+        if r["groups"] == "1" or r["measure"] in ("kmer_med_log", "kmer_logmean", "kfrac_10", "kcov_10_frac", "soft_frac"):
+            continue
+        c = [float(r["mean_low"]), float(r["mean_high"])]
+        c = [f"{10 ** v:.0f}" for v in c] if r["measure"] == "log_length" else [f"{v:.2f}" for v in c]
+        rows.append([NAMES[r["measure"]], r["asm"], RUN_NAME[r["run"]], r["groups"]] + c
+                    + [f2(r[k]) for k in ("share_high", "repeated_low", "repeated_high", "real_low", "real_high")])
+    rows.sort(key=lambda r: list(NAMES.values()).index(r[0]))
+    md.append(table(["measure", "assembly", "detector", "groups", "lower centre", "higher centre", "share higher",
+                     "repeated, lower", "repeated, higher", "labelled, lower", "labelled, higher"], rows, left=3))
+    md.append("### Measures fitted together\n")
+    md.append("Two components with full covariances on several measures at once. `stable`: cases in which every "
+              "pair of subsamples agrees with an adjusted Rand index of at least 0.8. AUC of the two components "
+              "against the labels, in the better direction per case. `above k-mer`: cases with a higher AUC than "
+              "the k-mer mean alone.\n")
+    two = {(r["asm"], r["run"], r["features"]): r for r in joint if r["k"] == "2"}
+    for (asm, x, m), r in get.items():
+        if m == "kmer_logmean":
+            two[(asm, x, m)] = {**r, "ari": r["ari2"]}
+    rows = []
+    for f, name in JOINT.items():
+        g = [r for (a, x, n), r in two.items() if n == f]
+        med = lambda v: f"{(sorted(v)[(len(v) - 1) // 2] + sorted(v)[len(v) // 2]) / 2:.2f}"
+        up = "" if f == "kmer_logmean" else str(sum(best(r) > best(two[(r["asm"], r["run"], "kmer_logmean")]) for r in g))
+        rows.append([name, f"{sum(float(r['ari']) >= 0.8 for r in g)} of {len(g)}", med([best(r) for r in g]),
+                     rng([best(r) for r in g if not zf(r)]), rng([best(r) for r in g if zf(r)]), up])
+    md.append(table(["measures", "stable", "AUC median", "AUC human, mouse", "AUC zebrafish", "above k-mer"], rows))
+    rows = [[ASM_NAME[a], RUN_NAME[x]] + [f2(best(two[(a, x, f)])) for f in JOINT] for a in ASMS for x in RUNS]
+    md.append(table(["reference", "detector"] + list(JOINT.values()), rows, left=2))
+    md.append("### The k-mer median cut-off learned from each genome\n")
+    md.append("Where the 2-component fit of the k-mer median changes from the lower to the higher component "
+              "(copies; range over the subsamples), used as a cut-off, against fixed cut-offs: MCC of the islands "
+              "kept against the labels.\n")
+    fx = {(r["asm"], r["run"], float(r["cutoff"])): r for r in fixed}
+    cuts, rows, wins = (2, 3, 5, 10), [], {}
+    for asm in ASMS:
+        for x in RUNS:
+            r = next(r for r in cut if (r["asm"], r["run"], r["measure"]) == (asm, x, "kmer_med_log"))
+            rows.append([ASM_NAME[asm], RUN_NAME[x], f"{float(r['cutoff']):.1f}",
+                         f"{float(r['cutoff_min']):.1f}–{float(r['cutoff_max']):.1f}", f3(r["precision"]), f3(r["recall"]),
+                         f3(r["mcc"])] + [f3(fx[(asm, x, c)]["mcc"]) for c in cuts])
+            for c in cuts:
+                w = wins.setdefault((c, zf(r)), [0, 0])
+                w[0] += float(r["mcc"]) > float(fx[(asm, x, c)]["mcc"])
+                w[1] += 1
+    md.append(table(["reference", "detector", "learned", "range", "precision", "recall", "MCC"]
+                    + [f"MCC ≤ {c}" for c in cuts], rows, left=2))
+    md.append("Cases in which the learned cut-off has the higher MCC:\n")
+    md.append(table(["against", "human, mouse", "zebrafish"],
+                    [[f"≤ {c}"] + [f"{wins[(c, z)][0]} of {wins[(c, z)][1]}" for z in (False, True)] for c in cuts]))
+    return md
 
 
 def main(rd, out):
@@ -241,6 +343,9 @@ def main(rd, out):
                             + [sgn(v.get((k, "gain:+kmer_med_log"))) for k in ks])
         md.append(table(["reference", "detector"] + [f"AUC k = {k}" for k in ks] + [f"gain k = {k}" for k in ks],
                         rows, left=2))
+
+    if os.path.exists(f"{rd}/mixtures.tsv"):
+        md += mixtures(rd)
 
     md.append("## k-mer copy number against soft-masking\n")
     md.append("Island bases covered by a k-mer (k = 16) of genome-wide count ≥ T, against the bases "

@@ -373,6 +373,120 @@ What the table shows:
 In short: the result does not depend on k between 15 and 17; the rule
 that gives 16 for these assemblies can stay.
 
+### Groups without labels
+
+The sections above judge each measure by the experimental labels. This one
+asks whether the measures split the islands into groups on their own, and
+whether a cut-off learned that way beats a fixed one. Every measure,
+including the existing columns, was fitted with Gaussian mixtures of 1, 2
+and 3 components, per assembly and detector (20 cases)¹. The labels were
+read only afterwards.
+
+| measure | cases with more than one group² | AUC human, mouse³ | AUC zebrafish³ |
+|---|---:|---:|---:|
+| k-mer median | 19 of 20 | 0.69–0.98 | 0.74–0.88 |
+| k-mer mean | 19 of 20 | 0.71–0.97 | 0.73–0.88 |
+| soft-masked | 20 of 20 | 0.61–0.95 | 0.74–0.88 |
+| entropy 2 | 9 of 20 | 0.51–0.75 | 0.50–0.54 |
+| entropy 4 | 6 of 20 | 0.52–0.80 | 0.50–0.58 |
+| DUST max | 4 of 20 | 0.52–0.79 | 0.52–0.55 |
+| length | 4 of 20 | 0.61–0.84 | 0.50–0.68 |
+| obs/exp | 4 of 20 | 0.51–0.73 | 0.50–0.65 |
+| GC | 3 of 20 | 0.58–0.79 | 0.50–0.55 |
+| CpG density | 3 of 20 | 0.52–0.86 | 0.51–0.62 |
+| score | 1 of 12 | 0.68–0.88 | 0.51–0.52 |
+| p-value | 0 of 4 | 0.65–0.68 | 0.51 |
+| flank CpG | 0 of 20 | 0.51–0.70 | 0.60–0.67 |
+| CpG spacing | 0 of 20 | 0.50–0.65 | 0.50–0.60 |
+
+1. EM on the standardized measure, on five random subsamples of at most
+   20 000 islands. Every component's variance is raised by (0.1 SD of the
+   measure)², so that a component cannot collapse onto a value that many
+   islands share, such as a median copy number of 1.
+2. K groups: in all five subsamples the K-component fit has K peaks, the
+   distribution of the islands itself falls by at least 10 % between them,
+   and the subsamples agree on the grouping (adjusted Rand index at least
+   0.8). The criteria were fixed before this run, after a first look at the
+   same tables. A likelihood criterion cannot choose K here: with so many
+   islands, every departure from a Gaussian shape earns another component.
+3. AUC of the two components of the 2-component fit against the labels, in
+   the better direction per case, also where the measure counts as one
+   group.
+
+![Distributions of six measures for the ucsc islands of four assemblies, with the two components fitted to each](../results/measures/mixtures.svg)
+
+The islands of `ucsc` and the two components fitted to each measure, with
+the number of groups found.
+
+What the table and the figure show:
+- **k-mer measures**: the only candidates that split the islands in nearly
+  every case. Of the median's two components, the lower has its centre at
+  1–3 copies and the higher at 80 to 12 000. The lower one holds the
+  labelled islands in all 20 cases: 0.33–0.99 of its islands are labelled
+  in human and mouse, against 0.03–0.28 in the higher one; in zebrafish
+  0.19–0.52 against 0.02–0.04.
+- **soft-masked**: splits every case too, but needs a repeat annotation.
+- **existing columns**: 15 of 96 cases have more than one group. For
+  `ucsc` in human, length and GC split off a group of short islands
+  (centre 260 bp) and one of low GC (centre 0.61), of which 0.70–0.71
+  belong to the higher component of the k-mer mean, against 0.10–0.13 of
+  the other islands: largely the repeats again. That length is close to
+  that of an Alu element (about 300 bp); this was not checked against a
+  repeat annotation.
+- **entropy, DUST**: where they split, it is usually a small group of
+  low-complexity islands (at most 0.18 of the islands). In zebrafish both
+  sides of these splits are rarely labelled (0.06–0.17).
+- **flank CpG, CpG spacing**: one broad distribution everywhere.
+- **a narrower minimum width** (0.05 instead of 0.1) changes the number of
+  cases with more than one group by at most one for every measure.
+
+**Several measures together.** Two components fitted to several measures at
+once add little to the k-mer mean, or make it worse:
+
+| measures | stable cases⁴ | AUC median | AUC human, mouse | AUC zebrafish |
+|---|---:|---:|---:|---:|
+| k-mer mean alone | 19 of 20 | 0.83 | 0.71–0.97 | 0.73–0.88 |
+| k-mer mean + flank CpG | 19 of 20 | 0.85 | 0.62–0.99 | 0.74–0.90 |
+| existing columns | 13 of 20 | 0.68 | 0.54–0.87 | 0.51–0.68 |
+| existing + k-mer mean + flank CpG | 11 of 20 | 0.81 | 0.52–0.98 | 0.50–0.64 |
+| existing + all 14 | 16 of 20 | 0.79 | 0.50–0.97 | 0.53–0.80 |
+
+4. Every pair of subsamples agrees with an adjusted Rand index of at least
+   0.8.
+
+Adding the flank contrast raises the AUC in 13 of 20 cases, by at most
+0.05, and lowers it for `hmm` in human (0.77 to 0.62 on hg19). With the
+existing columns the result in zebrafish falls close to chance: the
+components follow whatever varies most, which is not what separates
+labelled from unlabelled islands.
+
+**A learned cut-off.** The copy number at which the lower component gives
+way to the higher one is a cut-off learned from the genome alone. Cases in
+which it has a higher MCC against the labels than a fixed cut-off:
+
+| fixed cut-off of the k-mer median | human, mouse | zebrafish |
+|---|---:|---:|
+| ≤ 2 | 8 of 15 | 0 of 5 |
+| ≤ 3 | 3 of 15 | 3 of 5 |
+| ≤ 5 | 0 of 15 | 4 of 5 |
+| ≤ 10 | 6 of 15 | 4 of 5 |
+
+It varies little between subsamples, but a lot between detectors (hg19:
+7.6 for `takai-jones`, 29 for `ucsc`). On hg38 it is too high for every
+detector (7.4–29.7 copies, where ≤ 2 and ≤ 3 both have a higher MCC): the
+fit places it between two centres that are orders of magnitude apart.
+
+In short: without any label, the copy number splits the islands into
+unique and repeated sequence, and the labels confirm that the
+non-methylated islands are in the unique group. No sequence measure
+outside the k-mer family does this across organisms. The groups are not "real" and "false" islands:
+in zebrafish at least half of the unique islands are unlabelled in every
+detector but `ucsc`. A learned cut-off is not better than a fixed one of a
+few copies.
+
+Code: [`scripts/measures/mixtures.py`](../scripts/measures/mixtures.py);
+every case: `results/measures/summary.md`, "Groups without labels".
+
 ### Cost on hg38
 
 Time and peak memory of each family of measures on the whole hg38
@@ -459,6 +573,11 @@ For the cpgisle session; the definitions are those of the
   cut-off of a few copies (≤ 5 there) works in all three organisms, while
   ≤ 1 drops more than half of the labelled human islands, whose GC-rich
   16-mers recur by chance.
+- **No mixture model.** A cut-off learned from the islands of each run is
+  not better than a fixed one ([Groups without
+  labels](#groups-without-labels)), and it would make an island's class
+  depend on the other islands of the run. The columns are enough for a
+  user who wants to fit one.
 - **Not recommended:** entropy, DUST, the CpG spacing measures and CpG_MI
   (small or no gain, none in zebrafish); the soft-masked fraction is not
   needed, since the k-mer median does as well without an annotation.
@@ -527,7 +646,8 @@ relate to it.
 
 ## Setup and reproduction
 
-- Date: 2026-12-21; the cost on hg38 on 2026-12-22. cpgisle 0.3.2 (pinned in `config/tools.yaml`), the
+- Date: 2026-12-21; the cost on hg38 on 2026-12-22; the groups without
+  labels on 2026-12-23. cpgisle 0.3.2 (pinned in `config/tools.yaml`), the
   existing whole-assembly outputs of its five runs
   (`work/diff/{asm}_genome/raw/cpgisle.*.out`, from the Reference sets
   analysis), and new runs with the same definitions on whole mm39 and
@@ -558,7 +678,11 @@ relate to it.
   case), the canonical k-mer codes and the DUST score. The k check
   (k = 15 and 17 on hg19 and danRer7, `measures.k_check`) and the copies
   of one island's 16-mers (rule `measures_where`) are part of the
-  target. The cost on hg38 is a separate target, to run alone (about
+  target, and so are the Gaussian mixtures (rule `measures_mixtures`,
+  settings in `measures.mixtures`; 3.4 min).
+  `python -I scripts/measures/mixtures.py selftest` checks the number of
+  groups on nine simulated distributions, six of which (one Gaussian,
+  skewed, cut, flat, or two that overlap) must give one group. The cost on hg38 is a separate target, to run alone (about
   2.5 h), followed by the summary:
 
   ```bash

@@ -997,6 +997,7 @@ MS_ASMS = sorted(set(MS["labels"]) | set(MS["mask_check"]))
 MS_K = MS["k"]
 MS_PY = 'export PATH="$CONDA_PREFIX/bin:$PATH"; /usr/bin/time -v -o {log.time} python -I scripts/measures/'
 MS_OUT = ["auc", "gain", "transfer", "null", "mask", "fixed", "kmer_k"]
+MS_MIX = ["mixtures", "mixtures_joint", "mixtures_cut"]
 MS_KALT = [(asm, k) for asm in MS["k_check"]["assemblies"] for k in MS["k_check"]["k"]]
 
 
@@ -1014,7 +1015,8 @@ def ms_null(asm, win, run):
 
 rule measures:
     input:
-        expand("results/measures/{t}.tsv", t=MS_OUT),
+        expand("results/measures/{t}.tsv", t=MS_OUT + MS_MIX),
+        "results/measures/mixtures.svg",
         "results/measures/summary.md",
         "results/measures/where_hg38_chr19_290594.txt",
 
@@ -1037,7 +1039,7 @@ rule measures_summary:
     # Includes results/measures/cost.tsv when it exists (target measures_cost;
     # rerun this rule with -R after it).
     input:
-        expand("results/measures/{t}.tsv", t=MS_OUT),
+        expand("results/measures/{t}.tsv", t=MS_OUT + MS_MIX),
     output:
         "results/measures/summary.md",
     shell:
@@ -1166,6 +1168,30 @@ rule measures_evaluate:
     shell:
         MS_PY + "evaluate.py results/measures {params.labels} {params.masks} {params.nulls} "
         "--transfer {params.transfer} --cutoffs {params.cutoffs} {params.kalt} --jobs {threads} 2> {log.err}"
+
+
+rule measures_mixtures:
+    # Gaussian mixtures of every measure, fitted without the labels.
+    input:
+        seq=expand("work/measures/{asm}/seq.tsv", asm=sorted(MS["labels"])),
+        kmer=expand("work/measures/{asm}/kmer_k{k}.tsv", asm=sorted(MS["labels"]), k=MS_K),
+        refs=[f"work/refsets/{asm}/{v['ref']}.bed" for asm, v in MS["labels"].items()],
+    output:
+        expand("results/measures/{t}.tsv", t=MS_MIX),
+        "results/measures/mixtures.svg",
+    log:
+        time="work/measures/mixtures.time",
+        err="work/measures/mixtures.log",
+    params:
+        labels=" ".join(f"--label '{s}'" for s in ms_label_specs()),
+        opts=" ".join(f"--{k.replace('_', '-')} {v}" for k, v in MS["mixtures"].items()),
+    threads: config["threads"]
+    conda:
+        "../envs/measures.yaml"
+    resources:
+        mem_mb=16000,
+    shell:
+        MS_PY + "mixtures.py fit results/measures {params.labels} {params.opts} --jobs {threads} 2> {log.err}"
 
 
 rule measures_prepare:

@@ -63,6 +63,7 @@ Called by the workflow targets `measures` and `measures_cost`
 | `measures/measures.py where GENOME.fa CHROM START END K` | for one island: how many genome-wide copies its distinct canonical k-mers have, and where the second copies of some 2-copy k-mers lie (rule `measures_where`) |
 | `measures/measures.py selftest` | checks of the shuffle, the k-mer codes and the DUST score |
 | `measures/evaluate.py OUTDIR --label ... --mask ... --null ...` | labels from the reference sets; AUC, cross-validated gain, transfer between organisms, fixed cut-offs, other k, null model, k-mers against soft-masking |
+| `measures/mixtures.py fit OUTDIR --label ...` | Gaussian mixtures of every measure, fitted without the labels: number of groups, groups against the labels, learned k-mer cut-off, figure (`selftest`: simulated distributions) |
 | `measures/summarize.py RESULTS_DIR OUT.md` | Markdown tables of the evaluation (`results/measures/summary.md`) |
 | `measures/cost.py OUT.tsv STEP=TIME,...` | median and range of wall time and peak RSS from `/usr/bin/time -v` records |
 
