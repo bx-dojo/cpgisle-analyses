@@ -163,7 +163,7 @@ def coverage(rd):
     v = {(r["run"], r["range"], r["what"]): float(r["value"]) for r in read(f"{rd}/coverage.tsv")}
     f2 = lambda x: f"{x:.2f}"
     names = {"0-5": "≤ 5", "5-100": "> 5 to 100", "100-10000": "> 100 to 10 000", "10000-inf": "> 10 000"}
-    md = ["## Were the repeated islands measured? (hg38)\n",
+    md = ["## Read coverage of the repeated islands (hg38)\n",
           "Read counts per CpG in samples of eight cell types of the Human Methylation Atlas "
           "(`scripts/measures/coverage.py`). Per range of the k-mer median, the fraction of the islands that are "
           "not measured in any sample, measured and methylated in all that measure them, or non-methylated in at "

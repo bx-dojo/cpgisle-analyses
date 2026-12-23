@@ -1,8 +1,8 @@
-# Which islands to trust: quality measures for CpG islands
+# Quality measures for CpG islands
 
-Which properties of the sequence tell the CpG islands that experiments find
-non-methylated from the other islands a detector reports, and how to use
-the best one.
+Sequence measures that tell the CpG islands found non-methylated by
+experiments from the other islands a detector reports, and the use of the
+best one.
 
 A CpG island detector reports every stretch of sequence that meets its
 criteria. Repeats can meet them too, although most copies are methylated.
@@ -40,7 +40,7 @@ are. The last option leaves out alternative versions of the same sequence,
 which would count as extra copies. How to filter the table is in cpgisle's
 [user guide](https://bx-dojo.github.io/cpgisle/), "Quality measures".
 
-### What a cut-off does
+### Effect of a cut-off
 
 For each genome and detector, two values, for all islands and for those
 with a copy number of at most 3 or 5:
@@ -71,7 +71,7 @@ with a copy number of at most 3 or 5:
 |  | `cpgcluster` | 0.13 | 0.41 | 0.37 | 0.80 | 0.82 |
 |  | `hmm` | 0.15 | 0.47 | 0.44 | 0.79 | 0.80 |
 
-What the table shows:
+Findings:
 - **share**: rises for every detector and genome. For `takai-jones` in
   human and mouse it was high already, because its strict criteria let few
   repeats through. In zebrafish, where most islands of every detector are
@@ -81,7 +81,7 @@ What the table shows:
 In short: the cut-off helps every detector, but many of the islands kept
 are still not confirmed, most of all for `ggf` and in zebrafish.
 
-### Which cut-off to choose
+### Choice of the cut-off
 
 The same two values for `ucsc` with other cut-offs:
 
@@ -108,7 +108,7 @@ Confirmed islands kept:
 | ≤ 10 | 0.95 | 0.85 | 0.99 | 0.85 |
 | ≤ 20 | 0.96 | 0.86 | 0.99 | 0.87 |
 
-What the tables show:
+Findings:
 - **≤ 1**: too strict for human, where it loses more than half of the
   confirmed islands. In a genome of that size, a GC-rich 16-letter word
   often occurs a second time by chance.
@@ -128,7 +128,7 @@ cpgisle version and the sequences left out of the counts with the results.
   non-methylated island inside a repeat can be missing from it. In human
   this does not explain the result: read counts of the Human Methylation
   Atlas show that nearly all of the most repeated islands were measured,
-  and were methylated ([below](#were-the-repeated-islands-measured)). For
+  and were methylated ([below](#read-coverage-of-the-repeated-islands)). For
   mouse and zebrafish it was not checked.
 - **Not every tissue was sampled.** An island outside the experimental
   regions may be non-methylated in another tissue, so the shares are
@@ -140,7 +140,7 @@ cpgisle version and the sequences left out of the counts with the results.
 
 ## The evidence
 
-### How the measures were tested
+### Method
 
 The islands of cpgisle's five detectors on whole genomes were compared with
 the regions that experiments found non-methylated: Bio-CAP in human (hg19),
@@ -175,7 +175,7 @@ well. Lowest and highest over the five detectors.
 | CpG spacing | 0.57–0.72 | 0.49–0.60 |
 | CpG_MI | 0.53–0.81 | 0.51–0.64 |
 
-What the table shows:
+Findings:
 - **copy number**: far below 0.5 everywhere: confirmed islands have few
   copies.
 - **soft-masked**: similar, but it needs a repeat annotation of the genome.
@@ -187,7 +187,7 @@ What the table shows:
 In short: only the copy number and the repeat annotation work in all three
 organisms.
 
-### Without any experiment
+### Groups without the experiments
 
 Do the islands fall into groups on their own? Two bell curves (a Gaussian
 mixture) were fitted to each measure without using the experiments. The
@@ -207,7 +207,7 @@ group: for `ucsc` on hg38, 0.68 of it against 0.04 of the other.
 In short: the split between unique and repeated islands is in the genome
 itself; the experiments then show which side the confirmed islands are on.
 
-### Were the repeated islands measured?
+### Read coverage of the repeated islands
 
 An island can be missing from the reference because it is methylated, or
 because no read could be placed on it. The atlas's read counts tell the two
@@ -223,7 +223,7 @@ apart. For the `ucsc` islands on hg38, in samples of eight cell types:
 "Methylated" means in every sample that measured the island,
 "non-methylated" in at least one.
 
-What the table shows:
+Findings:
 - **> 100 copies**: almost all of these islands were measured, and most are
   methylated.
 - **> 5 to 100 copies**: a small group, but the least certain one: more
@@ -233,7 +233,7 @@ What the table shows:
 In short: in human, repeated islands are rarely confirmed because they are
 methylated, not because the experiment could not see them.
 
-## What did not help
+## Measures and methods without benefit
 
 - **A cut-off learned from each genome**, from the two fitted curves, is
   not better than a fixed one: it beats ≤ 3 in 6 of 20 cases, measured by

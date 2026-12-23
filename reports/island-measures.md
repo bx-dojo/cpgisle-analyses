@@ -84,13 +84,13 @@ real islands; this affects every measure in the same way.
 A second limit does not affect them equally. Both assays place short reads
 on the genome, and reads from a repeat often fit several places. Bio-CAP
 used "only uniquely mapping reads" (Long et al. 2013; Reference sets page,
-"What it can and cannot show"), so non-methylated islands in repeats can be
+"Limits"), so non-methylated islands in repeats can be
 missing from the labels, which favours the k-mer measures and the
 soft-masked fraction. The atlas also leaves out reads with a mapping
 quality below 10 (GEO GSE186458), but its reads are 150-bp pairs (Loyfer et
 al. 2023), which fit one place more often. For the atlas the effect was
-measured and is small ([Were the repeated islands
-measured?](#were-the-repeated-islands-measured)); for Bio-CAP it is not
+measured and is small ([Read coverage of the
+repeated islands](#read-coverage-of-the-repeated-islands)); for Bio-CAP it is not
 known.
 
 Per measure, assembly and detector:
@@ -498,14 +498,14 @@ few copies.
 Code: [`scripts/measures/mixtures.py`](../scripts/measures/mixtures.py);
 every case: `results/measures/summary.md`, "Groups without labels".
 
-### Were the repeated islands measured?
+### Read coverage of the repeated islands
 
 An island outside the atlas's unmethylated regions was either measured as
 methylated or not measured at all, because no read could be placed on it.
 The labels do not tell the two apart. The atlas's read counts per CpG do:
 one sample of each of eight cell types (`hma.beta` in `config/config.yaml`),
 hg38, islands of `ucsc`; every detector is in
-`results/measures/summary.md`, "Were the repeated islands measured?".
+`results/measures/summary.md`, "Read coverage of the repeated islands".
 
 | k-mer median | islands | not measured¹ | methylated² | non-methylated³ | non-methylated, of the measured |
 |---|---:|---:|---:|---:|---:|

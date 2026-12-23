@@ -1185,7 +1185,7 @@ Cases in which the learned cut-off has the higher MCC:
 | ≤ 5 | 0 of 15 | 4 of 5 |
 | ≤ 10 | 6 of 15 | 4 of 5 |
 
-## Were the repeated islands measured? (hg38)
+## Read coverage of the repeated islands (hg38)
 
 Read counts per CpG in samples of eight cell types of the Human Methylation Atlas (`scripts/measures/coverage.py`). Per range of the k-mer median, the fraction of the islands that are not measured in any sample, measured and methylated in all that measure them, or non-methylated in at least one; the last over the measured islands only; and the fraction labelled by the atlas regions.
 

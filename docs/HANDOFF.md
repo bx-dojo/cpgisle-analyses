@@ -463,8 +463,8 @@ cpgisle's own development.
      for human the same day (the user approved the download) with the
      atlas's read counts per CpG in eight samples: the most repeated
      islands were measured and are methylated, and the AUC hardly changes
-     without the islands that were not measured (report section "Were the
-     repeated islands measured?"). Not checked for Bio-CAP (mouse,
+     without the islands that were not measured (report section "Read
+     coverage of the repeated islands"). Not checked for Bio-CAP (mouse,
      zebrafish).
 
 ## Running things on this machine
