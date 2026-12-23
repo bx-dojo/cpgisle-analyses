@@ -1017,6 +1017,7 @@ rule measures:
     input:
         expand("results/measures/{t}.tsv", t=MS_OUT + MS_MIX),
         "results/measures/mixtures.svg",
+        "results/measures/coverage.tsv",
         "results/measures/summary.md",
         "results/measures/where_hg38_chr19_290594.txt",
 
@@ -1039,7 +1040,7 @@ rule measures_summary:
     # Includes results/measures/cost.tsv when it exists (target measures_cost;
     # rerun this rule with -R after it).
     input:
-        expand("results/measures/{t}.tsv", t=MS_OUT + MS_MIX),
+        expand("results/measures/{t}.tsv", t=MS_OUT + MS_MIX + ["coverage"]),
     output:
         "results/measures/summary.md",
     shell:
@@ -1192,6 +1193,51 @@ rule measures_mixtures:
         mem_mb=16000,
     shell:
         MS_PY + "mixtures.py fit results/measures {params.labels} {params.opts} --jobs {threads} 2> {log.err}"
+
+
+def ms_beta_url(w):
+    v = REFSETS["hma"]["beta"][w.sample]
+    return REFSETS["hma"]["beta_url"].format(series=v["gsm"][:-3] + "nnn", **v)
+
+
+rule fetch_hma_beta:
+    output:
+        beta="data/refsets/hma_beta/{sample}.hg38.beta",
+        meta="data/refsets/hma_beta/{sample}.hg38.beta.meta",
+    params:
+        url=ms_beta_url,
+        sha=lambda w: REFSETS["hma"]["beta"][w.sample]["sha256"],
+    shell:
+        """
+        curl -sSfL --retry 3 -o {output.beta}.part {params.url}
+        echo "{params.sha}  {output.beta}.part" | sha256sum -c --quiet
+        mv {output.beta}.part {output.beta}
+        printf 'url\\t%s\\ndate\\t%s\\nsha256\\t%s\\n' {params.url} "$(date -u +%FT%TZ)" {params.sha} > {output.meta}
+        """
+
+
+rule measures_coverage:
+    # hg38: were the repeated islands measured as methylated, or not measured?
+    input:
+        seq="work/measures/hg38/seq.tsv",
+        kmer=f"work/measures/hg38/kmer_k{MS_K}.tsv",
+        ref="work/refsets/hg38/hma.bed",
+        fa="work/inputs/hg38_genome.fa",
+        betas=expand("data/refsets/hma_beta/{s}.hg38.beta", s=sorted(REFSETS["hma"]["beta"])),
+    output:
+        "results/measures/coverage.tsv",
+    log:
+        time="work/measures/coverage.time",
+        err="work/measures/coverage.log",
+    params:
+        set=MS["labels"]["hg38"]["set"],
+        betas=" ".join(f"{s}=data/refsets/hma_beta/{s}.hg38.beta" for s in sorted(REFSETS["hma"]["beta"])),
+    conda:
+        "../envs/measures.yaml"
+    resources:
+        mem_mb=6000,
+    shell:
+        MS_PY + "coverage.py {output} {input.seq} {input.kmer} {input.ref} {params.set} {input.fa} {params.betas} 2> {log.err}"
 
 
 rule measures_prepare:

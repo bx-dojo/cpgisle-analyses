@@ -64,6 +64,7 @@ Called by the workflow targets `measures` and `measures_cost`
 | `measures/measures.py selftest` | checks of the shuffle, the k-mer codes and the DUST score |
 | `measures/evaluate.py OUTDIR --label ... --mask ... --null ...` | labels from the reference sets; AUC, cross-validated gain, transfer between organisms, fixed cut-offs, other k, null model, k-mers against soft-masking |
 | `measures/mixtures.py fit OUTDIR --label ...` | Gaussian mixtures of every measure, fitted without the labels: number of groups, groups against the labels, learned k-mer cut-off, figure (`selftest`: simulated distributions) |
+| `measures/coverage.py OUT SEQ KMER REF.bed SET GENOME.fa NAME=BETA...` | hg38: islands measured as methylated, non-methylated or not measured in atlas samples, per range of the k-mer median |
 | `measures/summarize.py RESULTS_DIR OUT.md` | Markdown tables of the evaluation (`results/measures/summary.md`) |
 | `measures/cost.py OUT.tsv STEP=TIME,...` | median and range of wall time and peak RSS from `/usr/bin/time -v` records |
 
