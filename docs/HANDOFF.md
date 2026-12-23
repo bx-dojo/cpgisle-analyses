@@ -427,9 +427,13 @@ cpgisle's own development.
    - by its own validation (`docs/validation/measures_m10.md`), both
      columns equal our prototype's for all 718 635 hg38 islands of the
      five detectors on the primary chromosomes. Not checked from here;
-   - no Gaussian mixture in cpgisle: recommended against on 2026-12-23
-     (the learned cut-off is not better than a fixed one, report section
-     "Groups without labels"); the user has not decided;
+   - no Gaussian mixture in cpgisle (decision 2026-12-23: the learned
+     cut-off is not better than a fixed one, report section "Groups
+     without labels"). Instead, an optional filter on `kmer_copies`, off by
+     default, and additions to the user guide, for the version after
+     0.4.0. This reopens "no filter option" (decision 2026-12-22). The
+     instructions, with the numbers of hg38 islands the filter must keep,
+     were written for the cpgisle session on 2026-12-23;
    - it is in 0.4.0: branch `release/0.4.0` is pushed, but there is no
      tag `v0.4.0` and `main` is still at 0.3.2.
 
