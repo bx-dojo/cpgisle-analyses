@@ -125,10 +125,11 @@ cpgisle version and the sequences left out of the counts with the results.
 - **Repeats are hard to measure.** Both experiments place short reads on
   the genome, and a read from a repeat often fits several places. Bio-CAP
   used only reads that fit one place (Long et al. 2013), so a
-  non-methylated island inside a repeat can be missing from it. The human
-  atlas has longer, paired reads (150 bp), which fit one place more often,
-  and shows the same result. How many repeated islands are missing from the
-  references for this reason was not measured.
+  non-methylated island inside a repeat can be missing from it. In human
+  this does not explain the result: read counts of the Human Methylation
+  Atlas show that nearly all of the most repeated islands were measured,
+  and were methylated ([below](#were-the-repeated-islands-measured)). For
+  mouse and zebrafish it was not checked.
 - **Not every tissue was sampled.** An island outside the experimental
   regions may be non-methylated in another tissue, so the shares are
   probably too low.
@@ -206,6 +207,32 @@ group: for `ucsc` on hg38, 0.68 of it against 0.04 of the other.
 In short: the split between unique and repeated islands is in the genome
 itself; the experiments then show which side the confirmed islands are on.
 
+### Were the repeated islands measured?
+
+An island can be missing from the reference because it is methylated, or
+because no read could be placed on it. The atlas's read counts tell the two
+apart. For the `ucsc` islands on hg38, in samples of eight cell types:
+
+| copies | islands | not measured | methylated | non-methylated |
+|---|---:|---:|---:|---:|
+| ≤ 5 | 27 403 | 0.02 | 0.23 | 0.75 |
+| > 5 to 100 | 2 743 | 0.15 | 0.66 | 0.19 |
+| > 100 to 10 000 | 6 067 | 0.04 | 0.87 | 0.09 |
+| > 10 000 | 15 187 | 0.02 | 0.94 | 0.04 |
+
+"Methylated" means in every sample that measured the island,
+"non-methylated" in at least one.
+
+What the table shows:
+- **> 100 copies**: almost all of these islands were measured, and most are
+  methylated.
+- **> 5 to 100 copies**: a small group, but the least certain one: more
+  islands were not measured, and about one in five is non-methylated. A
+  cut-off of 5 loses those.
+
+In short: in human, repeated islands are rarely confirmed because they are
+methylated, not because the experiment could not see them.
+
 ## What did not help
 
 - **A cut-off learned from each genome**, from the two fitted curves, is
@@ -233,8 +260,9 @@ itself; the experiments then show which side the confirmed islands are on.
   `scripts/measures/measures.py`, whose definitions cpgisle 0.4.0
   implements. An island without a value (shorter than 16 bp) counts as
   kept.
-- Code: `scripts/measures/evaluate.py` (cut-offs, AUC) and
-  `scripts/measures/mixtures.py` (groups).
+- Code: `scripts/measures/evaluate.py` (cut-offs, AUC),
+  `scripts/measures/mixtures.py` (groups) and
+  `scripts/measures/coverage.py` (read counts, GEO GSE186458).
 - Command (environment in `envs/measures.yaml`):
 
   ```bash

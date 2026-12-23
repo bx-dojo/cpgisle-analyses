@@ -454,9 +454,13 @@ cpgisle's own development.
      released and checked, and empty its "Open points" then.
    - known limit, found on 2026-12-23 while writing that page: Bio-CAP kept
      only uniquely mapping reads, so non-methylated islands in repeats can
-     be missing from the labels, which favours the k-mer measures. Stated
-     in both reports, size not measured. A check would need the read
-     coverage of the atlas (a new download: ask first).
+     be missing from the labels, which favours the k-mer measures. Checked
+     for human the same day (the user approved the download) with the
+     atlas's read counts per CpG in eight samples: the most repeated
+     islands were measured and are methylated, and the AUC hardly changes
+     without the islands that were not measured (report section "Were the
+     repeated islands measured?"). Not checked for Bio-CAP (mouse,
+     zebrafish).
 
 ## Running things on this machine
 
