@@ -116,7 +116,7 @@ a wrong printed GC.
 Full tables, with every tool, setting and measure and the Jaccard index of
 every pair: `results/diff/{hg38_chr21,mm39_chr19,danRer11_chr21}/summary.md`.
 
-### What the tables show
+### Findings
 
 One subsection per method, in the order of the tables.
 

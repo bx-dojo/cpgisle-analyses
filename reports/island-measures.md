@@ -110,7 +110,7 @@ Tables of every measure, assembly and detector:
 [`results/measures/summary.md`](../results/measures/summary.md); the
 values below come from its condensed tables.
 
-### What each measure shows alone
+### Each measure alone
 
 Per measure, the lowest and highest AUC over the five detectors. Below 0.5,
 lower values mark the islands that experiments find non-methylated.
@@ -538,7 +538,7 @@ In short: every sequence measure is cheap; the k-mer median, the measure
 that matters most, needs a second pass over all k-mers of the assembly
 and memory for the islands' distinct k-mers.
 
-## What follows for cpgisle
+## Recommendations for cpgisle
 
 For the cpgisle session; the definitions are those of the
 [Measures](#measures) table and its notes.
@@ -695,5 +695,5 @@ relate to it.
 
 ## Open points
 
-- The section [What follows for cpgisle](#what-follows-for-cpgisle) goes
+- The section [Recommendations for cpgisle](#recommendations-for-cpgisle) goes
   to the cpgisle session after the user's review.

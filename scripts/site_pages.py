@@ -111,9 +111,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     index = [
         "# Comparisons\n\n",
-        "How cpgisle compares with the original tools of each CpG island method, "
-        "and how all tools compare with experimentally defined reference sets.\n\n",
-        "| page | what it holds |\n|---|---|\n",
+        "cpgisle against the original tools of each CpG island method, and all "
+        "tools against experimentally defined reference sets.\n\n",
+        "| page | content |\n|---|---|\n",
     ]
     for src, page, _menu, blurb, *v in PAGES:
         measured = v[0] if v else version

@@ -371,7 +371,7 @@ Tools that were looked for but are not in the comparison, and why. Status
 checked on 2026-12-19 (HTTP requests and the GitHub API); the first check,
 on 2026-12-10, is in `docs/TOOLS.md`.
 
-### What a tool needs to be compared
+### Requirements for inclusion
 
 1. **It can be obtained**: a download from a working site, a package
    repository, or the Internet Archive.
