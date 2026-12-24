@@ -245,7 +245,7 @@ cpgisle's own development.
     table and in its order, and that table uses those names as column
     headings (example: "Method of the audit" on the Tool differences
     page);
-  - findings under a table ("What the table shows", not "Reading") go
+  - findings under a table ("Findings", since 2026-12-23) go
     one item per column, in the table's order, each saying what that
     column shows across the rows (decision 2026-12-20, after a version
     per finding was still hard to follow); values from outside the table (such as the bp Jaccard of a
@@ -327,6 +327,11 @@ cpgisle's own development.
   The soft-masking check of the k-mer measure on hg38, mm39 and danRer11
   (named in the brief) needs cpgisle's five runs on whole mm39 and
   danRer11, with the existing run definitions.
+- **2026-12-23, section titles** (user): titles on the website are noun
+  phrases ("Findings", "Reasons for the differences", "Limits"),
+  not questions or phrases with what, which, how or why; too
+  many of those are hard to read. The same holds for the short lines that
+  introduce a list of findings ("Findings:", not "What the table shows:").
 - **2026-12-23, groups without labels** (the user's idea; branch
   `analysis/island-mixtures`): Gaussian mixtures of every measure, existing
   columns included, fitted without the reference sets, as a complement to
