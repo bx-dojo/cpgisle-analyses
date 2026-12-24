@@ -273,8 +273,3 @@ In short: a shuffled genome does not give an error rate for CpG islands.
 
 References: Morgulis A et al. *J Comput Biol* 13(5):1028–1040, 2006. Su J et
 al. *Nucleic Acids Res* 38(1):e6, 2010.
-
-## Open points
-
-- Not to be merged before cpgisle 0.4.0 is released (see
-  `reports/island-copy-number.md`).

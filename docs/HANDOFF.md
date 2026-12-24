@@ -91,8 +91,8 @@ pages and documents did (all merged into `main` and pushed, last merge
 | `reports/species-mm39-danRer11.md` | the hg38 comparisons repeated on mm39 and danRer11 | done 2026-12-17; page restructured 2026-12-20 |
 | `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16; cpgisle (0.3.2) and the 3-run tools rerun 2026-12-20, CPGIFinder 2026-12-21, all with 1 + 5 runs |
 | `reports/refsets.md` | every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18; page restructured 2026-12-20 |
-| `reports/island-measures.md` | per-island quality measures from the sequence alone (brief from the cpgisle session), against Bio-CAP and the atlas; null model from shuffled assemblies; not on the website | done 2026-12-22 (cost on hg38 included), merged 2026-12-22 (`e3231df`); measures implemented in cpgisle 0.4.0, not yet released (open point 9); section "Groups without labels" added and merged 2026-12-23 |
-| `reports/island-quality.md` | first page for users made from it: all measures, the standard columns included, groups without experiments, shuffled genomes | written 2026-12-23, order of the two pages changed 2026-12-24 (user's idea); on `analysis/site-island-quality`, waits for cpgisle 0.4.0 |
+| `reports/island-measures.md` | per-island quality measures from the sequence alone (brief from the cpgisle session), against Bio-CAP and the atlas; null model from shuffled assemblies; not on the website | done 2026-12-22 (cost on hg38 included), merged 2026-12-22 (`e3231df`); measures implemented in cpgisle 0.4.0, released and checked 2026-12-24 (open point 9); section "Groups without labels" added and merged 2026-12-23 |
+| `reports/island-quality.md` | first page for users made from it: all measures, the standard columns included, groups without experiments, shuffled genomes | written 2026-12-23, order of the two pages changed 2026-12-24 (user's idea); on `analysis/site-island-quality`, ready to merge (0.4.0 released and checked 2026-12-24) |
 | `reports/island-copy-number.md` | second page for users: the copy number explained with diagrams, its cut-off, limits, evidence | as above |
 | `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `ucsc-iupac-shift` added) |
 
@@ -441,14 +441,15 @@ cpgisle's own development.
      0.4.0. This reopens "no filter option" (decision 2026-12-22). The
      instructions, with the numbers of hg38 islands the filter must keep,
      were written for the cpgisle session on 2026-12-23;
-   - it is in 0.4.0: branch `release/0.4.0` is pushed, but there is no
-     tag `v0.4.0` and `main` is still at 0.3.2.
+   - 0.4.0 was released on 2026-12-24 and checked the same day: the
+     released binary gives the prototype's values for every island of five
+     detectors on hg38, hg19, mm9 and danRer7, and its other columns are
+     identical to those of 0.3.2 (`results/measures/release_0.4.0.tsv`,
+     `reports/island-copy-number.md`, "Version checks"). The filter
+     `--max-kmer-copies` is not in it, but in its changelog for the version
+     after.
 
-   Next, once 0.4.0 is released; each step needs the user's go:
-   - check the released binary against the prototype's tables
-     (`work/measures/hg38/seq.tsv` and `kmer_k16.tsv`, columns
-     `flank_cpg_lr` and `kmer_med`). Our tables come from cpgisle 0.3.2
-     output on hg38 with k = 16;
+   Next; each step needs the user's go:
    - decide whether to bump the pinned version (`config/tools.yaml`, now
      0.3.2). cpgisle's changelog says the output without `--measures` is
      unchanged, so a check of that may be enough instead of a full rerun;
@@ -457,8 +458,7 @@ cpgisle's own development.
      `reports/island-copy-number.md`, under its own menu heading "Island
      quality" next to "Comparisons" (`SECTIONS` in
      `scripts/site_pages.py`); the full report stays off the site. The pages
-     are on `analysis/site-island-quality`; merge them only when 0.4.0 is
-     released and checked, and empty their "Open points" then.
+     are on `analysis/site-island-quality`; ready to merge since 2026-12-24.
    - known limit, found on 2026-12-23 while writing that page: Bio-CAP kept
      only uniquely mapping reads, so non-methylated islands in repeats can
      be missing from the labels, which favours the k-mer measures. Checked

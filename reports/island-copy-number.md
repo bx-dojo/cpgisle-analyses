@@ -87,8 +87,19 @@ cpgisle detect ucsc --measures kmer -f tsv -o islands.tsv \
 
 Give it the whole genome: on one chromosome, repeats look rarer than they
 are. The last option leaves out alternative versions of the same sequence,
-which would count as extra copies. How to filter the table is in cpgisle's
-[user guide](https://bx-dojo.github.io/cpgisle/), "Quality measures".
+which would count as extra copies.
+
+To keep the islands with at most 5 copies, as a BED file:
+
+```bash
+awk -F'\t' '!/^#/ && $20 != "." && $20 <= 5 { print $1 "\t" $2 "\t" $3 }' \
+    islands.tsv > low_copy.bed
+```
+
+An island shorter than 16 bp has no copy number (`.`) and is left out here;
+only `cpgcluster` reported such islands. The tables below count them as
+kept. More is in cpgisle's [user guide](https://bx-dojo.github.io/cpgisle/),
+"Quality measures".
 
 ### Effect of a cut-off
 
@@ -262,9 +273,8 @@ methylated, not because the experiment could not see them.
 - Date: 2026-12-21 to 2026-12-23. Islands: cpgisle 0.3.2, five detectors
   with default settings, whole genomes; islands on the primary chromosomes
   are evaluated. The measures were computed with our own prototype,
-  `scripts/measures/measures.py`, whose definitions cpgisle 0.4.0
-  implements. An island without a value (shorter than 16 bp) counts as
-  kept.
+  `scripts/measures/measures.py`; cpgisle 0.4.0 gives the same values. An
+  island without a value (shorter than 16 bp) counts as kept.
 - Code: `scripts/measures/explain.py` (diagrams and examples),
   `scripts/measures/evaluate.py` (cut-offs, AUC),
   `scripts/measures/mixtures.py` (groups) and
@@ -278,11 +288,20 @@ methylated, not because the experiment could not see them.
 References: Long HK et al. *eLife* 2:e00348, 2013. Loyfer N et al. *Nature*
 613:355, 2023.
 
+## Version checks
+
+- **0.4.0** (2026-12-24, released binary, SHA-256 `ed821c43…`): compared with
+  the tables of this page's prototype for five detectors on hg38, hg19, mm9
+  and danRer7, on every island of the primary chromosomes (2 405 463).
+  `kmer_copies` and `flank_contrast` are the same for every island, to the
+  digits given. The other columns, with and without `--measures`, are
+  identical to those of 0.3.2 on all sequences. Table:
+  `results/measures/release_0.4.0.tsv`; script:
+  `scripts/measures/check_release.py`. The command under "Command" and the
+  filter below it were run as written.
+
 ## Open points
 
-- Not to be merged before cpgisle 0.4.0 is released. Then compare the
-  released binary with `work/measures/hg38/` and correct both pages if the
-  option names or values differ.
 - cpgisle's changelog lists a filter, `--max-kmer-copies N`, for the version
   after 0.4.0 (seen on 2026-12-24). Show it under "Command" once that
   version is released.
