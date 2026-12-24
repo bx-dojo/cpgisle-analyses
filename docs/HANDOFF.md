@@ -92,8 +92,8 @@ pages and documents did (all merged into `main` and pushed, last merge
 | `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16; cpgisle (0.3.2) and the 3-run tools rerun 2026-12-20, CPGIFinder 2026-12-21, all with 1 + 5 runs |
 | `reports/refsets.md` | every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18; page restructured 2026-12-20 |
 | `reports/island-measures.md` | per-island quality measures from the sequence alone (brief from the cpgisle session), against Bio-CAP and the atlas; null model from shuffled assemblies; not on the website | done 2026-12-22 (cost on hg38 included), merged 2026-12-22 (`e3231df`); measures implemented in cpgisle 0.4.0, released and checked 2026-12-24 (open point 9); section "Groups without labels" added and merged 2026-12-23 |
-| `reports/island-quality.md` | first page for users made from it: all measures, the standard columns included, groups without experiments, shuffled genomes | written 2026-12-23, order of the two pages changed 2026-12-24 (user's idea); merged 2026-12-24 (`5b889e9`), 0.4.0 checked the same day; histograms of six measures added on `analysis/site-histograms`, for review |
-| `reports/island-copy-number.md` | second page for users: the copy number explained with diagrams, its cut-off, limits, evidence | merged as above; histogram of the copy number added on the same branch |
+| `reports/island-quality.md` | first page for users made from it: all measures, the standard columns included, groups without experiments, shuffled genomes | written 2026-12-23, order of the two pages changed 2026-12-24 (user's idea); merged 2026-12-24 (`5b889e9`), 0.4.0 checked the same day; histograms of six measures added the same day (`analysis/site-histograms`, merged) |
+| `reports/island-copy-number.md` | second page for users: the copy number explained with diagrams, its cut-off, limits, evidence | merged as above; histogram of the copy number added with the other histograms |
 | `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `ucsc-iupac-shift` added) |
 
 Goal 3 of `CLAUDE.md` was decided on 2026-12-18: no further analyses for
@@ -460,8 +460,8 @@ cpgisle's own development.
      `scripts/site_pages.py`); the full report stays off the site. The pages
      were merged on 2026-12-24 (`5b889e9`). Histograms with the confirmed
      islands marked (`scripts/measures/histograms.py`, rule
-     `measures_histograms`; approved 2026-12-24) are on
-     `analysis/site-histograms`, for review.
+     `measures_histograms`) were added and merged the same day
+     (`analysis/site-histograms`).
    - known limit, found on 2026-12-23 while writing that page: Bio-CAP kept
      only uniquely mapping reads, so non-methylated islands in repeats can
      be missing from the labels, which favours the k-mer measures. Checked
