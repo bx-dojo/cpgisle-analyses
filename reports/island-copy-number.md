@@ -42,7 +42,7 @@ hand:
 ![A made-up genome of 72 letters with island A at one place and island B at three. The seven words of island A occur 1, 2, 1, 1, 1, 1 and 1 times, the median is 1. The seven words of island B occur 3, 3, 3, 3, 3, 4 and 3 times, the median is 3](../results/measures/copies_median.svg)
 
 - **Both strands**: a word also counts where its reverse complement occurs.
-  The second copy of island B is on the other strand.
+  One copy of island B is on the other strand.
 - **Median**: a few words can occur elsewhere by chance, like `CGGA` of
   island A. They do not change the middle value, and neither does a short
   piece of a repeat in a long island.
@@ -54,13 +54,18 @@ hand:
 
 Three islands of `ucsc` on hg38 (0-based, half-open positions):
 
-| island | copy number | words with ≥ 5 copies | words with ≥ 50 copies | in annotated repeats | confirmed |
+| island | copy number | ≥ 5 copies | ≥ 50 copies | repeat | confirmed |
 |---|---:|---:|---:|---:|---|
 | chr19:290594–292249 | 2 | 0.22 | 0.06 | 0.16 | yes |
 | chr1:10468–11240 | 11 | 0.76 | 0.29 | 1.00 | no |
 | chr21:5046712–5046986 | 30 482 | 1.00 | 0.98 | 1.00 | no |
 
-"Confirmed" means that experiments found it non-methylated.
+- **≥ 5 copies, ≥ 50 copies**: the fraction of the island's words that occur
+  at least that often in the genome.
+- **repeat**: the fraction of its bases in an annotated repeat (soft-masked).
+- **confirmed**: experiments found it non-methylated.
+
+Findings:
 
 - **chr19**: mostly unique, with a piece of a repeat (0.16 of its bases).
   The median ignores that piece.

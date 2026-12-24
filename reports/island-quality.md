@@ -11,14 +11,14 @@ the two kinds apart. The copy number, the best one that needs no annotation,
 is explained on its own page (`reports/island-copy-number.md`).
 
 In short:
-- The standard columns (length, GC, CpG content, obs/exp, score) help in
+- The standard columns (length, GC, CpG density, obs/exp, score) help in
   human and mouse, but only a little in zebrafish.
 - Two further measures work in all three organisms: the copy number of an
   island's sequence, and the repeat annotation where a genome has one.
 - The others (surroundings, sequence diversity, CpG spacing) add little to
   the copy number.
 
-## Measures
+## Definitions
 
 ### Standard columns
 
