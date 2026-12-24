@@ -12,8 +12,8 @@ CpG density, obs/exp and, for some detectors, a score or p-value. This
 page asks whether further measures, computable for any assembly from its
 sequence alone, add to those columns, before any of them is built into
 cpgisle (brief from the cpgisle session, `docs/brief-island-measures.md`).
-Shorter pages for users are `reports/island-quality.md` (copy number) and
-`reports/island-other-measures.md`.
+Shorter pages for users are `reports/island-quality.md` (all measures) and
+`reports/island-copy-number.md`.
 
 ## Measures
 

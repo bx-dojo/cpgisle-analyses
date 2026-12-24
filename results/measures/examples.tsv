@@ -1,0 +1,4 @@
+chrom	start	end	kmer_med	kfrac_5	kfrac_50	soft_frac	confirmed
+chr19	290594	292249	2	0.22	0.06	0.16	yes
+chr1	10468	11240	11	0.76	0.29	1.00	no
+chr21	5046712	5046986	30482	1.00	0.98	1.00	no

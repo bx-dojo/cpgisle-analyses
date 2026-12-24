@@ -1020,6 +1020,25 @@ rule measures:
         "results/measures/coverage.tsv",
         "results/measures/summary.md",
         "results/measures/where_hg38_chr19_290594.txt",
+        "results/measures/examples.tsv",
+
+
+rule measures_explain:
+    # Diagrams and example islands of the copy number page
+    # (reports/island-copy-number.md).
+    input:
+        seq="work/measures/hg38/seq.tsv",
+        kmer=f"work/measures/hg38/kmer_k{MS_K}.tsv",
+        ref=f"work/refsets/hg38/{MS['labels']['hg38']['ref']}.bed",
+    output:
+        "results/measures/copies_places.svg",
+        "results/measures/copies_median.svg",
+        "results/measures/examples.tsv",
+    params:
+        set=MS["labels"]["hg38"]["set"],
+        islands="chr19:290594-292249 chr1:10468-11240 chr21:5046712-5046986",
+    shell:
+        "python3 -I scripts/measures/explain.py results/measures {input} {params.set} cpgisle.ucsc {params.islands}"
 
 
 rule measures_where:

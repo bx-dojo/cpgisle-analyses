@@ -92,8 +92,8 @@ pages and documents did (all merged into `main` and pushed, last merge
 | `reports/bench-hg38.md` | speed and memory: hg38 chr21, whole hg38, cpgisle thread scaling | done 2026-12-16; cpgisle (0.3.2) and the 3-run tools rerun 2026-12-20, CPGIFinder 2026-12-21, all with 1 + 5 runs |
 | `reports/refsets.md` | every run vs Bio-CAP (hg19, mm9, danRer7) and the Human Methylation Atlas (hg38); runs without a GC criterion on all three Bio-CAP assemblies | done 2026-12-18; page restructured 2026-12-20 |
 | `reports/island-measures.md` | per-island quality measures from the sequence alone (brief from the cpgisle session), against Bio-CAP and the atlas; null model from shuffled assemblies; not on the website | done 2026-12-22 (cost on hg38 included), merged 2026-12-22 (`e3231df`); measures implemented in cpgisle 0.4.0, not yet released (open point 9); section "Groups without labels" added and merged 2026-12-23 |
-| `reports/island-quality.md` | the page for users made from it: `kmer_copies` and its cut-off, limits, evidence in short | written 2026-12-23 on `analysis/site-island-quality`, waits for cpgisle 0.4.0 |
-| `reports/island-other-measures.md` | second page for users: the other measures, groups without experiments, shuffled genomes | written 2026-12-23 (user's idea), same branch, waits for cpgisle 0.4.0 |
+| `reports/island-quality.md` | first page for users made from it: all measures, the standard columns included, groups without experiments, shuffled genomes | written 2026-12-23, order of the two pages changed 2026-12-24 (user's idea); on `analysis/site-island-quality`, waits for cpgisle 0.4.0 |
+| `reports/island-copy-number.md` | second page for users: the copy number explained with diagrams, its cut-off, limits, evidence | as above |
 | `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `ucsc-iupac-shift` added) |
 
 Goal 3 of `CLAUDE.md` was decided on 2026-12-18: no further analyses for
@@ -453,8 +453,8 @@ cpgisle's own development.
      0.3.2). cpgisle's changelog says the output without `--measures` is
      unchanged, so a check of that may be enough instead of a full rerun;
    - website (decision 2026-12-23): two shorter pages for users,
-     `reports/island-quality.md` (copy number) and
-     `reports/island-other-measures.md`, under its own menu heading "Island
+     `reports/island-quality.md` (all measures) and
+     `reports/island-copy-number.md`, under its own menu heading "Island
      quality" next to "Comparisons" (`SECTIONS` in
      `scripts/site_pages.py`); the full report stays off the site. The pages
      are on `analysis/site-island-quality`; merge them only when 0.4.0 is
