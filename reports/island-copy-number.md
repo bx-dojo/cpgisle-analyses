@@ -103,10 +103,26 @@ kept. More is in cpgisle's [user guide](https://bx-dojo.github.io/cpgisle/),
 
 ### Effect of a cut-off
 
-For each genome and detector, two values, for all islands and for those
+The islands of `ucsc` by copy number. Confirmed islands are those that
+overlap a region experiments found non-methylated; the number below a bar is
+the highest copy number in it, and the dashed lines are cut-offs of 3 and 5.
+
+![Histograms of the copy number of the ucsc islands of four genomes: most confirmed islands have one or two copies, most of the other islands either few copies or more than 50](../results/measures/hist_copies.svg)
+
+Findings:
+- **two groups**: 0.30–0.68 of the islands have at most 5 copies, and
+  0.29–0.50 have more than 50.
+- **≤ 3 or ≤ 5**: only 0.01–0.03 of the islands lie between the two
+  cut-offs, so the choice between them matters little.
+- **few copies, not confirmed**: these islands pass every cut-off. They are
+  rare in mouse and most frequent in zebrafish.
+- **hg19**: a cut-off of 5 loses 4 680 confirmed islands, against 1 208 on
+  hg38, where the other experiment was used. Of these, 1 758 and 380 have
+  more than 10 000 copies.
+
+The next table covers every detector. For each genome and detector, two values, for all islands and for those
 with a copy number of at most 3 or 5:
-- **share**: the fraction of the islands that overlap a region experiments
-  found non-methylated ("confirmed islands" below);
+- **share**: the fraction of the islands that are confirmed;
 - **kept**: the fraction of the confirmed islands that pass the cut-off.
 
 | assembly | detector | share, all | share, ≤ 3 | share, ≤ 5 | kept, ≤ 3 | kept, ≤ 5 |
@@ -276,6 +292,8 @@ methylated, not because the experiment could not see them.
   `scripts/measures/measures.py`; cpgisle 0.4.0 gives the same values. An
   island without a value (shorter than 16 bp) counts as kept.
 - Code: `scripts/measures/explain.py` (diagrams and examples),
+  `scripts/measures/histograms.py` (histograms; their bars are in
+  `results/measures/hist.tsv`),
   `scripts/measures/evaluate.py` (cut-offs, AUC),
   `scripts/measures/mixtures.py` (groups) and
   `scripts/measures/coverage.py` (read counts, GEO GSE186458).

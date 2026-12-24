@@ -65,6 +65,7 @@ Called by the workflow targets `measures` and `measures_cost`
 | `measures/evaluate.py OUTDIR --label ... --mask ... --null ...` | labels from the reference sets; AUC, cross-validated gain, transfer between organisms, fixed cut-offs, other k, null model, k-mers against soft-masking |
 | `measures/mixtures.py fit OUTDIR --label ...` | Gaussian mixtures of every measure, fitted without the labels: number of groups, groups against the labels, learned k-mer cut-off, figure (`selftest`: simulated distributions) |
 | `measures/coverage.py OUT SEQ KMER REF.bed SET GENOME.fa NAME=BETA...` | hg38: islands measured as methylated, non-methylated or not measured in atlas samples, per range of the k-mer median |
+| `measures/histograms.py OUTDIR --run RUN --label ... --pair ASM ASM` | histograms of the copy number (all assemblies) and of six measures (two assemblies), confirmed and other islands, and their bars as a table |
 | `measures/explain.py OUTDIR SEQ KMER REF.bed SET RUN CHROM:START-END...` | the two diagrams that explain the copy number (counts computed on a made-up genome) and a table of example islands |
 | `measures/check_release.py NEW PLAIN OLD SEQ KMER RUN` | a cpgisle release's `kmer_copies`, `flank_contrast` and other columns against the prototype's tables and the pinned version (`results/measures/release_0.4.0.tsv`) |
 | `measures/summarize.py RESULTS_DIR OUT.md` | Markdown tables of the evaluation (`results/measures/summary.md`) |
