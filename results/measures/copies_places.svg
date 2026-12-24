@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 210" width="750" height="210" role="img" aria-label="A unique island has one place in the genome, a repeated island has several" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="750" height="210" fill="#ffffff"/>
+<text x="10" y="26" font-size="14" font-weight="bold" fill="#191919" text-anchor="start">Unique island</text>
+<text x="740" y="26" font-size="13" font-weight="normal" fill="#191919" text-anchor="end">1 place: copy number 1</text>
+<line x1="10" y1="58" x2="740" y2="58" stroke="#c3c2b7" stroke-width="4"/>
+<rect x="330" y="47" width="56" height="22" rx="3" fill="#257de0" stroke="#257de0" stroke-width="1.5"/>
+<line x1="342" y1="58" x2="374" y2="58" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M369 54 L374 58 L369 62" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<text x="10" y="118" font-size="14" font-weight="bold" fill="#191919" text-anchor="start">Repeated island</text>
+<text x="740" y="118" font-size="13" font-weight="normal" fill="#191919" text-anchor="end">6 places: copy number 6</text>
+<line x1="10" y1="150" x2="740" y2="150" stroke="#c3c2b7" stroke-width="4"/>
+<rect x="40" y="139" width="56" height="22" rx="3" fill="#fde0d1" stroke="#f47230" stroke-width="1.5"/>
+<line x1="52" y1="150" x2="84" y2="150" stroke="#f47230" stroke-width="1.5"/>
+<path d="M79 146 L84 150 L79 154" fill="none" stroke="#f47230" stroke-width="1.5"/>
+<rect x="150" y="139" width="56" height="22" rx="3" fill="#fde0d1" stroke="#f47230" stroke-width="1.5"/>
+<line x1="194" y1="150" x2="162" y2="150" stroke="#f47230" stroke-width="1.5"/>
+<path d="M167 146 L162 150 L167 154" fill="none" stroke="#f47230" stroke-width="1.5"/>
+<rect x="290" y="139" width="56" height="22" rx="3" fill="#f47230" stroke="#f47230" stroke-width="1.5"/>
+<line x1="302" y1="150" x2="334" y2="150" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M329 146 L334 150 L329 154" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<rect x="415" y="139" width="56" height="22" rx="3" fill="#fde0d1" stroke="#f47230" stroke-width="1.5"/>
+<line x1="427" y1="150" x2="459" y2="150" stroke="#f47230" stroke-width="1.5"/>
+<path d="M454 146 L459 150 L454 154" fill="none" stroke="#f47230" stroke-width="1.5"/>
+<rect x="540" y="139" width="56" height="22" rx="3" fill="#fde0d1" stroke="#f47230" stroke-width="1.5"/>
+<line x1="584" y1="150" x2="552" y2="150" stroke="#f47230" stroke-width="1.5"/>
+<path d="M557 146 L552 150 L557 154" fill="none" stroke="#f47230" stroke-width="1.5"/>
+<rect x="655" y="139" width="56" height="22" rx="3" fill="#fde0d1" stroke="#f47230" stroke-width="1.5"/>
+<line x1="667" y1="150" x2="699" y2="150" stroke="#f47230" stroke-width="1.5"/>
+<path d="M694 146 L699 150 L694 154" fill="none" stroke="#f47230" stroke-width="1.5"/>
+<rect x="10" y="184" width="28" height="14" rx="3" fill="#666666" stroke="#666666" stroke-width="1.5"/>
+<text x="45" y="195" font-size="12" font-weight="normal" fill="#666666" text-anchor="start">the island</text>
+<rect x="135" y="184" width="28" height="14" rx="3" fill="#ffffff" stroke="#666666" stroke-width="1.5"/>
+<text x="170" y="195" font-size="12" font-weight="normal" fill="#666666" text-anchor="start">the same sequence elsewhere</text>
+<line x1="385" y1="191" x2="409" y2="191" stroke="#666666" stroke-width="1.5"/>
+<path d="M404 187 L409 191 L404 195" fill="none" stroke="#666666" stroke-width="1.5"/>
+<text x="416" y="195" font-size="12" font-weight="normal" fill="#666666" text-anchor="start">strand</text>
+<line x1="480" y1="191" x2="508" y2="191" stroke="#c3c2b7" stroke-width="4"/>
+<text x="515" y="195" font-size="12" font-weight="normal" fill="#666666" text-anchor="start">genome</text>
+</svg>

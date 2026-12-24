@@ -1,0 +1,281 @@
+run	range	what	value
+sample	Aorta-Endothel	median reads per CpG	36.0000
+sample	Aorta-Endothel	CpGs measured	0.9307
+sample	Aorta-Endothel	methylation inside the atlas regions	0.2153
+sample	Aorta-Endothel	methylation outside them	0.7632
+sample	Aorta-Endothel	islands measured	0.9476
+sample	Blood-T-CD3	median reads per CpG	41.0000
+sample	Blood-T-CD3	CpGs measured	0.9341
+sample	Blood-T-CD3	methylation inside the atlas regions	0.2672
+sample	Blood-T-CD3	methylation outside them	0.8221
+sample	Blood-T-CD3	islands measured	0.9511
+sample	Colon-Left-Epithelial	median reads per CpG	33.0000
+sample	Colon-Left-Epithelial	CpGs measured	0.9327
+sample	Colon-Left-Epithelial	methylation inside the atlas regions	0.2125
+sample	Colon-Left-Epithelial	methylation outside them	0.8270
+sample	Colon-Left-Epithelial	islands measured	0.9479
+sample	Cortex-Neuron	median reads per CpG	31.0000
+sample	Cortex-Neuron	CpGs measured	0.9295
+sample	Cortex-Neuron	methylation inside the atlas regions	0.2398
+sample	Cortex-Neuron	methylation outside them	0.8558
+sample	Cortex-Neuron	islands measured	0.9483
+sample	Dermal-Fibroblasts	median reads per CpG	36.0000
+sample	Dermal-Fibroblasts	CpGs measured	0.9352
+sample	Dermal-Fibroblasts	methylation inside the atlas regions	0.2120
+sample	Dermal-Fibroblasts	methylation outside them	0.7646
+sample	Dermal-Fibroblasts	islands measured	0.9509
+sample	Heart-Cardiomyocyte	median reads per CpG	41.0000
+sample	Heart-Cardiomyocyte	CpGs measured	0.9388
+sample	Heart-Cardiomyocyte	methylation inside the atlas regions	0.1818
+sample	Heart-Cardiomyocyte	methylation outside them	0.8282
+sample	Heart-Cardiomyocyte	islands measured	0.9550
+sample	Liver-Hepatocytes	median reads per CpG	45.0000
+sample	Liver-Hepatocytes	CpGs measured	0.9379
+sample	Liver-Hepatocytes	methylation inside the atlas regions	0.2101
+sample	Liver-Hepatocytes	methylation outside them	0.8108
+sample	Liver-Hepatocytes	islands measured	0.9544
+sample	Pancreas-Acinar	median reads per CpG	61.0000
+sample	Pancreas-Acinar	CpGs measured	0.9431
+sample	Pancreas-Acinar	methylation inside the atlas regions	0.1840
+sample	Pancreas-Acinar	methylation outside them	0.7294
+sample	Pancreas-Acinar	islands measured	0.9589
+cpgisle.cpgcluster	0-5	islands	99125.0000
+cpgisle.cpgcluster	0-5	labelled	0.5254
+cpgisle.cpgcluster	0-5	non-methylated	0.5481
+cpgisle.cpgcluster	0-5	methylated	0.4291
+cpgisle.cpgcluster	0-5	not measured	0.0228
+cpgisle.cpgcluster	0-5	measured in every sample	0.9480
+cpgisle.cpgcluster	0-5	non-methylated of measured	0.5609
+cpgisle.cpgcluster	0-5	labelled of measured	0.5348
+cpgisle.cpgcluster	5-100	islands	13773.0000
+cpgisle.cpgcluster	5-100	labelled	0.0986
+cpgisle.cpgcluster	5-100	non-methylated	0.1313
+cpgisle.cpgcluster	5-100	methylated	0.6997
+cpgisle.cpgcluster	5-100	not measured	0.1690
+cpgisle.cpgcluster	5-100	measured in every sample	0.7229
+cpgisle.cpgcluster	5-100	non-methylated of measured	0.1580
+cpgisle.cpgcluster	5-100	labelled of measured	0.1115
+cpgisle.cpgcluster	100-10000	islands	38535.0000
+cpgisle.cpgcluster	100-10000	labelled	0.0535
+cpgisle.cpgcluster	100-10000	non-methylated	0.0661
+cpgisle.cpgcluster	100-10000	methylated	0.8874
+cpgisle.cpgcluster	100-10000	not measured	0.0465
+cpgisle.cpgcluster	100-10000	measured in every sample	0.9028
+cpgisle.cpgcluster	100-10000	non-methylated of measured	0.0693
+cpgisle.cpgcluster	100-10000	labelled of measured	0.0560
+cpgisle.cpgcluster	10000-inf	islands	46196.0000
+cpgisle.cpgcluster	10000-inf	labelled	0.0215
+cpgisle.cpgcluster	10000-inf	non-methylated	0.0291
+cpgisle.cpgcluster	10000-inf	methylated	0.9521
+cpgisle.cpgcluster	10000-inf	not measured	0.0189
+cpgisle.cpgcluster	10000-inf	measured in every sample	0.9393
+cpgisle.cpgcluster	10000-inf	non-methylated of measured	0.0297
+cpgisle.cpgcluster	10000-inf	labelled of measured	0.0220
+cpgisle.cpgcluster	all	AUC, labels, all islands	0.1622
+cpgisle.cpgcluster	all	AUC, labels, measured islands	0.1658
+cpgisle.cpgcluster	all	AUC, classes, all islands	0.1690
+cpgisle.cpgcluster	all	AUC, classes, measured islands	0.1732
+cpgisle.cpgcluster	<= 3	share, classes, all islands, before	0.3031
+cpgisle.cpgcluster	<= 3	share, classes, all islands	0.5588
+cpgisle.cpgcluster	<= 3	kept, classes, all islands	0.8867
+cpgisle.cpgcluster	<= 3	share, classes, measured islands, before	0.3147
+cpgisle.cpgcluster	<= 3	share, classes, measured islands	0.5687
+cpgisle.cpgcluster	<= 3	kept, classes, measured islands	0.8867
+cpgisle.cpgcluster	<= 5	share, classes, all islands, before	0.3031
+cpgisle.cpgcluster	<= 5	share, classes, all islands	0.5449
+cpgisle.cpgcluster	<= 5	kept, classes, all islands	0.9053
+cpgisle.cpgcluster	<= 5	share, classes, measured islands, before	0.3147
+cpgisle.cpgcluster	<= 5	share, classes, measured islands	0.5576
+cpgisle.cpgcluster	<= 5	kept, classes, measured islands	0.9053
+cpgisle.ggf	0-5	islands	119153.0000
+cpgisle.ggf	0-5	labelled	0.3653
+cpgisle.ggf	0-5	non-methylated	0.3917
+cpgisle.ggf	0-5	methylated	0.5893
+cpgisle.ggf	0-5	not measured	0.0190
+cpgisle.ggf	0-5	measured in every sample	0.9663
+cpgisle.ggf	0-5	non-methylated of measured	0.3993
+cpgisle.ggf	0-5	labelled of measured	0.3712
+cpgisle.ggf	5-100	islands	32156.0000
+cpgisle.ggf	5-100	labelled	0.0853
+cpgisle.ggf	5-100	non-methylated	0.1121
+cpgisle.ggf	5-100	methylated	0.7310
+cpgisle.ggf	5-100	not measured	0.1569
+cpgisle.ggf	5-100	measured in every sample	0.7856
+cpgisle.ggf	5-100	non-methylated of measured	0.1330
+cpgisle.ggf	5-100	labelled of measured	0.0979
+cpgisle.ggf	100-10000	islands	165550.0000
+cpgisle.ggf	100-10000	labelled	0.0314
+cpgisle.ggf	100-10000	non-methylated	0.0417
+cpgisle.ggf	100-10000	methylated	0.9300
+cpgisle.ggf	100-10000	not measured	0.0283
+cpgisle.ggf	100-10000	measured in every sample	0.9505
+cpgisle.ggf	100-10000	non-methylated of measured	0.0429
+cpgisle.ggf	100-10000	labelled of measured	0.0322
+cpgisle.ggf	10000-inf	islands	45062.0000
+cpgisle.ggf	10000-inf	labelled	0.0124
+cpgisle.ggf	10000-inf	non-methylated	0.0188
+cpgisle.ggf	10000-inf	methylated	0.9686
+cpgisle.ggf	10000-inf	not measured	0.0126
+cpgisle.ggf	10000-inf	measured in every sample	0.9602
+cpgisle.ggf	10000-inf	non-methylated of measured	0.0190
+cpgisle.ggf	10000-inf	labelled of measured	0.0125
+cpgisle.ggf	all	AUC, labels, all islands	0.1615
+cpgisle.ggf	all	AUC, labels, measured islands	0.1629
+cpgisle.ggf	all	AUC, classes, all islands	0.1741
+cpgisle.ggf	all	AUC, classes, measured islands	0.1755
+cpgisle.ggf	<= 3	share, classes, all islands, before	0.1603
+cpgisle.ggf	<= 3	share, classes, all islands	0.4086
+cpgisle.ggf	<= 3	kept, classes, all islands	0.7629
+cpgisle.ggf	<= 3	share, classes, measured islands, before	0.1661
+cpgisle.ggf	<= 3	share, classes, measured islands	0.4137
+cpgisle.ggf	<= 3	kept, classes, measured islands	0.7629
+cpgisle.ggf	<= 5	share, classes, all islands, before	0.1603
+cpgisle.ggf	<= 5	share, classes, all islands	0.3917
+cpgisle.ggf	<= 5	kept, classes, all islands	0.8044
+cpgisle.ggf	<= 5	share, classes, measured islands, before	0.1661
+cpgisle.ggf	<= 5	share, classes, measured islands	0.3993
+cpgisle.ggf	<= 5	kept, classes, measured islands	0.8044
+cpgisle.hmm	0-5	islands	58305.0000
+cpgisle.hmm	0-5	labelled	0.5388
+cpgisle.hmm	0-5	non-methylated	0.5881
+cpgisle.hmm	0-5	methylated	0.3966
+cpgisle.hmm	0-5	not measured	0.0154
+cpgisle.hmm	0-5	measured in every sample	0.9660
+cpgisle.hmm	0-5	non-methylated of measured	0.5972
+cpgisle.hmm	0-5	labelled of measured	0.5449
+cpgisle.hmm	5-100	islands	5825.0000
+cpgisle.hmm	5-100	labelled	0.1085
+cpgisle.hmm	5-100	non-methylated	0.1727
+cpgisle.hmm	5-100	methylated	0.6585
+cpgisle.hmm	5-100	not measured	0.1688
+cpgisle.hmm	5-100	measured in every sample	0.7040
+cpgisle.hmm	5-100	non-methylated of measured	0.2078
+cpgisle.hmm	5-100	labelled of measured	0.1225
+cpgisle.hmm	100-10000	islands	5789.0000
+cpgisle.hmm	100-10000	labelled	0.0494
+cpgisle.hmm	100-10000	non-methylated	0.0660
+cpgisle.hmm	100-10000	methylated	0.8447
+cpgisle.hmm	100-10000	not measured	0.0893
+cpgisle.hmm	100-10000	measured in every sample	0.8001
+cpgisle.hmm	100-10000	non-methylated of measured	0.0725
+cpgisle.hmm	100-10000	labelled of measured	0.0531
+cpgisle.hmm	10000-inf	islands	10509.0000
+cpgisle.hmm	10000-inf	labelled	0.0173
+cpgisle.hmm	10000-inf	non-methylated	0.0272
+cpgisle.hmm	10000-inf	methylated	0.9469
+cpgisle.hmm	10000-inf	not measured	0.0259
+cpgisle.hmm	10000-inf	measured in every sample	0.8235
+cpgisle.hmm	10000-inf	non-methylated of measured	0.0279
+cpgisle.hmm	10000-inf	labelled of measured	0.0178
+cpgisle.hmm	all	AUC, labels, all islands	0.1832
+cpgisle.hmm	all	AUC, labels, measured islands	0.1889
+cpgisle.hmm	all	AUC, classes, all islands	0.1987
+cpgisle.hmm	all	AUC, classes, measured islands	0.2069
+cpgisle.hmm	<= 3	share, classes, all islands, before	0.4471
+cpgisle.hmm	<= 3	share, classes, all islands	0.6136
+cpgisle.hmm	<= 3	kept, classes, all islands	0.8969
+cpgisle.hmm	<= 3	share, classes, measured islands, before	0.4625
+cpgisle.hmm	<= 3	share, classes, measured islands	0.6193
+cpgisle.hmm	<= 3	kept, classes, measured islands	0.8969
+cpgisle.hmm	<= 5	share, classes, all islands, before	0.4471
+cpgisle.hmm	<= 5	share, classes, all islands	0.5881
+cpgisle.hmm	<= 5	kept, classes, all islands	0.9534
+cpgisle.hmm	<= 5	share, classes, measured islands, before	0.4625
+cpgisle.hmm	<= 5	share, classes, measured islands	0.5972
+cpgisle.hmm	<= 5	kept, classes, measured islands	0.9534
+cpgisle.takai_jones	0-5	islands	21732.0000
+cpgisle.takai_jones	0-5	labelled	0.8421
+cpgisle.takai_jones	0-5	non-methylated	0.8635
+cpgisle.takai_jones	0-5	methylated	0.1202
+cpgisle.takai_jones	0-5	not measured	0.0162
+cpgisle.takai_jones	0-5	measured in every sample	0.9504
+cpgisle.takai_jones	0-5	non-methylated of measured	0.8778
+cpgisle.takai_jones	0-5	labelled of measured	0.8527
+cpgisle.takai_jones	5-100	islands	2020.0000
+cpgisle.takai_jones	5-100	labelled	0.2069
+cpgisle.takai_jones	5-100	non-methylated	0.2728
+cpgisle.takai_jones	5-100	methylated	0.5005
+cpgisle.takai_jones	5-100	not measured	0.2267
+cpgisle.takai_jones	5-100	measured in every sample	0.6287
+cpgisle.takai_jones	5-100	non-methylated of measured	0.3528
+cpgisle.takai_jones	5-100	labelled of measured	0.2452
+cpgisle.takai_jones	100-10000	islands	2324.0000
+cpgisle.takai_jones	100-10000	labelled	0.0994
+cpgisle.takai_jones	100-10000	non-methylated	0.1549
+cpgisle.takai_jones	100-10000	methylated	0.7784
+cpgisle.takai_jones	100-10000	not measured	0.0667
+cpgisle.takai_jones	100-10000	measured in every sample	0.8021
+cpgisle.takai_jones	100-10000	non-methylated of measured	0.1660
+cpgisle.takai_jones	100-10000	labelled of measured	0.1056
+cpgisle.takai_jones	10000-inf	islands	365.0000
+cpgisle.takai_jones	10000-inf	labelled	0.0384
+cpgisle.takai_jones	10000-inf	non-methylated	0.0603
+cpgisle.takai_jones	10000-inf	methylated	0.9178
+cpgisle.takai_jones	10000-inf	not measured	0.0219
+cpgisle.takai_jones	10000-inf	measured in every sample	0.9507
+cpgisle.takai_jones	10000-inf	non-methylated of measured	0.0616
+cpgisle.takai_jones	10000-inf	labelled of measured	0.0392
+cpgisle.takai_jones	all	AUC, labels, all islands	0.1738
+cpgisle.takai_jones	all	AUC, labels, measured islands	0.1894
+cpgisle.takai_jones	all	AUC, classes, all islands	0.1739
+cpgisle.takai_jones	all	AUC, classes, measured islands	0.1929
+cpgisle.takai_jones	<= 3	share, classes, all islands, before	0.7450
+cpgisle.takai_jones	<= 3	share, classes, all islands	0.8820
+cpgisle.takai_jones	<= 3	kept, classes, all islands	0.9262
+cpgisle.takai_jones	<= 3	share, classes, measured islands, before	0.7735
+cpgisle.takai_jones	<= 3	share, classes, measured islands	0.8924
+cpgisle.takai_jones	<= 3	kept, classes, measured islands	0.9262
+cpgisle.takai_jones	<= 5	share, classes, all islands, before	0.7450
+cpgisle.takai_jones	<= 5	share, classes, all islands	0.8635
+cpgisle.takai_jones	<= 5	kept, classes, all islands	0.9526
+cpgisle.takai_jones	<= 5	share, classes, measured islands, before	0.7735
+cpgisle.takai_jones	<= 5	share, classes, measured islands	0.8778
+cpgisle.takai_jones	<= 5	kept, classes, measured islands	0.9526
+cpgisle.ucsc	0-5	islands	27403.0000
+cpgisle.ucsc	0-5	labelled	0.7251
+cpgisle.ucsc	0-5	non-methylated	0.7471
+cpgisle.ucsc	0-5	methylated	0.2343
+cpgisle.ucsc	0-5	not measured	0.0186
+cpgisle.ucsc	0-5	measured in every sample	0.9488
+cpgisle.ucsc	0-5	non-methylated of measured	0.7612
+cpgisle.ucsc	0-5	labelled of measured	0.7355
+cpgisle.ucsc	5-100	islands	2743.0000
+cpgisle.ucsc	5-100	labelled	0.1367
+cpgisle.ucsc	5-100	non-methylated	0.1921
+cpgisle.ucsc	5-100	methylated	0.6566
+cpgisle.ucsc	5-100	not measured	0.1513
+cpgisle.ucsc	5-100	measured in every sample	0.7248
+cpgisle.ucsc	5-100	non-methylated of measured	0.2264
+cpgisle.ucsc	5-100	labelled of measured	0.1473
+cpgisle.ucsc	100-10000	islands	6067.0000
+cpgisle.ucsc	100-10000	labelled	0.0747
+cpgisle.ucsc	100-10000	non-methylated	0.0862
+cpgisle.ucsc	100-10000	methylated	0.8732
+cpgisle.ucsc	100-10000	not measured	0.0405
+cpgisle.ucsc	100-10000	measured in every sample	0.8886
+cpgisle.ucsc	100-10000	non-methylated of measured	0.0898
+cpgisle.ucsc	100-10000	labelled of measured	0.0775
+cpgisle.ucsc	10000-inf	islands	15187.0000
+cpgisle.ucsc	10000-inf	labelled	0.0250
+cpgisle.ucsc	10000-inf	non-methylated	0.0355
+cpgisle.ucsc	10000-inf	methylated	0.9417
+cpgisle.ucsc	10000-inf	not measured	0.0228
+cpgisle.ucsc	10000-inf	measured in every sample	0.8904
+cpgisle.ucsc	10000-inf	non-methylated of measured	0.0363
+cpgisle.ucsc	10000-inf	labelled of measured	0.0256
+cpgisle.ucsc	all	AUC, labels, all islands	0.1164
+cpgisle.ucsc	all	AUC, labels, measured islands	0.1183
+cpgisle.ucsc	all	AUC, classes, all islands	0.1182
+cpgisle.ucsc	all	AUC, classes, measured islands	0.1203
+cpgisle.ucsc	<= 3	share, classes, all islands, before	0.4292
+cpgisle.ucsc	<= 3	share, classes, all islands	0.7625
+cpgisle.ucsc	<= 3	kept, classes, all islands	0.9088
+cpgisle.ucsc	<= 3	share, classes, measured islands, before	0.4423
+cpgisle.ucsc	<= 3	share, classes, measured islands	0.7737
+cpgisle.ucsc	<= 3	kept, classes, measured islands	0.9088
+cpgisle.ucsc	<= 5	share, classes, all islands, before	0.4292
+cpgisle.ucsc	<= 5	share, classes, all islands	0.7471
+cpgisle.ucsc	<= 5	kept, classes, all islands	0.9280
+cpgisle.ucsc	<= 5	share, classes, measured islands, before	0.4423
+cpgisle.ucsc	<= 5	share, classes, measured islands	0.7612
+cpgisle.ucsc	<= 5	kept, classes, measured islands	0.9280

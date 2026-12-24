@@ -5,7 +5,7 @@ Usage: summarize.py RESULTS_DIR OUT.md
 
 Reads auc.tsv, gain.tsv, transfer.tsv, null.tsv, mask.tsv, fixed.tsv and
 kmer_k.tsv (evaluate.py), mixtures.tsv, mixtures_joint.tsv and
-mixtures_cut.tsv (mixtures.py)
+mixtures_cut.tsv (mixtures.py), coverage.tsv (coverage.py)
 and, if present, cost.tsv (cost.py). Standard library only.
 """
 
@@ -159,6 +159,32 @@ def mixtures(rd):
     return md
 
 
+def coverage(rd):
+    v = {(r["run"], r["range"], r["what"]): float(r["value"]) for r in read(f"{rd}/coverage.tsv")}
+    f2 = lambda x: f"{x:.2f}"
+    names = {"0-5": "≤ 5", "5-100": "> 5 to 100", "100-10000": "> 100 to 10 000", "10000-inf": "> 10 000"}
+    md = ["## Read coverage of the repeated islands (hg38)\n",
+          "Read counts per CpG in samples of eight cell types of the Human Methylation Atlas "
+          "(`scripts/measures/coverage.py`). Per range of the k-mer median, the fraction of the islands that are "
+          "not measured in any sample, measured and methylated in all that measure them, or non-methylated in at "
+          "least one; the last over the measured islands only; and the fraction labelled by the atlas regions.\n"]
+    cols = ("not measured", "methylated", "non-methylated", "non-methylated of measured", "labelled")
+    md.append(table(["detector", "copies", "islands"] + list(cols),
+                    [[RUN_NAME[x], names[b], f"{int(v[(x, b, 'islands')]):,}".replace(",", " ")]
+                     + [f2(v[(x, b, c)]) for c in cols] for x in RUNS for b in names], left=2))
+    md.append("AUC of the k-mer median against the atlas labels and against the classes above:\n")
+    cols = ("labels, all islands", "labels, measured islands", "classes, all islands", "classes, measured islands")
+    md.append(table(["detector"] + list(cols),
+                    [[RUN_NAME[x]] + [f3(v[(x, "all", f"AUC, {c}")]) for c in cols] for x in RUNS]))
+    md.append("The samples:\n")
+    cols = ("median reads per CpG", "CpGs measured", "islands measured", "methylation inside the atlas regions",
+            "methylation outside them")
+    md.append(table(["sample"] + list(cols),
+                    [[s] + [f"{v[('sample', s, c)]:.0f}" if c.startswith("median") else f2(v[("sample", s, c)])
+                            for c in cols] for s in sorted({k[1] for k in v if k[0] == "sample"})]))
+    return md
+
+
 def main(rd, out):
     auc, gain, trans = read(f"{rd}/auc.tsv"), read(f"{rd}/gain.tsv"), read(f"{rd}/transfer.tsv")
     null, mask = read(f"{rd}/null.tsv"), read(f"{rd}/mask.tsv")
@@ -217,6 +243,13 @@ def main(rd, out):
     rows.append(["existing columns (cross-validated AUC)", rng(base(hm, "logit")), rng(base(zf, "logit")), "", ""])
     rows.append(["existing columns, trees (cross-validated AUC)", rng(base(hm, "hgb")), rng(base(zf, "hgb")), "", ""])
     md.append(table(["measure", "AUC human, mouse", "AUC zebrafish", "gain human, mouse", "gain zebrafish"], rows))
+
+    md.append("Change of the cross-validated AUC (logistic regression) when measures are added to the existing columns "
+              "and the k-mer median, lowest and highest over the five detectors:\n")
+    cv = {(r["asm"], r["run"], r["features"]): float(r["cv_auc"]) for r in gain if r["model"] == "logit"}
+    more = lambda f, asms: rng([cv[(a, x, f"+{f}")] - cv[(a, x, "+kmer_med_log")] for a in asms for x in RUNS])
+    md.append(table(["measures", "human, mouse", "zebrafish"],
+                    [[FAMILY[f], more(f, hm), more(f, zf)] for f in ("sel2", "sel3", "all")]))
 
     md.append("## AUC of each measure alone\n")
     md.append("Probability that a labelled island has a higher value than an unlabelled one (below 0.5: "
@@ -346,6 +379,8 @@ def main(rd, out):
 
     if os.path.exists(f"{rd}/mixtures.tsv"):
         md += mixtures(rd)
+    if os.path.exists(f"{rd}/coverage.tsv"):
+        md += coverage(rd)
 
     md.append("## k-mer copy number against soft-masking\n")
     md.append("Island bases covered by a k-mer (k = 16) of genome-wide count ≥ T, against the bases "

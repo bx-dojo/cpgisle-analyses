@@ -65,6 +65,14 @@ Per measure, the lowest and highest value over the five detectors: AUC alone and
 | existing columns (cross-validated AUC) | 0.72–0.90 | 0.53–0.72 |  |  |
 | existing columns, trees (cross-validated AUC) | 0.76–0.95 | 0.64–0.83 |  |  |
 
+Change of the cross-validated AUC (logistic regression) when measures are added to the existing columns and the k-mer median, lowest and highest over the five detectors:
+
+| measures | human, mouse | zebrafish |
+|---|---:|---:|
+| k-mer median + flank CpG | 0.00–0.03 | 0.00–0.00 |
+| k-mer median + flank CpG + entropy 4 | 0.00–0.03 | 0.00–0.00 |
+| all 14 | 0.00–0.06 | 0.01–0.03 |
+
 ## AUC of each measure alone
 
 Probability that a labelled island has a higher value than an unlabelled one (below 0.5: lower values mark the labelled islands). Islands without a value are left out.
@@ -1184,6 +1192,56 @@ Cases in which the learned cut-off has the higher MCC:
 | ≤ 3 | 3 of 15 | 3 of 5 |
 | ≤ 5 | 0 of 15 | 4 of 5 |
 | ≤ 10 | 6 of 15 | 4 of 5 |
+
+## Read coverage of the repeated islands (hg38)
+
+Read counts per CpG in samples of eight cell types of the Human Methylation Atlas (`scripts/measures/coverage.py`). Per range of the k-mer median, the fraction of the islands that are not measured in any sample, measured and methylated in all that measure them, or non-methylated in at least one; the last over the measured islands only; and the fraction labelled by the atlas regions.
+
+| detector | copies | islands | not measured | methylated | non-methylated | non-methylated of measured | labelled |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `ucsc` | ≤ 5 | 27 403 | 0.02 | 0.23 | 0.75 | 0.76 | 0.73 |
+| `ucsc` | > 5 to 100 | 2 743 | 0.15 | 0.66 | 0.19 | 0.23 | 0.14 |
+| `ucsc` | > 100 to 10 000 | 6 067 | 0.04 | 0.87 | 0.09 | 0.09 | 0.07 |
+| `ucsc` | > 10 000 | 15 187 | 0.02 | 0.94 | 0.04 | 0.04 | 0.03 |
+| `ggf` | ≤ 5 | 119 153 | 0.02 | 0.59 | 0.39 | 0.40 | 0.37 |
+| `ggf` | > 5 to 100 | 32 156 | 0.16 | 0.73 | 0.11 | 0.13 | 0.09 |
+| `ggf` | > 100 to 10 000 | 165 550 | 0.03 | 0.93 | 0.04 | 0.04 | 0.03 |
+| `ggf` | > 10 000 | 45 062 | 0.01 | 0.97 | 0.02 | 0.02 | 0.01 |
+| `takai-jones` | ≤ 5 | 21 732 | 0.02 | 0.12 | 0.86 | 0.88 | 0.84 |
+| `takai-jones` | > 5 to 100 | 2 020 | 0.23 | 0.50 | 0.27 | 0.35 | 0.21 |
+| `takai-jones` | > 100 to 10 000 | 2 324 | 0.07 | 0.78 | 0.15 | 0.17 | 0.10 |
+| `takai-jones` | > 10 000 | 365 | 0.02 | 0.92 | 0.06 | 0.06 | 0.04 |
+| `cpgcluster` | ≤ 5 | 99 125 | 0.02 | 0.43 | 0.55 | 0.56 | 0.53 |
+| `cpgcluster` | > 5 to 100 | 13 773 | 0.17 | 0.70 | 0.13 | 0.16 | 0.10 |
+| `cpgcluster` | > 100 to 10 000 | 38 535 | 0.05 | 0.89 | 0.07 | 0.07 | 0.05 |
+| `cpgcluster` | > 10 000 | 46 196 | 0.02 | 0.95 | 0.03 | 0.03 | 0.02 |
+| `hmm` | ≤ 5 | 58 305 | 0.02 | 0.40 | 0.59 | 0.60 | 0.54 |
+| `hmm` | > 5 to 100 | 5 825 | 0.17 | 0.66 | 0.17 | 0.21 | 0.11 |
+| `hmm` | > 100 to 10 000 | 5 789 | 0.09 | 0.84 | 0.07 | 0.07 | 0.05 |
+| `hmm` | > 10 000 | 10 509 | 0.03 | 0.95 | 0.03 | 0.03 | 0.02 |
+
+AUC of the k-mer median against the atlas labels and against the classes above:
+
+| detector | labels, all islands | labels, measured islands | classes, all islands | classes, measured islands |
+|---|---:|---:|---:|---:|
+| `ucsc` | 0.116 | 0.118 | 0.118 | 0.120 |
+| `ggf` | 0.162 | 0.163 | 0.174 | 0.175 |
+| `takai-jones` | 0.174 | 0.189 | 0.174 | 0.193 |
+| `cpgcluster` | 0.162 | 0.166 | 0.169 | 0.173 |
+| `hmm` | 0.183 | 0.189 | 0.199 | 0.207 |
+
+The samples:
+
+| sample | median reads per CpG | CpGs measured | islands measured | methylation inside the atlas regions | methylation outside them |
+|---|---:|---:|---:|---:|---:|
+| Aorta-Endothel | 36 | 0.93 | 0.95 | 0.22 | 0.76 |
+| Blood-T-CD3 | 41 | 0.93 | 0.95 | 0.27 | 0.82 |
+| Colon-Left-Epithelial | 33 | 0.93 | 0.95 | 0.21 | 0.83 |
+| Cortex-Neuron | 31 | 0.93 | 0.95 | 0.24 | 0.86 |
+| Dermal-Fibroblasts | 36 | 0.94 | 0.95 | 0.21 | 0.76 |
+| Heart-Cardiomyocyte | 41 | 0.94 | 0.95 | 0.18 | 0.83 |
+| Liver-Hepatocytes | 45 | 0.94 | 0.95 | 0.21 | 0.81 |
+| Pancreas-Acinar | 61 | 0.94 | 0.96 | 0.18 | 0.73 |
 
 ## k-mer copy number against soft-masking
 

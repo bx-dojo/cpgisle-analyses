@@ -5,8 +5,8 @@
 # The settings follow cpgisle's own book (bx-dojo/cpgisle, book/book.toml).
 
 [book]
-title = "cpgisle comparisons"
-description = "cpgisle compared with the original CpG island tools and with reference sets of non-methylated regions"
+title = "cpgisle analyses"
+description = "cpgisle compared with the original CpG island tools and with reference sets of non-methylated regions, and measures of island quality"
 authors = ["Takaya Saito"]
 language = "en"
 

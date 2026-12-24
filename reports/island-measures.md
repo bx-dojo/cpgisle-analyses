@@ -12,8 +12,8 @@ CpG density, obs/exp and, for some detectors, a score or p-value. This
 page asks whether further measures, computable for any assembly from its
 sequence alone, add to those columns, before any of them is built into
 cpgisle (brief from the cpgisle session, `docs/brief-island-measures.md`).
-The analysis is not on the website until measures are in a cpgisle
-release (decision 2026-12-21).
+Shorter pages for users are `reports/island-quality.md` (all measures) and
+`reports/island-copy-number.md`.
 
 ## Measures
 
@@ -81,6 +81,18 @@ types). Only islands on the primary chromosomes are used, as on the
 Reference sets page. An island outside every reference region may still be
 non-methylated in a tissue that was not sampled, so the labels undercount
 real islands; this affects every measure in the same way.
+
+A second limit does not affect them equally. Both assays place short reads
+on the genome, and reads from a repeat often fit several places. Bio-CAP
+used "only uniquely mapping reads" (Long et al. 2013; Reference sets page,
+"Limits"), so non-methylated islands in repeats can be
+missing from the labels, which favours the k-mer measures and the
+soft-masked fraction. The atlas also leaves out reads with a mapping
+quality below 10 (GEO GSE186458), but its reads are 150-bp pairs (Loyfer et
+al. 2023), which fit one place more often. For the atlas the effect was
+measured and is small ([Read coverage of the
+repeated islands](#read-coverage-of-the-repeated-islands)); for Bio-CAP it is not
+known.
 
 Per measure, assembly and detector:
 - **AUC alone**: the probability that a labelled island has a higher value
@@ -487,6 +499,52 @@ few copies.
 Code: [`scripts/measures/mixtures.py`](../scripts/measures/mixtures.py);
 every case: `results/measures/summary.md`, "Groups without labels".
 
+### Read coverage of the repeated islands
+
+An island outside the atlas's unmethylated regions was either measured as
+methylated or not measured at all, because no read could be placed on it.
+The labels do not tell the two apart. The atlas's read counts per CpG do:
+one sample of each of eight cell types (`hma.beta` in `config/config.yaml`),
+hg38, islands of `ucsc`; every detector is in
+`results/measures/summary.md`, "Read coverage of the repeated islands".
+
+| k-mer median | islands | not measured¹ | methylated² | non-methylated³ | non-methylated, of the measured |
+|---|---:|---:|---:|---:|---:|
+| ≤ 5 | 27 403 | 0.02 | 0.23 | 0.75 | 0.76 |
+| > 5 to 100 | 2 743 | 0.15 | 0.66 | 0.19 | 0.23 |
+| > 100 to 10 000 | 6 067 | 0.04 | 0.87 | 0.09 | 0.09 |
+| > 10 000 | 15 187 | 0.02 | 0.94 | 0.04 | 0.04 |
+
+1. In none of the samples do at least half of the island's CpGs, and at
+   least four of them, have five or more reads.
+2. Measured, and not non-methylated in any sample.
+3. In at least one sample, four neighbouring measured CpGs have at most
+   15 % methylated reads, pooled. This follows the atlas's own rule (at
+   least 85 % of the fragments unmethylated, at least four CpGs). The rules
+   were fixed before the data were read.
+
+What the table shows:
+- **> 10 000 copies**: nearly all of these islands are measured, and 0.94
+  are methylated in every sample that measures them. The most repeated
+  islands are unlabelled because they are methylated, not because reads are
+  missing.
+- **> 5 to 100 copies**: the gap in the data is here. 0.15 of the islands
+  are not measured (0.15–0.23 over the detectors), and 0.23 of the measured
+  ones are non-methylated (0.13–0.35). A cut-off of 5 loses some real
+  islands in this range, which holds 5 % of the `ucsc` islands.
+- **≤ 5 copies**: 0.76 of the measured islands are non-methylated, close to
+  the 0.73 that the atlas regions label.
+
+Leaving out the islands that were not measured hardly changes the AUC of
+the k-mer median: 0.118 instead of 0.116 for `ucsc`, and at most 0.015 more
+for any detector.
+
+In short: in human the k-mer measure does not owe its result to missing
+reads. For mouse and zebrafish, where Bio-CAP is the only reference, the
+same check was not made.
+
+Code: [`scripts/measures/coverage.py`](../scripts/measures/coverage.py).
+
 ### Cost on hg38
 
 Time and peak memory of each family of measures on the whole hg38
@@ -679,7 +737,9 @@ relate to it.
   (k = 15 and 17 on hg19 and danRer7, `measures.k_check`) and the copies
   of one island's 16-mers (rule `measures_where`) are part of the
   target, and so are the Gaussian mixtures (rule `measures_mixtures`,
-  settings in `measures.mixtures`; 3.4 min).
+  settings in `measures.mixtures`; 3.4 min) and the check of the read counts
+  (rule `measures_coverage`; 50 s, after a download of 470 MB from GEO on
+  2026-12-23, checksums in `config/config.yaml`).
   `python -I scripts/measures/mixtures.py selftest` checks the number of
   groups on nine simulated distributions, six of which (one Gaussian,
   skewed, cut, flat, or two that overlap) must give one group. The cost on hg38 is a separate target, to run alone (about
