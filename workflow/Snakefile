@@ -1021,6 +1021,7 @@ rule measures:
         "results/measures/summary.md",
         "results/measures/where_hg38_chr19_290594.txt",
         "results/measures/examples.tsv",
+        "results/measures/hist.tsv",
 
 
 rule measures_explain:
@@ -1212,6 +1213,29 @@ rule measures_mixtures:
         mem_mb=16000,
     shell:
         MS_PY + "mixtures.py fit results/measures {params.labels} {params.opts} --jobs {threads} 2> {log.err}"
+
+
+rule measures_histograms:
+    # Histograms of the measures with the confirmed islands marked, for the
+    # two island quality pages (reports/island-quality.md, island-copy-number.md).
+    input:
+        seq=expand("work/measures/{asm}/seq.tsv", asm=sorted(MS["labels"])),
+        kmer=expand("work/measures/{asm}/kmer_k{k}.tsv", asm=sorted(MS["labels"]), k=MS_K),
+        refs=[f"work/refsets/{asm}/{v['ref']}.bed" for asm, v in MS["labels"].items()],
+    output:
+        "results/measures/hist_copies.svg",
+        "results/measures/hist_measures.svg",
+        "results/measures/hist.tsv",
+    log:
+        time="work/measures/histograms.time",
+    params:
+        labels=" ".join(f"--label '{s}'" for s in ms_label_specs()),
+    conda:
+        "../envs/measures.yaml"
+    resources:
+        mem_mb=8000,
+    shell:
+        MS_PY + "histograms.py results/measures --run cpgisle.ucsc --pair hg38 danRer7 {params.labels}"
 
 
 def ms_beta_url(w):

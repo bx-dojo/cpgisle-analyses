@@ -82,6 +82,25 @@ references and their limits are on the Reference sets page
 
 ### Each measure alone
 
+Six of the measures for the islands of `ucsc`, in human and zebrafish. A
+measure is useful where the confirmed islands lie apart from the others:
+
+![Histograms of six measures for the ucsc islands of hg38 and danRer7, confirmed and other islands: only the copy number separates the two kinds in both genomes](../results/measures/hist_measures.svg)
+
+The bars are numbers of islands. For the copy number, the number below a bar
+is the highest in it. For the other measures, the lowest and highest 0.1 % of
+the values are not drawn.
+
+Findings:
+- **length, GC, CpG density**: in human, many of the other islands form a
+  peak at low values, where a smaller share is confirmed. In zebrafish, both kinds have
+  nearly the same distribution.
+- **obs/exp**: nearly the same distribution in both genomes.
+- **copy number**: in both genomes, most confirmed islands have one or two
+  copies and most of the others many more.
+- **flank contrast**: both kinds overlap widely, and the confirmed islands
+  have the lower values in human but the higher ones in zebrafish.
+
 Lowest and highest AUC over the five detectors:
 
 | measure | human, mouse | zebrafish |
@@ -263,8 +282,9 @@ In short: a shuffled genome does not give an error rate for CpG islands.
   with default settings, whole genomes; islands on the primary chromosomes
   are evaluated. The measures were computed with our own prototype,
   `scripts/measures/measures.py`.
-- Code: `scripts/measures/evaluate.py` (AUC, gain, shuffled genomes) and
-  `scripts/measures/mixtures.py` (groups).
+- Code: `scripts/measures/evaluate.py` (AUC, gain, shuffled genomes),
+  `scripts/measures/histograms.py` (histograms; their bars are in
+  `results/measures/hist.tsv`) and `scripts/measures/mixtures.py` (groups).
 - Command (environment in `envs/measures.yaml`):
 
   ```bash
