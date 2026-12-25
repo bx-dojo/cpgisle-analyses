@@ -1,6 +1,6 @@
 # Handoff: the analyses, moved from cpgisle-manuscript
 
-Written 2026-12-18, updated 2026-12-23. Until 2026-12-18 the analyses lived in the private
+Written 2026-12-18, updated 2026-12-25. Until 2026-12-18 the analyses lived in the private
 repository bx-dojo/cpgisle-manuscript and were exported here by a script. On
 2026-12-18 the user moved them: this repository is now where analyses are
 run and summarized, and `../cpgisle-manuscript` is kept for writing the
@@ -465,9 +465,18 @@ cpgisle's own development.
      release was published the same day, with the files that were checked).
 
    Next; each step needs the user's go:
-   - decide whether to bump the pinned version (`config/tools.yaml`, now
-     0.3.2). cpgisle's changelog says the output without `--measures` is
-     unchanged, so a check of that may be enough instead of a full rerun;
+   - pinned version moved from 0.3.2 to 0.5.0 on 2026-12-25 (approved by
+     the user; branch `analysis/cpgisle-0.5.0`, for review). Rerun:
+     `validation diff probes species refsets refsets_gcfree` (446 jobs,
+     52 min) and cpgisle on whole mm39 and danRer11. All 214 cpgisle outputs
+     have the same rows as with 0.3.2, `check_defects.sh` gives `same` for
+     all 20. Not rerun (the user's suggestion: no full rerun when nothing
+     changed): `measures`, which uses these outputs, and `bench`, because
+     both versions are equally fast (`scripts/bench_versions.py`). Their
+     pages name 0.3.2 (`PAGES` in `scripts/site_pages.py`). For the next
+     version, compare the outputs first and rerun only what differs. The
+     files of `measures` were marked as up to date (`snakemake --touch`);
+     the target `bench` would rerun its cpgisle jobs with 0.5.0;
    - website (decision 2026-12-23): two shorter pages for users,
      `reports/island-quality.md` (all measures) and
      `reports/island-copy-number.md`, under its own menu heading "Island

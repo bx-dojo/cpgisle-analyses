@@ -1,0 +1,6 @@
+threads	runs	cpu	detector	old_s	old_min	old_max	new_s	new_min	new_max	ratio	old_mb	new_mb
+1	11	3	ucsc	1.35	0.71	1.38	1.29	0.70	1.39	0.956	541	541
+1	11	3	ggf	3.60	3.59	3.62	3.62	3.61	3.64	1.006	541	542
+1	11	3	takai-jones	2.38	2.37	2.39	2.41	2.40	2.42	1.011	541	541
+1	11	3	cpgcluster	1.36	1.36	1.37	1.36	1.36	1.37	1.003	541	541
+1	11	3	hmm	3.56	3.56	3.57	3.57	3.55	3.57	1.002	541	542

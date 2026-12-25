@@ -44,16 +44,16 @@ SECTIONS = [
          ("reports/species-mm39-danRer11.md", "tools-mouse-zebrafish.md", "Mouse and zebrafish",
           "the same comparisons on mouse and zebrafish"),
          ("reports/bench-hg38.md", "speed-memory.md", "Speed and memory",
-          "run time, memory and thread scaling"),
+          "run time, memory and thread scaling", "0.3.2"),
          ("reports/refsets.md", "reference-sets.md", "Reference sets",
           "every tool against experimentally non-methylated regions"),
      ]),
     ("Island quality",
      "Reliable and doubtful islands told apart from the genome sequence alone.", [
          ("reports/island-quality.md", "quality-measures.md", "Measures",
-          "the standard columns and further measures, tested against experiments"),
+          "the standard columns and further measures, tested against experiments", "0.3.2"),
          ("reports/island-copy-number.md", "copy-number.md", "Copy number",
-          "the measure explained with diagrams, its cut-off and its limits"),
+          "the measure explained with diagrams, its cut-off and its limits", "0.3.2"),
      ]),
 ]
 PAGES = [page for _heading, _intro, pages in SECTIONS for page in pages]

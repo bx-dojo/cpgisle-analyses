@@ -56,7 +56,7 @@ CPGIFINDER_DIR = T / "cpgifinder/repo"
 
 # tool: (command with {fa} and {out}, normalize_output.py format, output names the record)
 TOOLS = {
-    "cpgisle": (f"{T}/cpgisle/cpgisle-v0.3.2-x86_64-unknown-linux-gnu/cpgisle detect ucsc --mask none -q -t 1 -f tsv {{fa}} -o {{out}}", "cpgisle_tsv", True),
+    "cpgisle": (f"{T}/cpgisle/cpgisle-v0.5.0-x86_64-unknown-linux-gnu/cpgisle detect ucsc --mask none -q -t 1 -f tsv {{fa}} -o {{out}}", "cpgisle_tsv", True),
     "cpg_lh": (f"{T}/cpg_lh/cpg_lh {{fa}} > {{out}}", "cpglh", True),
     "CpGIScan": (f"{T}/cpgiscan/cpgiscan -G {{out}} {{fa}}", "cpgiscan_gff", True),
     "marceelrf/cpg": (f"{T}/marceelrf_cpg/cpg finder -i {{fa}} --output tsv --threads 1 > {{out}}", "marceelrf_tsv", True),

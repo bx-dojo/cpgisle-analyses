@@ -1,6 +1,6 @@
 # cpgisle ucsc vs UCSC danRer11 (all)
 
-cpgisle 0.3.2, options: detect ucsc, inputs: genome.fa.gz
+cpgisle 0.5.0, options: detect ucsc, inputs: genome.fa.gz
 
 ## --mask soft vs cpgIslandExt
 
