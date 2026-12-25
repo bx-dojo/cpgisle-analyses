@@ -6,7 +6,10 @@ Usage: cpgcluster_genome.py GENOME.fa PERL CPGCLUSTER_PL CPGISLE WORKDIR JOBS TH
 GENOME.fa: uppercased multi-FASTA. CpGcluster.pl takes a directory of
 single-sequence files, so each sequence is written to WORKDIR/<name>/ and
 run there (JOBS at a time; about 3 GB of memory per job on hg38 chr1).
-cpgisle runs once on the whole file (16 threads). THRESHOLDS.tsv is the output
+A finished run is marked by a file `complete` with
+the SHA-256 of the script, and its table is kept for the next time; a table
+without that mark (an interrupted run, another version of the script) is made
+again. cpgisle runs once on the whole file (16 threads). THRESHOLDS.tsv is the output
 of `cpgcluster_rule.py thresholds` for the same file.
 
 OUT.tsv, one row per sequence: clusters reported by each tool, clusters with
@@ -14,6 +17,7 @@ identical coordinates, and whether the script's threshold differs from the
 interpolated median (cpgcluster-median in docs/DEFECTS.md).
 """
 import csv
+import hashlib
 import os
 import subprocess
 import sys
@@ -38,10 +42,19 @@ def split(genome, workdir):
 
 
 def run_pl(perl, script, d, name):
-    out = f"{d}/{name}_p50_CpGcluster.txt"
-    if not os.path.exists(out):
+    out, mark = f"{d}/{name}_p50_CpGcluster.txt", f"{d}/complete"
+    with open(script, "rb") as f:
+        sha = hashlib.sha256(f.read()).hexdigest()
+    if not (os.path.exists(out) and os.path.exists(mark) and open(mark).read().strip() == sha):
+        for p in (mark, out):
+            if os.path.exists(p):
+                os.remove(p)
         with open(f"{d}/run.log", "w") as log:
             subprocess.run([perl, script, d, "50", "1E-5"], cwd=d, stdout=log, stderr=log, check=True)
+        if not os.path.exists(out):
+            sys.exit(f"{name}: CpGcluster.pl wrote no table; see {d}/run.log")
+        with open(mark, "w") as f:
+            f.write(sha + "\n")
     rows = open(out).read().split("\n")[1:]
     return {(int(r.split("\t")[1]) - 1, int(r.split("\t")[2])) for r in rows if r.strip()}
 

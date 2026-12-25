@@ -6,6 +6,7 @@
 
 import os
 import yaml
+from snakemake.exceptions import WorkflowError
 
 configfile: "config/config.yaml"
 
@@ -29,6 +30,29 @@ wildcard_constraints:
 
 def tool_bin(tool):
     return os.path.abspath(f"data/tools/{tool}/{TOOLS[tool]['binary']}")
+
+
+# A changed pin does not reinstall a tool by itself: stop instead of running
+# the old binary, or none.
+for _tool in INSTALLABLE:
+    _record = f"data/tools/{_tool}/INSTALLED.txt"
+    if os.path.exists(_record):
+        _sha = dict(l.rstrip("\n").split("\t", 1) for l in open(_record) if "\t" in l).get("sha256")
+        if _sha != TOOLS[_tool]["binary_sha256"] or not os.path.exists(tool_bin(_tool)):
+            raise WorkflowError(
+                f"{_tool}: the installed binary is not the one pinned in {config['tools_config']}. Install it with\n"
+                f"  python3 -I scripts/install_tool.py {config['tools_config']} {_tool} data/tools/{_tool}\n"
+                "Every output of the tool then counts as outdated (docs/HANDOFF.md, \"Running things\").")
+
+
+# The scripts a rule's result depends on are inputs of the rule, so a changed
+# script makes the result outdated (Snakemake compares files this small by
+# content, not only by date). Left out: what only starts a compared tool or
+# times it (cpgifinder_genome.py, split_at_n.py, split_fasta_bytes.py,
+# scripts/bench/*.sh, the steps of measures_cost), since an edit there would
+# repeat hours of runs or replace timings; rerun those by hand with -R.
+def S(*names):
+    return [f"scripts/{n}" for n in names]
 
 
 def run_cmd(wildcards, input, output, threads):
@@ -90,6 +114,8 @@ rule species:
 
 
 checkpoint make_probes:
+    input:
+        script=S("make_probes.py"),
     output:
         directory("work/probes"),
     params:
@@ -117,6 +143,7 @@ rule probe_table:
     input:
         probes="work/probes",
         norm=lambda w: expand("work/diff/probe_{probe}/norm/{run}.tsv", probe=probe_names(), run=RUNS),
+        script=S("probe_table.py", "audit_islands.py"),
     output:
         "results/probes/calls.tsv",
     shell:
@@ -127,6 +154,7 @@ rule probe_summary:
     input:
         calls="results/probes/calls.tsv",
         fa=lambda w: expand("work/inputs/probe_{probe}.fa", probe=probe_names()),
+        script=S("probe_summary.py"),
     output:
         full="results/probes/summary.md",
         short="results/probes/summary_short.md",
@@ -207,10 +235,15 @@ rule uppercase_chrom:
 
 
 # A tool that fails is recorded, not dropped: its log gets a "TOOL FAILED"
-# line and its output is left empty.
+# line and its output is left empty. A run that never started (126, 127: no
+# such program) or was stopped from outside (130, 137, 143: interrupted,
+# killed, for example for lack of memory) says nothing about the tool: the
+# job fails.
 RUN_SHELL = (
-    "if ( {params.cmd} ) 2> {log}; then :; else "
-    "echo \"TOOL FAILED: exit status $?\" >> {log}; : > {output.raw}; fi"
+    "if ( {params.cmd} ) 2> {log}; then :; else s=$?; case $s in "
+    "126|127|130|137|143) echo \"NOT RUN TO ITS END: exit status $s\" >> {log}; "
+    "echo \"not a failure of the tool: exit status $s, see {log}\" >&2; exit $s;; esac; "
+    "echo \"TOOL FAILED: exit status $s\" >> {log}; : > {output.raw}; fi"
 )
 
 # Rules with a conda environment: snakemake activates it, but a bin directory
@@ -305,19 +338,21 @@ rule run_tool_cpgifinder:
 
 rule normalize:
     input:
-        "work/diff/{input}/raw/{run}.out",
+        raw="work/diff/{input}/raw/{run}.out",
+        script=S("normalize_output.py"),
     output:
         "work/diff/{input}/norm/{run}.tsv",
     params:
         fmt=lambda w: ALL_RUNS[w.run]["format"],
     shell:
-        "python3 -I scripts/normalize_output.py {params.fmt} {input} {output}"
+        "python3 -I scripts/normalize_output.py {params.fmt} {input.raw} {output}"
 
 
 rule audit:
     input:
         fa="work/inputs/{input}.fa",
         norm=expand("work/diff/{{input}}/norm/{run}.tsv", run=RUNS),
+        script=S("audit_islands.py"),
     output:
         summary="results/diff/{input}/summary.tsv",
         jaccard="results/diff/{input}/jaccard.tsv",
@@ -336,6 +371,7 @@ rule summary_table:
     input:
         summary="results/diff/{input}/summary.tsv",
         jaccard="results/diff/{input}/jaccard.tsv",
+        script=S("summary_table.py"),
     output:
         "results/diff/{input}/summary.md",
     shell:
@@ -346,11 +382,12 @@ rule summary_table:
 # threshold rule of the script (docs/DEFECTS.md, cpgcluster-median).
 rule cpgcluster_thresholds:
     input:
-        "work/inputs/{asm}_genome.fa",
+        fa="work/inputs/{asm}_genome.fa",
+        script=S("cpgcluster_rule.py"),
     output:
         "results/cpgcluster/{asm}_thresholds.tsv",
     shell:  # runs in the workflow environment (numpy)
-        "python3 -I scripts/cpgcluster_rule.py thresholds {input} 50 > {output}"
+        "python3 -I scripts/cpgcluster_rule.py thresholds {input.fa} 50 > {output}"
 
 
 rule cpgcluster_genome:
@@ -358,6 +395,7 @@ rule cpgcluster_genome:
         fa="work/inputs/{asm}_genome.fa",
         thr="results/cpgcluster/{asm}_thresholds.tsv",
         tools=["data/tools/cpgcluster/INSTALLED.txt", "data/tools/cpgisle/INSTALLED.txt"],
+        script=S("cpgcluster_genome.py"),
     output:
         "results/cpgcluster/{asm}_per_sequence.tsv",
     params:
@@ -383,6 +421,7 @@ rule cpgcluster_rule_check:
     input:
         fa="work/inputs/{asm}_genome.fa",
         per_seq="results/cpgcluster/{asm}_per_sequence.tsv",
+        script=S("cpgcluster_rule.py"),
     output:
         "results/cpgcluster/{asm}_rule_check.tsv",
     shell:  # workflow environment (numpy)
@@ -428,6 +467,7 @@ rule cpgprod_definition:
     input:
         fa="work/inputs/{input}.fa",
         raw="work/diff/{input}/raw/cpgprod.out",
+        script=S("cpgprod_definition.py"),
     output:
         "results/cpgprod/{input}_definition.tsv",
     shell:
@@ -478,6 +518,7 @@ rule validate_ucsc_chroms:
         tables=ucsc_tables("hg38"),
         fa=expand("data/hg38/{chrom}.fa.gz", chrom=config["validation_chroms"]),
         tool="data/tools/cpgisle/INSTALLED.txt",
+        script=S("validation/ucsc.sh", "compare_islands.py"),
     output:
         "results/validation/hg38_ucsc_chroms.md",
     params:
@@ -493,6 +534,7 @@ rule validate_ucsc_genome:
         tables=lambda w: ucsc_tables(w.asm),
         fa="data/{asm}/genome.fa.gz",
         tool="data/tools/cpgisle/INSTALLED.txt",
+        script=S("validation/ucsc.sh", "compare_islands.py"),
     output:
         "results/validation/{asm}_ucsc_genome.md",
     params:
@@ -510,6 +552,7 @@ rule classify_ucsc:
         fa="work/inputs/{asm}_genome_soft.fa",
         fai="work/inputs/{asm}_genome_soft.fa.fai",
         tables=lambda w: ucsc_tables(w.asm),
+        script=S("validation/classify_ucsc.py"),
     output:
         "results/validation/{asm}_ucsc_classified.tsv",
     params:
@@ -523,6 +566,7 @@ rule validate_cpgcluster:
     input:
         fa=expand("data/hg38/{chrom}.fa.gz", chrom=config["validation_chroms"]),
         tools=["data/tools/cpgcluster/INSTALLED.txt", "data/tools/cpgisle/INSTALLED.txt"],
+        script=S("validation/cpgcluster.sh", "compare_cpgcluster.py"),
     output:
         "results/validation/hg38_cpgcluster.md",
     params:
@@ -544,6 +588,7 @@ rule validate_window:
         fa=f"work/inputs/hg38_{config['validation_window_chrom']}.fa",
         unmasked="data/hg38/ucsc/cpgIslandExtUnmasked.txt.gz",
         tools=["data/tools/cpgisle/INSTALLED.txt", "data/tools/marceelrf_cpg/INSTALLED.txt"],
+        script=S("validation/window.sh", "compare_regions.py"),
     output:
         "results/validation/hg38_window.md",
     params:
@@ -566,6 +611,7 @@ rule validate_hmm:
         fai="work/inputs/hg38_genome_soft.fa.fai",
         tables=ucsc_tables("hg38"),
         tool="data/tools/cpgisle/INSTALLED.txt",
+        script=S("validation/hmm.sh", "simulate_islands.py", "score_islands.py"),
     output:
         "results/validation/hg38_hmm.md",
     threads: config["threads"]
@@ -672,6 +718,7 @@ for _env in [None, "emboss", "cpgcluster", "cpgifinder"]:
 rule bench_table:
     input:
         lambda w: [f"results/bench/{w.input}/{r}.t{t}.{x}" for r, t in bench_jobs(w.input) for x in ("json", "rss")],
+        script=S("bench/table.py"),
     output:
         "results/bench/{input}.md",
     wildcard_constraints:
@@ -708,6 +755,7 @@ rule bench_scaling:
 rule bench_scaling_table:
     input:
         rules.bench_scaling.output,
+        script=S("bench/table.py"),
     output:
         "results/bench/hg38_scaling.md",
     shell:
@@ -753,6 +801,7 @@ rule refsets_summary:
     input:
         A2_SCORES,
         [s.replace(".tsv", "_composition.tsv") for s in A2_SCORES],
+        script=S("refsets/summarize.py"),
     output:
         main="results/refsets/summary.md",
         cells="results/refsets/hg38_hma_sets.md",
@@ -774,6 +823,7 @@ rule refset_composition:
     input:
         fa="work/inputs/{asm}_genome.fa",
         ref="work/refsets/{asm}/{refset}.bed",
+        script=S("refsets/composition.py"),
     output:
         "results/refsets/{asm}/{refset}_composition.tsv",
     wildcard_constraints:
@@ -822,6 +872,7 @@ rule refset_biocap:
     # Every Bio-CAP sample of the assembly, one set per sample.
     input:
         lambda w: [f"data/refsets/biocap/{n}.bed.gz" for n, v in REFSETS["biocap"]["samples"].items() if v["asm"] == w.asm],
+        script=S("refsets/prepare.py"),
     output:
         "work/refsets/{asm}/biocap.bed",
     params:
@@ -834,26 +885,28 @@ rule refset_biocap:
 rule refset_hma:
     # Sets `any`, `all` and one per cell type (scripts/refsets/prepare.py).
     input:
-        "data/refsets/hma/hmaSummaryUnmethylated.bb",
+        bb="data/refsets/hma/hmaSummaryUnmethylated.bb",
+        script=S("refsets/prepare.py"),
     output:
         "work/refsets/hg38/hma.bed",
     conda:
         "../envs/ucsc.yaml"
     shell:
         # bigBedToBed from the ucsc env; python3 (standard library only) from the workflow env.
-        "$CONDA_PREFIX/bin/bigBedToBed {input} {output}.raw && "
+        "$CONDA_PREFIX/bin/bigBedToBed {input.bb} {output}.raw && "
         "python3 -I scripts/refsets/prepare.py hma {output}.raw 'cell:*' > {output} && rm {output}.raw"
 
 
 rule universe:
     input:
-        "work/inputs/{asm}_genome.fa",
+        fa="work/inputs/{asm}_genome.fa",
+        script=S("refsets/acgt_bed.py"),
     output:
         "work/refsets/{asm}/universe.bed",
     params:
         regex=A2["universe"],
     shell:
-        "python3 -I scripts/refsets/acgt_bed.py {input} '{params.regex}' > {output}"
+        "python3 -I scripts/refsets/acgt_bed.py {input.fa} '{params.regex}' > {output}"
 
 
 # On whole assemblies CpGcluster.pl and CPGIFinder come from their
@@ -928,6 +981,7 @@ rule score_refset:
         universe="work/refsets/{asm}/universe.bed",
         ref="work/refsets/{asm}/{refset}.bed",
         norm=lambda w: [f"work/diff/{w.asm}_genome/norm/{r}.tsv" for r in A2_RUNS],
+        script=S("refsets/score.py"),
     output:
         "results/refsets/{asm}/{refset}.tsv",
     wildcard_constraints:
@@ -961,6 +1015,7 @@ rule score_refset_gcfree:
         universe="work/refsets/{asm}/universe.bed",
         ref="work/refsets/{asm}/biocap.bed",
         norm=lambda w: [f"work/diff/{w.asm}_genome/norm/{r}.tsv" for r in GCFREE["runs"]],
+        script=S("refsets/score.py"),
     output:
         "results/refsets/{asm}/biocap_gcfree.tsv",
     params:
@@ -975,6 +1030,7 @@ rule score_refset_gcfree:
 rule refsets_gcfree_summary:
     input:
         GCFREE_SCORES,
+        script=S("refsets/summarize.py"),
     output:
         "results/refsets/gcfree.md",
     params:
@@ -1031,6 +1087,7 @@ rule measures_explain:
         seq="work/measures/hg38/seq.tsv",
         kmer=f"work/measures/hg38/kmer_k{MS_K}.tsv",
         ref=f"work/refsets/hg38/{MS['labels']['hg38']['ref']}.bed",
+        script=S("measures/explain.py"),
     output:
         "results/measures/copies_places.svg",
         "results/measures/copies_median.svg",
@@ -1039,21 +1096,22 @@ rule measures_explain:
         set=MS["labels"]["hg38"]["set"],
         islands="chr19:290594-292249 chr1:10468-11240 chr21:5046712-5046986",
     shell:
-        "python3 -I scripts/measures/explain.py results/measures {input} {params.set} cpgisle.ucsc {params.islands}"
+        "python3 -I scripts/measures/explain.py results/measures {input.seq} {input.kmer} {input.ref} {params.set} cpgisle.ucsc {params.islands}"
 
 
 rule measures_where:
     # Where the copies of one island's 16-mers lie: a hg38 `ucsc` island with
     # a k-mer median of 2 (reports/island-measures.md, fixed cut-offs).
     input:
-        "work/inputs/hg38_genome_soft.fa",
+        fa="work/inputs/hg38_genome_soft.fa",
+        script=S("measures/measures.py"),
     output:
         "results/measures/where_hg38_chr19_290594.txt",
     conda:
         "../envs/measures.yaml"
     shell:
         'export PATH="$CONDA_PREFIX/bin:$PATH"; '
-        "python -I scripts/measures/measures.py where {input} chr19 290594 292249 {MS_K} > {output}"
+        "python -I scripts/measures/measures.py where {input.fa} chr19 290594 292249 {MS_K} > {output}"
 
 
 rule measures_summary:
@@ -1061,6 +1119,7 @@ rule measures_summary:
     # rerun this rule with -R after it).
     input:
         expand("results/measures/{t}.tsv", t=MS_OUT + MS_MIX + ["coverage"]),
+        script=S("measures/summarize.py"),
     output:
         "results/measures/summary.md",
     shell:
@@ -1071,6 +1130,7 @@ rule measures_seq:
     input:
         fa="work/inputs/{asm}_genome_soft.fa",
         islands=ms_islands,
+        script=S("measures/measures.py"),
     output:
         "work/measures/{asm}/seq.tsv",
     log:
@@ -1091,6 +1151,7 @@ rule measures_kmer:
     input:
         fa="work/inputs/{asm}_genome_soft.fa",
         islands=ms_islands,
+        script=S("measures/measures.py"),
     output:
         "work/measures/{asm}/kmer_k{k}.tsv",
     log:
@@ -1109,7 +1170,8 @@ rule measures_kmer:
 
 rule measures_shuffle:
     input:
-        "work/inputs/{asm}_genome.fa",
+        fa="work/inputs/{asm}_genome.fa",
+        script=S("measures/measures.py"),
     output:
         "work/measures/null/{asm}_w{window}.fa",
     log:
@@ -1125,7 +1187,7 @@ rule measures_shuffle:
     resources:
         mem_mb=6000,
     shell:
-        MS_PY + "measures.py shuffle {input} '{params.regex}' {wildcards.window} {params.seed} {output} 2> {log.err}"
+        MS_PY + "measures.py shuffle {input.fa} '{params.regex}' {wildcards.window} {params.seed} {output} 2> {log.err}"
 
 
 rule measures_null_run:
@@ -1167,6 +1229,7 @@ rule measures_evaluate:
         refs=[f"work/refsets/{asm}/{v['ref']}.bed" for asm, v in MS["labels"].items()],
         null=[ms_null(asm, win, run) for asm in MS["null_assemblies"] for win in MS["null_windows"] for run in MS["runs"]],
         kalt=[f"work/measures/{asm}/kmer_k{k}.tsv" for asm, k in MS_KALT],
+        script=S("measures/evaluate.py"),
     output:
         expand("results/measures/{t}.tsv", t=MS_OUT),
     log:
@@ -1197,6 +1260,7 @@ rule measures_mixtures:
         seq=expand("work/measures/{asm}/seq.tsv", asm=sorted(MS["labels"])),
         kmer=expand("work/measures/{asm}/kmer_k{k}.tsv", asm=sorted(MS["labels"]), k=MS_K),
         refs=[f"work/refsets/{asm}/{v['ref']}.bed" for asm, v in MS["labels"].items()],
+        script=S("measures/mixtures.py", "measures/evaluate.py"),
     output:
         expand("results/measures/{t}.tsv", t=MS_MIX),
         "results/measures/mixtures.svg",
@@ -1222,6 +1286,7 @@ rule measures_histograms:
         seq=expand("work/measures/{asm}/seq.tsv", asm=sorted(MS["labels"])),
         kmer=expand("work/measures/{asm}/kmer_k{k}.tsv", asm=sorted(MS["labels"]), k=MS_K),
         refs=[f"work/refsets/{asm}/{v['ref']}.bed" for asm, v in MS["labels"].items()],
+        script=S("measures/histograms.py", "measures/evaluate.py"),
     output:
         "results/measures/hist_copies.svg",
         "results/measures/hist_measures.svg",
@@ -1267,6 +1332,7 @@ rule measures_coverage:
         ref="work/refsets/hg38/hma.bed",
         fa="work/inputs/hg38_genome.fa",
         betas=expand("data/refsets/hma_beta/{s}.hg38.beta", s=sorted(REFSETS["hma"]["beta"])),
+        script=S("measures/coverage.py", "measures/evaluate.py"),
     output:
         "results/measures/coverage.tsv",
     log:
@@ -1336,6 +1402,7 @@ rule measures_cost_step:
 rule measures_cost:
     input:
         [f"work/measures/cost/hg38_{s}_{i}.time" for s in MS_COST_STEPS for i in range(MS_COST_N)],
+        script=S("measures/cost.py"),
     output:
         "results/measures/cost.tsv",
     params:
