@@ -1,6 +1,6 @@
 # Window detectors vs oracles (chr21)
 
-cpgisle 0.3.2; EMBOSS 6.6.0.0; marceelrf/cpg 0.3.1
+cpgisle 0.5.0; EMBOSS 6.6.0.0; marceelrf/cpg 0.3.1
 
 | comparison | n A | n B | exact | A hit by B | B hit by A | bp Jaccard |
 |---|---|---|---|---|---|---|

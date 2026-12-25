@@ -10,7 +10,7 @@ the C), CpGcluster.pl sorts the values
 
 (m values) and takes the value at 0-based index ceil(p * m / 100) (at most
 m - 1) as the threshold for percentile p; neighbouring CpGs with
-d_i <= threshold are joined. cpgisle (0.3.2, the pinned version) instead
+d_i <= threshold are joined. cpgisle (since 0.3.2) instead
 uses the percentile of the d_i with no N between the two CpGs, with linear
 interpolation (for p = 50: the median, the mean of the two middle values
 when their number is even); it has no start term. cpgisle 0.3.1 took all

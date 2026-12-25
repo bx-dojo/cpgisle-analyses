@@ -259,7 +259,7 @@ Checks of the hg38 pages that were not repeated on these assemblies.
 ## Setup and reproduction
 
 Date: 2026-12-17. Branch `analysis/setup`. Tools as pinned in
-`config/tools.yaml`: cpgisle 0.3.2 release binary (rerun 2026-12-18), UCSC
+`config/tools.yaml`: cpgisle 0.5.0 release binary (rerun 2026-12-25), UCSC
 `cpg_lh` SHA-256 `fb68bfca…`, CpGIScan 1.0, marceelrf/cpg 0.3.1, EMBOSS
 6.6.0.0, CpGcluster.pl 2.0, CpGProD 2001 binary, CPGIFinder `8ea67de`; the
 same 22 runs as on hg38 (`config/runs.yaml`). Machine: Intel Core Ultra 7
@@ -315,4 +315,5 @@ and 62 sequences with a differing cluster. On chr9 the 0.3.1 median was
 With cpgisle 0.3.2 (rerun 2026-12-18), which leaves those distances out,
 29 unplaced danRer11 contigs that matched with 0.3.1 now differ (by the
 script's index rule, `cpgcluster-median`), while 14 sequences (chr9 among
-them) now match.
+them) now match. The rerun with cpgisle 0.5.0 on 2026-12-25
+(branch `analysis/cpgisle-0.5.0`) changed nothing.

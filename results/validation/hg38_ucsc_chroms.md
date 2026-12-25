@@ -1,6 +1,6 @@
 # cpgisle ucsc vs UCSC hg38 (chr21,chr22)
 
-cpgisle 0.3.2, options: detect ucsc, inputs: chr21.fa.gz chr22.fa.gz
+cpgisle 0.5.0, options: detect ucsc, inputs: chr21.fa.gz chr22.fa.gz
 
 ## --mask soft vs cpgIslandExt
 

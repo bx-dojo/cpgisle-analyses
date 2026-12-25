@@ -255,6 +255,20 @@ lower (`ggf` 4.32 s vs 4.77 s, `ucsc` 1.45 s vs 1.53 s, thread scaling
 runs), so the difference more likely comes from the machine's state than
 from the release; the cause is not established.
 
+cpgisle 0.5.0 (2026-12-25): not rerun, because its output and speed are those
+of 0.3.2. Both versions were timed in alternating runs
+(`scripts/bench_versions.py`). On whole hg38 at 16 threads the medians of the
+five detectors differ by at most 2%
+(`results/bench/versions_0.3.2_0.5.0.tsv`, 7 runs each). At 1 thread the
+times in that table are not usable: neither the core nor the other load on
+the machine was controlled, and the times of one version differ by up to 1.7
+times (`cpgcluster` with 0.3.2, 7.84–13.43 s; the medians of `hmm` are
+27.39 s with 0.3.2 and 40.34 s with 0.5.0, against 43.97 s with 0.3.2 in the
+benchmark above). On chr1 at 1 thread, with all
+runs on the same core, the medians differ by about 1% or less for four detectors
+(`results/bench/versions_0.3.2_0.5.0_chr1.tsv`, 11 runs each); those of
+`ucsc` differ by 4%, within the range of its runs (0.70–1.39 s).
+
 The gzip input is
 faster than in M2 (20.13 s at 1 thread then, cpgisle 0.1.0); the release
 and the machine's software both changed since, so the cause is not

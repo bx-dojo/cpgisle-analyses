@@ -248,14 +248,14 @@ Rough run times from the checks above.
 
 The HMM results include single-run wall times and peak RSS (16 threads,
 uncompressed `hg38.fa` with `.fai`, page cache warm from the preceding steps;
-`results/validation/hg38_hmm.md`): for example viterbi `--mask soft` 3.09 s
-and 2,451 MB, `ucsc --mask soft` 1.41 s and 2,155 MB, Baum–Welch 185 s and
+`results/validation/hg38_hmm.md`): for example viterbi `--mask soft` 2.78 s
+and 2,460 MB, `ucsc --mask soft` 1.30 s and 2,132 MB, Baum–Welch 177 s and
 2,565 MB. They were not controlled for other load on the machine; the
 repeated timings are in `reports/bench-hg38.md`.
 
 ## Setup and reproduction
 
-Date: 2026-12-16, rerun 2026-12-18. cpgisle 0.3.2 release binary as pinned
+Date: 2026-12-16, rerun 2026-12-25. cpgisle 0.5.0 release binary as pinned
 in `config/tools.yaml` (not built from source). Compared with, as pinned
 there: CpGcluster.pl 2.0, EMBOSS 6.6.0.0, marceelrf/cpg 0.3.1, the UCSC
 CpG island tables; UCSC `bedGraphToBigWig` 502 (bioconda, `envs/ucsc.yaml`)
@@ -324,4 +324,5 @@ and 2,459 MB (2.96 s, 2,461 MB), `ucsc --mask soft` 1.49 s and 2,141 MB
 
 Rerun on 2026-12-18 with cpgisle 0.3.2 (branch `analysis/cpgisle-0.3.2`):
 every comparison gives the same result as with 0.3.1; only the version
-lines and the single-run timings in `results/validation/` changed.
+lines and the single-run timings in `results/validation/` changed. The same
+holds for the rerun on 2026-12-25 with cpgisle 0.5.0 (branch `analysis/cpgisle-0.5.0`).

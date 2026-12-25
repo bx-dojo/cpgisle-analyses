@@ -1,6 +1,6 @@
 # cpgisle cpgcluster vs CpGcluster.pl (chr21,chr22)
 
-cpgisle 0.3.2; CpGcluster.pl run as `perl CpGcluster.pl DIR 50 1E-5`, one uppercased FASTA per chromosome
+cpgisle 0.5.0; CpGcluster.pl run as `perl CpGcluster.pl DIR 50 1E-5`, one uppercased FASTA per chromosome
 
 | chrom | cpgisle | CpGcluster.pl | exact | only cpgisle | only CpGcluster.pl |
 |---|---|---|---|---|---|

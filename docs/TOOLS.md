@@ -9,7 +9,7 @@ the default branch.
 
 | tool | pinned | license | last release | last commit | open issues | source |
 |---|---|---|---|---|---|---|
-| cpgisle | 0.3.2 (release binary, `SHA256SUMS` verified; 0.3.1 until 2026-12-18) | MIT | v0.3.2, 2026-12-18 (as of 2026-12-18) | 2026-12-18 (as of 2026-12-18) | 0 (as of 2026-12-18) | [bx-dojo/cpgisle](https://github.com/bx-dojo/cpgisle) |
+| cpgisle | 0.5.0 (release binary, `SHA256SUMS` verified; 0.3.2 until 2026-12-25) | MIT | v0.5.0, 2026-12-25 (as of 2026-12-25) | 2026-12-25 (as of 2026-12-25) | 0 (as of 2026-12-25) | [bx-dojo/cpgisle](https://github.com/bx-dojo/cpgisle) |
 | UCSC `cpg_lh` | unversioned binary, SHA-256 `fb68bfca…` | UCSC (kent) terms | none (binary `Last-Modified` 2026-11-23) | n/a | n/a | [hgdownload](https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/) |
 | CpGcluster.pl | 2.0 (11/30/11), commit `248b42d` | none stated in the repository | none | 2014-08-30 (the only content commit; the repository was last pushed 2017-07-26) | 1 ([#2](https://github.com/bioinfoUGR/cpgcluster/issues/2), "cannot open file", 2018-03-08, no reply) | [bioinfoUGR/cpgcluster](https://github.com/bioinfoUGR/cpgcluster) |
 | CpGIScan | 1.0 Linux binary, commit `931ce17` | GPL-2.0 | none (binaries committed in `bin/`) | 2017-03-03 | 0 | [jianzuoyi/CpGIScan](https://github.com/jianzuoyi/CpGIScan) |
