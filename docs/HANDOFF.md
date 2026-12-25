@@ -461,8 +461,8 @@ cpgisle's own development.
    - 0.5.0 was checked on 2026-12-25 with the binary of the draft release:
      35 runs on hg38, with and without `-q`, no differences
      (`results/measures/filter_0.5.0.tsv`). The copy number page shows the
-     option on `analysis/check-kmer-filter`; merge it once the release is
-     published.
+     option since then (`analysis/check-kmer-filter`, merged after the
+     release was published the same day, with the files that were checked).
 
    Next; each step needs the user's go:
    - decide whether to bump the pinned version (`config/tools.yaml`, now
