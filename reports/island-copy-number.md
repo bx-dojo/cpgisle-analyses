@@ -89,17 +89,19 @@ Give it the whole genome: on one chromosome, repeats look rarer than they
 are. The last option leaves out alternative versions of the same sequence,
 which would count as extra copies.
 
-To keep the islands with at most 5 copies, as a BED file:
+From version 0.5.0 it can also filter by it. To keep the islands with at most
+5 copies, as a BED file:
 
 ```bash
-awk -F'\t' '!/^#/ && $20 != "." && $20 <= 5 { print $1 "\t" $2 "\t" $3 }' \
-    islands.tsv > low_copy.bed
+cpgisle detect ucsc --max-kmer-copies 5 -o low_copy.bed \
+    --kmer-exclude-regex '_(alt|fix|hap\d*)$' hg38.fa
 ```
 
-An island shorter than 16 bp has no copy number (`.`) and is left out here;
-only `cpgcluster` reported such islands. The tables below count them as
-kept. More is in cpgisle's [user guide](https://bx-dojo.github.io/cpgisle/),
-"Quality measures".
+With `--shores`, `--shelves` or `--open-sea`, these regions are made from the
+islands that are left. An island shorter than 16 bp has no copy number (`.`)
+and is dropped; only `cpgcluster` reported such islands. The tables below
+count them as kept. More is in cpgisle's
+[user guide](https://bx-dojo.github.io/cpgisle/), "Quality measures".
 
 ### Effect of a cut-off
 
@@ -315,11 +317,13 @@ References: Long HK et al. *eLife* 2:e00348, 2013. Loyfer N et al. *Nature*
   digits given. The other columns, with and without `--measures`, are
   identical to those of 0.3.2 on all sequences. Table:
   `results/measures/release_0.4.0.tsv`; script:
-  `scripts/measures/check_release.py`. The command under "Command" and the
-  filter below it were run as written.
-
-## Open points
-
-- cpgisle's changelog lists a filter, `--max-kmer-copies N`, for the version
-  after 0.4.0 (seen on 2026-12-24). Show it under "Command" once that
-  version is released.
+  `scripts/measures/check_release.py`. The first command under
+  "Command" was run as written.
+- **0.5.0** (2026-12-25, release binary, SHA-256 `5a2f8fb4…`): on hg38, for
+  five detectors, `--max-kmer-copies` 3 and 5 keep exactly the islands with
+  that copy number in the tables above, with and without `-q`. Shores,
+  shelves, open sea and clusters equal those of `annotate` (0.4.0) on the
+  filtered islands, and the output without the option is identical to that of
+  0.4.0. Table: `results/measures/filter_0.5.0.tsv`; script:
+  `scripts/measures/check_filter.py`. The filter command under "Command" was
+  run as written.

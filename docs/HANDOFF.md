@@ -457,8 +457,12 @@ cpgisle's own development.
      reported to the user for the cpgisle session: with `-q` the filter is
      not applied and all islands are written, without a message
      (`crates/cpgisle/src/run.rs`: the filter is called inside the `warn!`
-     message, which `-q` turns off). To be fixed before the release; then
-     repeat the check with the released binary, with and without `-q`.
+     message, which `-q` turns off). Fixed in 0.5.0 (`0538aa3`).
+   - 0.5.0 was checked on 2026-12-25 with the binary of the draft release:
+     35 runs on hg38, with and without `-q`, no differences
+     (`results/measures/filter_0.5.0.tsv`). The copy number page shows the
+     option on `analysis/check-kmer-filter`; merge it once the release is
+     published.
 
    Next; each step needs the user's go:
    - decide whether to bump the pinned version (`config/tools.yaml`, now
