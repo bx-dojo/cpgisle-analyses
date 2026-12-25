@@ -385,9 +385,9 @@ cpgisle's own development.
 5. **Local leftovers of the makeCGI trial** (gitignored, can be deleted
    when the user agrees): `data/tools/makecgi/`, `data/tools/makecgi-1.0/`
    (tarball, library and the archived README and example tarballs),
-   `data/makecgi-check/`, `work/makecgi/`, the makeCGI outputs in
-   `work/diff/*/raw/makecgi.*`, `work/envs/makecgi`, and the Snakemake
-   environment built from `envs/makecgi.yaml` in `.snakemake/conda/`.
+   `data/makecgi-check/`, `work/makecgi/scripts/`, and the Snakemake
+   environment built from `envs/makecgi.yaml` in `.snakemake/conda/`. The
+   rest of them in `work/` was deleted on 2026-12-25.
    `envs/makecgi.yaml`, its lock file and `scripts/install_makecgi.sh`
    stay committed as the record of the install test.
 6. **Rounding twice in the audit values.** `scripts/audit_islands.py`
@@ -402,14 +402,12 @@ cpgisle's own development.
    cpgisle `takai-jones` inside on hg38 chr21 1.000. Proposed fix, not yet
    asked: write 6 decimals in the audit and rerun only the audit jobs (no
    tool reruns).
-7. **An older EMBOSS `cpgreport` output in `work/diff/`** (found
-   2026-12-20). `work/diff/hg38_chr21/raw/emboss.cpgreport.out` is the GFF
-   of 2026-12-10, from before `config/runs.yaml` switched to the text
-   report (`-outfeat /dev/null`); Snakemake does not rerun it because a
-   changed command is not a trigger with `--rerun-triggers=mtime`. On hg38
-   chr21 both give the same 296 357 islands (checked with
-   `scripts/normalize_output.py`), so no result changes. Not checked on
-   mm39 and danRer11 chr21; rerunning these jobs needs the user's go.
+7. **An older EMBOSS `cpgreport` output in `work/diff/`: done
+   2026-12-25.** The outputs of three chromosomes (hg38 chr21, mm39 chr19,
+   danRer11 chr21) and of the 25 probes were GFF from before
+   `config/runs.yaml` switched to the text report, which today's parser
+   reads as no islands. All 28 were rerun (approved by the user): same
+   islands, no table changed. No other run had an outdated command.
 8. **Possible defect, not catalogued: Takai–Jones settings of CpGIScan and
    marceelrf/cpg** (seen 2026-12-20 in the probes). CpGIScan defaults and
    marceelrf/cpg `--criteria takai` report a 500-bp island 1699–2199 on
@@ -496,6 +494,24 @@ cpgisle's own development.
      coverage of the repeated islands"). Not checked for Bio-CAP (mouse,
      zebrafish).
 
+10. **Review of the analysis code** (2026-12-25, asked by the user; branch
+   `analysis/workflow-checks`, merged the same day). No error that changes a number; the tables
+   recomputed from today's scripts are identical to the committed ones.
+   Fixed: a run that never started or was killed no longer counts as a
+   failure of the tool; a changed pin stops the workflow until it is
+   installed; scripts are inputs of the rules; `check_defects.sh` stops when
+   a tool is missing; an unfinished CpGcluster.pl table is made again. Not
+   fixed: Snakemake builds the tool environments from `envs/*.yaml`, not
+   from the lock files (the installed ones differ from the locks in a few
+   supporting libraries, not in the tools); `cpgifinder_genome.py` leaves
+   the other pieces running when one fails.
+11. **cpgisle 0.5.1** (released 2026-12-25) is not pinned yet. It changes
+   reading and writing of files only. Its islands are the same as those of
+   0.5.0 in 25 comparisons (five detectors on hg38 and danRer11, indexed and
+   gzip, and on mm9), and so is the input format table. Not timed. It reads
+   bzip2 and xz files of several parts whole, 0.5.0 only their first part.
+   Recommended: move the pin before the paper names a version.
+
 ## Running things on this machine
 
 - Machine: Intel Core Ultra 7 255H, 16 logical cores, 30 GB RAM, Linux
@@ -515,6 +531,22 @@ cpgisle's own development.
   new path when the data moved), including CPGIFinder on whole genomes,
   which takes more than a day. With `mtime` every target is up to date
   (dry run on 2026-12-18: "Nothing to be done").
+- **Changing a pinned tool**: edit `config/tools.yaml`, then install it with
+  `python3 -I scripts/install_tool.py config/tools.yaml TOOL data/tools/TOOL`.
+  Until then the workflow stops with that command (since 2026-12-25; before,
+  it ran the old binary, or recorded a missing one as a failed tool). Every
+  output of the tool then counts as outdated: compare the versions first,
+  and mark what is the same with `--touch`.
+- **Changing a script**: the scripts are inputs of the rules (function `S` in
+  the Snakefile), so a changed script makes its results outdated; look with
+  `-n` first. Snakemake compares them by content, so a new date alone does
+  nothing. An edit of `scripts/measures/measures.py` also makes the shuffled
+  genomes and the runs on them outdated. If an edit cannot change a result
+  (a comment), use `--touch`. Runners of the tools and the timing scripts
+  are not inputs (rerun with `-R`).
+- The eight shuffled genomes (`work/measures/null/*.fa`, 20 GB) were deleted
+  on 2026-12-25; the workflow makes them again from the seed if a run needs
+  them (about 20 minutes).
 - Targets: `validation`, `diff`, `probes`, `species`, `bench`, `refsets`,
   `refsets_gcfree`, `measures`, `measures_cost`. Run `bench` and
   `measures_cost` alone, with nothing else on the machine.

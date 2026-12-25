@@ -7,21 +7,26 @@
 # Clean-room rule: CpGcluster.pl is only run, never read.
 # Usage: cpgcluster.sh BIN PERL CPGCLUSTER_PL WORKDIR CHROM=SEQ.fa[.gz]...
 # SEQ may be soft-masked: the oracle gets it uppercased, cpgisle reads it
-# with its default --mask none. Report on stdout.
+# with its default --mask none. Report on stdout. The oracle's tables are kept
+# in WORKDIR; one without its mark `complete` (the SHA-256 of the script,
+# written after a finished run) is made again.
 set -euo pipefail
 bin=$1 perl=$2 pl=$3 work=$4
 shift 4
 here="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$work"
 work=$(realpath "$work")
+sha=$(sha256sum "$pl" | cut -d' ' -f1)
 pairs=() inputs=() names=()
 for arg in "$@"; do
     c=${arg%%=*} fa=${arg#*=}
     dir="$work/oracle_$c"
-    if [ ! -s "$dir/${c}_p50_CpGcluster.txt" ]; then
+    if [ ! -s "$dir/${c}_p50_CpGcluster.txt" ] || [ "$(cat "$dir/complete" 2> /dev/null)" != "$sha" ]; then
         rm -rf "$dir" && mkdir -p "$dir"
         gzip -dcf "$fa" | awk '/^>/ { print; next } { print toupper($0) }' > "$dir/$c.fa"
         (cd "$work" && "$perl" "$pl" "$dir" 50 1E-5 > "$dir/run.log" 2>&1)
+        [ -s "$dir/${c}_p50_CpGcluster.txt" ] || { echo "$c: CpGcluster.pl wrote no table; see $dir/run.log" >&2; exit 1; }
+        echo "$sha" > "$dir/complete"
     fi
     pairs+=("$c=$dir/${c}_p50_CpGcluster.txt")
     inputs+=("$fa")

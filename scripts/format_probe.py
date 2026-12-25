@@ -28,6 +28,7 @@ environments (.snakemake/conda/), as scripts/check_defects.sh does.
 """
 import gzip
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -39,6 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 T = ROOT / "data/tools"
 PROBES = ["p01_single", "p06_len500"]
 TIMEOUT = 60
+CPGISLE = T / "cpgisle" / re.search(r"^cpgisle:\n(?:  .*\n)*?  binary: (\S+)", (ROOT / "config/tools.yaml").read_text(), re.M).group(1)
 
 
 def envbin(name):
@@ -56,7 +58,7 @@ CPGIFINDER_DIR = T / "cpgifinder/repo"
 
 # tool: (command with {fa} and {out}, normalize_output.py format, output names the record)
 TOOLS = {
-    "cpgisle": (f"{T}/cpgisle/cpgisle-v0.5.0-x86_64-unknown-linux-gnu/cpgisle detect ucsc --mask none -q -t 1 -f tsv {{fa}} -o {{out}}", "cpgisle_tsv", True),
+    "cpgisle": (f"{CPGISLE} detect ucsc --mask none -q -t 1 -f tsv {{fa}} -o {{out}}", "cpgisle_tsv", True),
     "cpg_lh": (f"{T}/cpg_lh/cpg_lh {{fa}} > {{out}}", "cpglh", True),
     "CpGIScan": (f"{T}/cpgiscan/cpgiscan -G {{out}} {{fa}}", "cpgiscan_gff", True),
     "marceelrf/cpg": (f"{T}/marceelrf_cpg/cpg finder -i {{fa}} --output tsv --threads 1 > {{out}}", "marceelrf_tsv", True),

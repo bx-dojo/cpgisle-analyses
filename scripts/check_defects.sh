@@ -17,7 +17,7 @@ envbin() {  # bin directory of the Snakemake conda env built from envs/$1.yaml
     echo "conda env for envs/$1.yaml not found; run the workflow first" >&2; exit 1
 }
 T="$ROOT/data/tools"
-export CPGISLE="$T/cpgisle/cpgisle-v0.5.0-x86_64-unknown-linux-gnu/cpgisle"
+export CPGISLE; CPGISLE="$T/cpgisle/$(sed -n '/^cpgisle:/,/^$/s/^  binary: *//p' "$ROOT/config/tools.yaml")"   # the pinned version
 export CPG_LH="$T/cpg_lh/cpg_lh"
 export CPGISCAN="$T/cpgiscan/cpgiscan"
 export MARCEELRF="$T/marceelrf_cpg/cpg"
@@ -30,6 +30,13 @@ export CPGIFINDER_PYTHON; CPGIFINDER_PYTHON="$(envbin cpgifinder)/python"
 export PATH="$EMBOSS_BIN:$PATH"
 export PYTHON="$ROOT/work/envs/workflow/bin/python3"   # envs/workflow.yaml (numpy)
 export SCRIPTS="$ROOT/scripts"
+# Without a tool, an error message would be compared, or recorded, as its result.
+missing=0
+for f in "$CPGISLE" "$CPG_LH" "$CPGISCAN" "$MARCEELRF" "$CPGCLUSTER_PL" "$CPGPROD" "$CPGIFINDER" "$PERL" \
+         "$CPGIFINDER_PYTHON" "$PYTHON" "$EMBOSS_BIN"/{newcpgreport,cpgreport,cpgplot}; do
+    [ -f "$f" ] || { echo "not installed: ${f#"$ROOT"/}; run the workflow first" >&2; missing=1; }
+done
+[ "$missing" = 0 ] || exit 2
 
 status=0
 for d in "$ROOT"/tests/defects/*/; do
