@@ -448,6 +448,17 @@ cpgisle's own development.
      `reports/island-copy-number.md`, "Version checks"). The filter
      `--max-kmer-copies` is not in it, but in its changelog for the version
      after.
+   - the filter was checked on 2026-12-25 before its release, with a build of
+     cpgisle's `develop` (`ec84abe`; `scripts/measures/check_filter.py`).
+     On hg38, for five detectors, `--max-kmer-copies` 3 and 5 keep the
+     islands expected from the 0.4.0 tables and from the prototype, shores,
+     shelves, open sea and clusters are those of `annotate` on the filtered
+     islands, and the output without the option is that of 0.4.0. One bug,
+     reported to the user for the cpgisle session: with `-q` the filter is
+     not applied and all islands are written, without a message
+     (`crates/cpgisle/src/run.rs`: the filter is called inside the `warn!`
+     message, which `-q` turns off). To be fixed before the release; then
+     repeat the check with the released binary, with and without `-q`.
 
    Next; each step needs the user's go:
    - decide whether to bump the pinned version (`config/tools.yaml`, now
