@@ -68,6 +68,7 @@ Called by the workflow targets `measures` and `measures_cost`
 | `measures/histograms.py OUTDIR --run RUN --label ... --pair ASM ASM` | histograms of the copy number (all assemblies) and of six measures (two assemblies), confirmed and other islands, and their bars as a table |
 | `measures/explain.py OUTDIR SEQ KMER REF.bed SET RUN CHROM:START-END...` | the two diagrams that explain the copy number (counts computed on a made-up genome) and a table of example islands |
 | `measures/check_release.py NEW PLAIN OLD SEQ KMER RUN` | a cpgisle release's `kmer_copies`, `flank_contrast` and other columns against the prototype's tables and the pinned version (`results/measures/release_0.4.0.tsv`) |
+| `measures/check_filter.py kept\|flanks\|same ...` | cpgisle's `--max-kmer-copies` against the unfiltered table and the prototype, against `annotate` on the filtered islands, and two outputs against each other |
 | `measures/summarize.py RESULTS_DIR OUT.md` | Markdown tables of the evaluation (`results/measures/summary.md`) |
 | `measures/cost.py OUT.tsv STEP=TIME,...` | median and range of wall time and peak RSS from `/usr/bin/time -v` records |
 

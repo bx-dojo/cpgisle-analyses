@@ -1,0 +1,38 @@
+detector	cutoff	quiet	islands	kept	rows_differ	primary_kept	primary_expected	primary_differ
+cpgcluster	3	no	208087	99957	0	94646	94646	0
+cpgcluster	3	yes	208087	99957	0	94646	94646	0
+cpgcluster	5	no	208087	104990	0	99125	99125	0
+cpgcluster	5	yes	208087	104990	0	99125	99125	0
+ggf	3	no	386903	116960	0	108323	108323	0
+ggf	3	yes	386903	116960	0	108323	108323	0
+ggf	5	no	386903	129386	0	119153	119153	0
+ggf	5	yes	386903	129386	0	119153	119153	0
+hmm	3	no	87392	56904	0	52568	52568	0
+hmm	3	yes	87392	56904	0	52568	52568	0
+hmm	5	no	87392	63472	0	58305	58305	0
+hmm	5	yes	87392	63472	0	58305	58305	0
+takai-jones	3	no	28601	22168	0	20687	20687	0
+takai-jones	3	yes	28601	22168	0	20687	20687	0
+takai-jones	5	no	28601	23380	0	21732	21732	0
+takai-jones	5	yes	28601	23380	0	21732	21732	0
+ucsc	3	no	55147	28374	0	26294	26294	0
+ucsc	3	yes	55147	28374	0	26294	26294	0
+ucsc	5	no	55147	29701	0	27403	27403	0
+ucsc	5	yes	55147	29701	0	27403	27403	0
+
+detector	comparison	rows	rows_differ
+cpgcluster	--measures kmer,flank, against 0.4.0	208087	0
+cpgcluster	cut-off 5 with shores, shelves, open sea, clusters and -q, against annotate of 0.4.0	385461	0
+cpgcluster	no option, against 0.4.0	208087	0
+ggf	--measures kmer,flank, against 0.4.0	386903	0
+ggf	cut-off 5 with shores, shelves, open sea, clusters and -q, against annotate of 0.4.0	495585	0
+ggf	no option, against 0.4.0	386903	0
+hmm	--measures kmer,flank, against 0.4.0	87392	0
+hmm	cut-off 5 with shores, shelves, open sea, clusters and -q, against annotate of 0.4.0	260961	0
+hmm	no option, against 0.4.0	87392	0
+takai-jones	--measures kmer,flank, against 0.4.0	28601	0
+takai-jones	cut-off 5 with shores, shelves, open sea, clusters and -q, against annotate of 0.4.0	125730	0
+takai-jones	no option, against 0.4.0	28601	0
+ucsc	--measures kmer,flank, against 0.4.0	55147	0
+ucsc	cut-off 5 with shores, shelves, open sea, clusters and -q, against annotate of 0.4.0	154505	0
+ucsc	no option, against 0.4.0	55147	0
