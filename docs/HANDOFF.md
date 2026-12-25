@@ -466,7 +466,7 @@ cpgisle's own development.
 
    Next; each step needs the user's go:
    - pinned version moved from 0.3.2 to 0.5.0 on 2026-12-25 (approved by
-     the user; branch `analysis/cpgisle-0.5.0`, for review). Rerun:
+     the user; branch `analysis/cpgisle-0.5.0`, merged the same day). Rerun:
      `validation diff probes species refsets refsets_gcfree` (446 jobs,
      52 min) and cpgisle on whole mm39 and danRer11. All 214 cpgisle outputs
      have the same rows as with 0.3.2, `check_defects.sh` gives `same` for
