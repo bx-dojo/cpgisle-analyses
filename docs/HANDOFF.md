@@ -402,16 +402,12 @@ cpgisle's own development.
    cpgisle `takai-jones` inside on hg38 chr21 1.000. Proposed fix, not yet
    asked: write 6 decimals in the audit and rerun only the audit jobs (no
    tool reruns).
-7. **An older EMBOSS `cpgreport` output in `work/diff/`** (found
-   2026-12-20). `raw/emboss.cpgreport.out` of the three chromosomes (hg38
-   chr21, mm39 chr19, danRer11 chr21) and of the 25 probes is the GFF from
-   before `config/runs.yaml` switched to the text report (`-outfeat
-   /dev/null`). Read with today's parser it gives no islands, so do not
-   rerun `normalize` on it: that happened on 2026-12-25 and was undone (the
-   tables in `norm/` are read from the GFF with the format `gff`). Fresh
-   runs give the same islands on all 28 inputs (checked 2026-12-25), so no
-   result changes. No other run has an outdated command. Rerunning these 28
-   jobs, which takes about a minute, needs the user's go.
+7. **An older EMBOSS `cpgreport` output in `work/diff/`: done
+   2026-12-25.** The outputs of three chromosomes (hg38 chr21, mm39 chr19,
+   danRer11 chr21) and of the 25 probes were GFF from before
+   `config/runs.yaml` switched to the text report, which today's parser
+   reads as no islands. All 28 were rerun (approved by the user): same
+   islands, no table changed. No other run had an outdated command.
 8. **Possible defect, not catalogued: Takai–Jones settings of CpGIScan and
    marceelrf/cpg** (seen 2026-12-20 in the probes). CpGIScan defaults and
    marceelrf/cpg `--criteria takai` report a 500-bp island 1699–2199 on
@@ -499,7 +495,7 @@ cpgisle's own development.
      zebrafish).
 
 10. **Review of the analysis code** (2026-12-25, asked by the user; branch
-   `analysis/workflow-checks`). No error that changes a number; the tables
+   `analysis/workflow-checks`, merged the same day). No error that changes a number; the tables
    recomputed from today's scripts are identical to the committed ones.
    Fixed: a run that never started or was killed no longer counts as a
    failure of the tool; a changed pin stops the workflow until it is
