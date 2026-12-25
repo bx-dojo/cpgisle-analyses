@@ -505,12 +505,19 @@ cpgisle's own development.
    from the lock files (the installed ones differ from the locks in a few
    supporting libraries, not in the tools); `cpgifinder_genome.py` leaves
    the other pieces running when one fails.
-11. **cpgisle 0.5.1** (released 2026-12-25) is not pinned yet. It changes
-   reading and writing of files only. Its islands are the same as those of
-   0.5.0 in 25 comparisons (five detectors on hg38 and danRer11, indexed and
-   gzip, and on mm9), and so is the input format table. Not timed. It reads
-   bzip2 and xz files of several parts whole, 0.5.0 only their first part.
-   Recommended: move the pin before the paper names a version.
+11. **cpgisle 0.5.1** (released 2026-12-25) is pinned since the same day
+   (approved by the user; branch `analysis/cpgisle-0.5.1`). It changes
+   reading and writing of files only; for example, it reads bzip2 and xz
+   files of several parts whole, 0.5.0 only their first part. All 220 kept
+   outputs are the same as with 0.5.0 (`scripts/compare_outputs.py`,
+   `results/validation/outputs_0.5.0_0.5.1.tsv`), and so are the results of
+   the target `validation` on hg38, the 20 defect checks and the input
+   format table. Both versions are equally fast (`reports/bench-hg38.md`,
+   "Version checks"). So nothing else was rerun, and the pages name the
+   version their numbers were measured with (`PAGES` in
+   `scripts/site_pages.py`). `data/tools/cpgisle/INSTALLED.txt` was given an
+   older file date, so that the unchanged outputs, those of `bench`
+   included, do not count as outdated.
 
 ## Running things on this machine
 
@@ -536,7 +543,9 @@ cpgisle's own development.
   Until then the workflow stops with that command (since 2026-12-25; before,
   it ran the old binary, or recorded a missing one as a failed tool). Every
   output of the tool then counts as outdated: compare the versions first,
-  and mark what is the same with `--touch`.
+  for cpgisle with `scripts/compare_outputs.py`. If all are the same, give
+  `INSTALLED.txt` an older file date (`touch -d`); if only some are, mark
+  those with `--touch`.
 - **Changing a script**: the scripts are inputs of the rules (function `S` in
   the Snakefile), so a changed script makes its results outdated; look with
   `-n` first. Snakemake compares them by content, so a new date alone does

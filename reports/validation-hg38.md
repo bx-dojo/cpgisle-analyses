@@ -255,10 +255,10 @@ repeated timings are in `reports/bench-hg38.md`.
 
 ## Setup and reproduction
 
-Date: 2026-12-16, rerun 2026-12-25. cpgisle 0.5.0 release binary as pinned
-in `config/tools.yaml` (not built from source). Compared with, as pinned
-there: CpGcluster.pl 2.0, EMBOSS 6.6.0.0, marceelrf/cpg 0.3.1, the UCSC
-CpG island tables; UCSC `bedGraphToBigWig` 502 (bioconda, `envs/ucsc.yaml`)
+Date: 2026-12-16, rerun 2026-12-25. cpgisle 0.5.0 release binary
+(not built from source). Compared with, as pinned in `config/tools.yaml`:
+CpGcluster.pl 2.0, EMBOSS 6.6.0.0, marceelrf/cpg 0.3.1, the UCSC CpG island
+tables; UCSC `bedGraphToBigWig` 502 (bioconda, `envs/ucsc.yaml`)
 as a format check. Machine: Intel Core Ultra 7 255H, 16 logical cores,
 30 GB RAM, Linux 7.0.0.
 
@@ -326,3 +326,10 @@ Rerun on 2026-12-18 with cpgisle 0.3.2 (branch `analysis/cpgisle-0.3.2`):
 every comparison gives the same result as with 0.3.1; only the version
 lines and the single-run timings in `results/validation/` changed. The same
 holds for the rerun on 2026-12-25 with cpgisle 0.5.0 (branch `analysis/cpgisle-0.5.0`).
+
+cpgisle 0.5.1, pinned since the same day: the target `validation` was run
+again on hg38 and every comparison gives the same result. The files in
+`results/validation/` are still those of 0.5.0, because this run used 8
+threads on a busy machine and its timings do not compare. The UCSC format
+output on mm39 and danRer11 is the same too
+(`results/validation/outputs_0.5.0_0.5.1.tsv`).

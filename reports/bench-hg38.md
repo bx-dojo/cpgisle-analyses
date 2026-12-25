@@ -269,6 +269,18 @@ runs on the same core, the medians differ by about 1% or less for four detectors
 (`results/bench/versions_0.3.2_0.5.0_chr1.tsv`, 11 runs each); those of
 `ucsc` differ by 4%, within the range of its runs (0.70–1.39 s).
 
+cpgisle 0.5.1 (2026-12-26): not rerun either. Its output is that of 0.5.0
+(`results/validation/outputs_0.5.0_0.5.1.tsv`), and the two were timed in the
+same way on a quiet machine. On chr1 at 1 thread, all runs on one core
+(`results/bench/versions_0.5.0_0.5.1_chr1.tsv`, 11 runs each), the medians
+differ by less than 1% for four detectors. For `ggf` 0.5.1 was 16% slower, but
+the runs of both versions vary between 1.9 and 3.5 s; repeated with 31 runs
+each (last row), the medians differ by less than 1% (3.49 s and 3.46 s). On
+whole hg38 at 16 threads (`results/bench/versions_0.5.0_0.5.1.tsv`, 7 runs
+each) they differ by at most 2% for four detectors; `hmm` is 7% faster with
+0.5.1, and 6% faster when repeated with 15 runs each (last row), within the
+range of its runs (2.46–3.61 s).
+
 The gzip input is
 faster than in M2 (20.13 s at 1 thread then, cpgisle 0.1.0); the release
 and the machine's software both changed since, so the cause is not

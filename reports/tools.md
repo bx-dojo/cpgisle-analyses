@@ -13,7 +13,7 @@ that reproduces it.
 
 | tool | pinned | license | runs here ¹ |
 |---|---|---|---:|
-| [cpgisle](#cpgisle) | 0.5.0 release binary | MIT | 6 |
+| [cpgisle](#cpgisle) | 0.5.1 release binary | MIT | 6 |
 | [UCSC `cpg_lh`](#ucsc-cpg_lh) | unversioned binary ² | UCSC (kent) terms | 1 |
 | [CpGcluster.pl](#cpgclusterpl) | 2.0, commit `248b42d` | none stated | 1 |
 | [CpGIScan](#cpgiscan) | 1.0 Linux binary | GPL-2.0 | 2 |
@@ -100,7 +100,7 @@ with the expected islands), and the FASTA file on standard input (`-`, or
 
 1. FASTA with several records and any line length; compressed with gzip,
    bgzip, bzip2, xz or zstd; indexed FASTA (`.fai`, `.gzi`); UCSC 2bit;
-   several files per run (user guide of 0.5.0).
+   several files per run (user guide of 0.5.1).
 2. `seqall`.
 3. It reads the file as one sequence: the second island at 6305–6801
    instead of 2000–2496 of its own record.

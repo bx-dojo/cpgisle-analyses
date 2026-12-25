@@ -38,15 +38,15 @@ SECTIONS = [
          ("reports/tools.md", "tools.md", "Tools",
           "each tool, its method and where to find it", None),
          ("reports/validation-hg38.md", "validation-hg38.md", "Validation on hg38",
-          "cpgisle against the UCSC tables and the original tools"),
+          "cpgisle against the UCSC tables and the original tools", "0.5.0"),
          ("reports/diff-chr21.md", "tools-hg38-chr21.md", "Tool differences",
-          "every tool on human chr21 and on synthetic probes"),
+          "every tool on human chr21 and on synthetic probes", "0.5.0"),
          ("reports/species-mm39-danRer11.md", "tools-mouse-zebrafish.md", "Mouse and zebrafish",
-          "the same comparisons on mouse and zebrafish"),
+          "the same comparisons on mouse and zebrafish", "0.5.0"),
          ("reports/bench-hg38.md", "speed-memory.md", "Speed and memory",
           "run time, memory and thread scaling", "0.3.2"),
          ("reports/refsets.md", "reference-sets.md", "Reference sets",
-          "every tool against experimentally non-methylated regions"),
+          "every tool against experimentally non-methylated regions", "0.5.0"),
      ]),
     ("Island quality",
      "Reliable and doubtful islands told apart from the genome sequence alone.", [
@@ -157,9 +157,9 @@ def main():
         index += [f"| [{titles[page]}]({page}) | {blurb} |\n" for _src, page, _menu, blurb, *_ in section]
     index.append(
         f"\n---\n\n> These pages are the reports of [cpgisle-analyses]({REPO}), made at commit "
-        f"[`{short}`]({REPO}/tree/{commit}). The numbers were measured with cpgisle "
-        f"{version} (unless a page names another) and the tool versions each page names; "
-        "every number comes from the workflow and scripts there, and each page gives the "
+        f"[`{short}`]({REPO}/tree/{commit}). The numbers were measured with the "
+        "versions of cpgisle and of the other tools each page names; every number comes "
+        "from the workflow and scripts there, and each page gives the "
         "commands that reproduce it. cpgisle's own documentation is at "
         "<https://bx-dojo.github.io/cpgisle/>.\n")
     (out / "index.md").write_text("".join(index))

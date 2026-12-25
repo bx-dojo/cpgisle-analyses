@@ -315,8 +315,8 @@ Tools left out of this comparison, with the reason.
 
 ## Setup and reproduction
 
-Date: 2026-12-10. Branch `analysis/setup`. Tools as pinned in
-`config/tools.yaml`: cpgisle 0.5.0 (rerun 2026-12-25), UCSC `cpg_lh`
+Date: 2026-12-10. Branch `analysis/setup`. cpgisle 0.5.0 (rerun
+2026-12-25); the other tools as pinned in `config/tools.yaml`: UCSC `cpg_lh`
 SHA-256 `fb68bfca…`, CpGIScan 1.0, marceelrf/cpg 0.3.1, EMBOSS 6.6.0.0,
 CpGcluster.pl 2.0; added 2026-12-12 and kept 2026-12-13: CpGProD (2001
 Linux binary) and CPGIFinder (commit `8ea67de`). Machine: Intel Core Ultra 7
@@ -349,4 +349,6 @@ Kept in this report for the record; the website leaves this section out.
 First run with cpgisle 0.3.1 (2026-12-10 to 2026-12-17). The rerun with
 cpgisle 0.3.2 on 2026-12-18 (branch `analysis/cpgisle-0.3.2`) left every
 table of this report unchanged, and so did the rerun with cpgisle 0.5.0 on
-2026-12-25 (branch `analysis/cpgisle-0.5.0`).
+2026-12-25 (branch `analysis/cpgisle-0.5.0`). cpgisle 0.5.1, pinned since the
+same day, gives the same islands in every run
+(`results/validation/outputs_0.5.0_0.5.1.tsv`), so nothing was rerun.
