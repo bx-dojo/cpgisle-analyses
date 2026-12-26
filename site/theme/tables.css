@@ -1,0 +1,6 @@
+/* The results tables have up to 12 columns: more room and tighter cells, so
+   that they fit the page on a desktop screen (mdBook's default is 750px). */
+:root { --content-max-width: 960px; }
+.content table { font-size: 0.88em; }
+.content table td, .content table thead th { padding: 4px 9px; }
+.content table td code { white-space: nowrap; }

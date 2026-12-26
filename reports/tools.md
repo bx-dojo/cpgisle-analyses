@@ -3,6 +3,16 @@
 What each tool in these comparisons is, the method it implements, how it
 is run here and where to find it.
 
+In short:
+- Eight tools are compared, in 22 runs. cpgisle is the only one with all five
+  published methods; each other tool has one or two.
+- All of them read plain FASTA. Only cpgisle also reads compressed FASTA and
+  UCSC 2bit, the forms in which UCSC distributes genomes.
+- Nine more tools were considered and left out, each with
+  [the reason](#checked-not-compared).
+
+## The tools
+
 Every tool is run on the same input files with its documented defaults and,
 where those differ from the published method, also with thresholds matched
 to cpgisle's; both are reported. The behaviour of the other tools was
@@ -11,9 +21,9 @@ Where a tool's output departs from its own documentation or from the
 published method, the entry in `docs/DEFECTS.md` gives a minimal input
 that reproduces it.
 
-| tool | pinned | license | runs here ¹ |
+| tool | version | license | runs here ¹ |
 |---|---|---|---:|
-| [cpgisle](#cpgisle) | 0.5.0 release binary | MIT | 6 |
+| [cpgisle](#cpgisle) | 0.5.1 release binary | MIT | 6 |
 | [UCSC `cpg_lh`](#ucsc-cpg_lh) | unversioned binary ² | UCSC (kent) terms | 1 |
 | [CpGcluster.pl](#cpgclusterpl) | 2.0, commit `248b42d` | none stated | 1 |
 | [CpGIScan](#cpgiscan) | 1.0 Linux binary | GPL-2.0 | 2 |
@@ -31,7 +41,7 @@ that reproduces it.
    `emboss.cpgplot`, `emboss.cpgplot_w200`, `emboss.cpgreport`,
    `emboss.newcpgseek`; `cpgprod`; CPGIFinder `cpgifinder`,
    `cpgifinder_split`.
-2. SHA-256 pinned.
+2. Without a version number, so identified by its SHA-256 checksum.
 
 ## Methods supported by each tool
 
@@ -61,131 +71,9 @@ tool's own that none of the papers describes.
 5. `--criteria gardiner`.
 6. Over a moving window.
 7. A running-sum score, without composition criteria.
-8. GC above 0.5 and o/e above 0.6 in 500-nt windows; islands longer than
+8. GC above 0.5 and obs/exp above 0.6 in 500-nt windows; islands longer than
    500 nt.
 9. With its own parameters.
-
-In short: cpgisle is the only tool with all five methods; each other tool
-has one or two.
-
-## Input and output formats
-
-What each tool reads and writes. Each tool first ran on two small test
-sequences (the synthetic probes `p01_single` and `p06_len500`), one plain
-uppercase FASTA file each; its islands there are the expected result. The
-same sequences were then given to it in other forms, and "yes" below
-means it still reported the expected islands. For EMBOSS, `newcpgreport`
-was tested; its four programs read sequences in the same way.
-
-Tested on 2026-12-19 with the pinned versions; code
-`scripts/format_probe.py`, result `results/formats/inputs.tsv`.
-
-### Input files
-
-The same two records in one FASTA file, that file compressed with gzip,
-the records as a UCSC 2bit file (written by the script; cpgisle reads it
-with the expected islands), and the FASTA file on standard input (`-`, or
-`stdin` for EMBOSS, its documented name).
-
-| tool | multi-record FASTA | gzip FASTA | UCSC 2bit | standard input | inputs it documents |
-|---|---|---|---|---|---|
-| [cpgisle](#cpgisle) | yes | yes | yes | yes | FASTA, compressed, indexed; 2bit ¹ |
-| [UCSC `cpg_lh`](#ucsc-cpg_lh) | yes | no: segmentation fault | no: segmentation fault | no: prints its usage | "fasta sequence" |
-| [CpGIScan](#cpgiscan) | yes | no: exit 0, no islands | no: exit 0, no islands | no: exit 0, no output | "FASTA or multi-FASTA format" |
-| [marceelrf/cpg](#marceelrfcpg) | yes | no: error | no: error | no: error | "Input FASTA file" |
-| [EMBOSS](#emboss) | yes | no: error | no: error | yes | the formats EMBOSS reads ² |
-| [CpGcluster.pl](#cpgclusterpl) | no: one sequence ³ | no: no output | no: no output | not applicable ⁴ | a directory of FASTA files ⁵ |
-| [CPGIFinder](#cpgifinder) | no: exit 0, no islands ⁶ | no: exit 0, no islands | no: exit 0, no islands | no: error | "one or more FASTA files" |
-| [CpGProD](#cpgprod) | yes | no: exit 0, no islands | no: exit 0, no islands | no: exit 0, no output | FASTA, masked ⁷ |
-
-1. FASTA with several records and any line length; compressed with gzip,
-   bgzip, bzip2, xz or zstd; indexed FASTA (`.fai`, `.gzi`); UCSC 2bit;
-   several files per run (user guide of 0.5.0).
-2. `seqall`.
-3. It reads the file as one sequence: the second island at 6305–6801
-   instead of 2000–2496 of its own record.
-4. It takes a directory.
-5. "Directory containing sequence files in FASTA format".
-6. `cpgifinder-multi-record`.
-7. Masked by RepeatMasker. It cannot open files of 2 GiB or more
-   (`cpgprod-2gib`).
-
-### Letters in the sequence
-
-The first probe (one record, island at 1996–2296) in lowercase, with
-bases 501–510 replaced by N, and with the same bases replaced by the IUPAC
-codes `RYKMSWBDHV`, each compared with the unchanged probe. This tests
-whether a tool reads the letters, not how it treats N inside an island
-(the synthetic probes `p08_nrun*` do that, `reports/diff-chr21.md`).
-
-| tool | lowercase | N | other IUPAC codes |
-|---|---|---|---|
-| [cpgisle](#cpgisle) | yes | yes | yes ¹ |
-| [UCSC `cpg_lh`](#ucsc-cpg_lh) | yes | yes | no: island moved ² |
-| [CpGIScan](#cpgiscan) | yes | yes | yes |
-| [marceelrf/cpg](#marceelrfcpg) | yes | yes | yes |
-| [EMBOSS](#emboss) | yes | yes | yes |
-| [CpGcluster.pl](#cpgclusterpl) | yes | yes | yes |
-| [CPGIFinder](#cpgifinder) | no: `KeyError: 't'` | no: `KeyError: 'N'` ³ | no: `KeyError: 'R'` |
-| [CpGProD](#cpgprod) | yes | yes | yes |
-
-1. Documented: every letter other than A, C, G and T is N.
-2. Each code is dropped with a warning, so the island moved 10 bp
-   (`ucsc-iupac-shift`).
-3. `cpgifinder-n-lowercase`.
-
-Every tool reads an uncompressed FASTA file with one record of uppercase
-A, C, G and T; CPGIFinder reads nothing else (several such files per run
-work). Only cpgisle reads compressed FASTA or 2bit, the forms in which UCSC
-distributes genomes (`hg38.fa.gz`, `hg38.2bit`; Ensembl's are gzip FASTA);
-the other tools need the genome decompressed first. Three tools
-(CpGIScan, CPGIFinder, CpGProD) exit with status 0 on input they cannot
-read, so a pipeline sees no error. For the comparisons every tool gets the
-same uncompressed, uppercased FASTA (the assemblies used contain no other
-IUPAC codes); CpGcluster.pl gets one file per record and CPGIFinder one
-file per N-free piece (see their sections).
-
-In short: only cpgisle reads compressed FASTA and 2bit, and only cpgisle
-and EMBOSS read standard input.
-
-### Output files
-
-| tool | output formats | coordinates | values per island |
-|---|---|---|---|
-| [cpgisle](#cpgisle) | BED, UCSC table, TSV, GFF3, JSON, NDJSON ¹ | 0-based half-open ² | length, counts, GC, o/e, score ³ |
-| [UCSC `cpg_lh`](#ucsc-cpg_lh) | one tab-separated layout ⁴ | 1-based inclusive | CpG count, GC %, o/e |
-| [CpGIScan](#cpgiscan) | GFF (`-G`), "fields output" (`-F`) | 1-based inclusive | length, GC %, o/e, CpG count |
-| [marceelrf/cpg](#marceelrfcpg) | table (default), TSV, JSON, BED | 0-based half-open | length, CpG count, GC %, o/e |
-| [EMBOSS](#emboss) | feature tables, reports ⁵ | 1-based inclusive | length, C+G, GC %, o/e ⁶ |
-| [CpGcluster.pl](#cpgclusterpl) | one table per input file ⁷ | 1-based inclusive | length, CpGs, o/e, GC, p-value ⁸ |
-| [CPGIFinder](#cpgifinder) | tab-separated, standard output ⁹ | 1-based inclusive | none |
-| [CpGProD](#cpgprod) | tab-separated `.CpG` file ¹⁰ | 1-based inclusive | length, GC, o/e, skews, promoter ¹¹ |
-
-1. BED6 by default (`--bed-extra` adds the values), the UCSC
-   `cpgIslandExt` table layout, TSV with a provenance line, GFF3, JSON and
-   NDJSON; the same formats for every algorithm and for shores, shelves and
-   open sea; bgzip-compressed when the name ends in `.gz`.
-2. GFF3: 1-based inclusive.
-3. Length, CpG, C, G, N, GC, CpG fraction, o/e, and the score or p-value.
-4. Without header; its usage message gives an `awk` command to convert it
-   to the UCSC table.
-5. `newcpgreport`: EMBL feature table; `cpgplot`: report, feature file
-   (`-outfeat`) and plot; `cpgreport`, `newcpgseek`: text reports.
-6. `newcpgreport`, without the island's first base (`emboss-first-base`).
-7. `<file>_p50_CpGcluster.txt`, without the record name.
-8. Length, CpG count, o/e, GC %, CpG density and p-value.
-9. `#SequenceID Start End`.
-10. Its prompts also offer HTML.
-11. Length (A, C, G and T only), GC fraction, o/e, AT and GC skew,
-    promoter probability and strand.
-
-To compare them, `scripts/normalize_output.py` reads 11 layouts of the
-other tools (EMBOSS alone has four) into one table with 0-based half-open
-coordinates; the audit checks each convention by recomputing every island
-from the sequence (`reports/diff-chr21.md`).
-
-In short: cpgisle writes the same formats for every method; each other
-tool has its own layout.
 
 ## The methods
 
@@ -195,7 +83,7 @@ The published methods the tools implement.
 
 A CpG island defined by its base composition: at least 200 bp with GC
 content of at least 50% and an observed to expected CpG ratio above 0.6,
-where o/e = CpG·L/(C·G). *J Mol Biol* 196:261–282,
+where obs/exp = CpG·L/(C·G). *J Mol Biol* 196:261–282,
 <https://doi.org/10.1016/0022-2836(87)90689-9>.
 
 ### Takai and Jones (2002)
@@ -253,9 +141,9 @@ subject of these comparisons: each of its methods is compared with the
 original tool for that method, where one exists, and with the published
 description. `ggf` joins the qualifying windows; with `--reevaluate`
 (run `cpgisle.ggf_reevaluate`) the ends of each joined region are then
-trimmed until the whole region passes the criteria. The exploratory runs of `reports/refsets.md` also use
-`ggf` and `takai-jones` without their GC criterion
-(`config/runs_exploratory.yaml`).
+trimmed until the whole region passes the criteria. The exploratory runs of
+the [Reference sets](refsets.md) page also use `ggf` and `takai-jones`
+without their GC criterion (`config/runs_exploratory.yaml`).
 
 - Source: <https://github.com/bx-dojo/cpgisle>
 - Documentation: <https://bx-dojo.github.io/cpgisle/>; the specification
@@ -291,7 +179,7 @@ points the paper leaves open where the script and cpgisle differ,
 ## CpGIScan
 
 A multithreaded sliding-window tool with lower limits on length, GC
-content and o/e. Its defaults are the Takai–Jones values (500 bp, 55%,
+content and obs/exp. Its defaults are the Takai–Jones values (500 bp, 55%,
 0.65); it is also run with the Gardiner-Garden and Frommer values (200 bp,
 50%, 0.6). Its README cites Jian et al., *Current Bioinformatics* (2016).
 The precompiled 1.0 binary from the repository is used. Related entries:
@@ -314,7 +202,7 @@ Related entries: `marceelrf-runningsum`, `marceelrf-extension`.
 
 The European Molecular Biology Open Software Suite has four programs for
 CpG islands, installed from bioconda (`envs/emboss.yaml`).
-`newcpgreport` and `cpgplot` compute GC content and o/e over a moving
+`newcpgreport` and `cpgplot` compute GC content and obs/exp over a moving
 window (100 bp by default) and report regions of at least 200 bp where
 both stay above 50% and 0.6; they are run with their defaults and with a
 200-bp window. `cpgreport` and `newcpgseek` score every position with a
@@ -336,7 +224,7 @@ smaller ones around primary exons". Related entries: `emboss-first-base`,
 A predictor of CpG islands associated with promoters (Ponger and
 Mouchiroud, *Bioinformatics* 18:631–633, 2002,
 <https://doi.org/10.1093/bioinformatics/18.4.631>). Its page documents
-500-nt windows with moving-average GC above 0.5 and o/e above 0.6, islands
+500-nt windows with moving-average GC above 0.5 and obs/exp above 0.6, islands
 longer than 500 nt, and islands less than 200 nt apart joined. The 32-bit
 Linux binary of 2001 from the authors' FTP site is used; it runs on this
 machine with the 32-bit C library. Its documented input is
@@ -356,14 +244,137 @@ is run on the input split at N runs (`cpgifinder_split`,
 (`scripts/cpgifinder_genome.py`). It reads only uncompressed FASTA with
 one record of uppercase A, C, G and T per file ([Input and output
 formats](#input-and-output-formats)), so it runs on a genome only with
-the input prepared this way; its script is not changed, which keeps it
-within rule 2 of [Checked, not compared](#checked-not-compared) (kept,
-user decision of 2026-12-19). Its model differs from cpgisle `hmm`,
-so this compares two HMM detectors rather than testing fidelity to one
-method. Related entries: `cpgifinder-n-lowercase`,
+the input prepared this way. Its script is not changed, as rule 2 of
+[Checked, not compared](#checked-not-compared) requires. Its model differs
+from cpgisle `hmm`, so this compares two HMM detectors rather than testing
+fidelity to one method. Related entries: `cpgifinder-n-lowercase`,
 `cpgifinder-multi-record`.
 
 - Source: <https://github.com/Jearce/CPGIFinder>
+
+## Input and output formats
+
+What each tool reads and writes. Each tool first ran on two small test
+sequences (the synthetic probes `p01_single` and `p06_len500`), one plain
+uppercase FASTA file each; its islands there are the expected result. The
+same sequences were then given to it in other forms, and "yes" below
+means it still reported the expected islands. For EMBOSS, `newcpgreport`
+was tested; its four programs read sequences in the same way.
+
+Tested on 2026-12-19; code
+`scripts/format_probe.py`, result `results/formats/inputs.tsv`.
+
+### Input files
+
+The same two records in one FASTA file, that file compressed with gzip,
+the records as a UCSC 2bit file (written by the script; cpgisle reads it
+with the expected islands), and the FASTA file on standard input (`-`, or
+`stdin` for EMBOSS, its documented name).
+
+| tool | multi-record FASTA | gzip FASTA | UCSC 2bit | standard input | inputs it documents |
+|---|---|---|---|---|---|
+| [cpgisle](#cpgisle) | yes | yes | yes | yes | FASTA, compressed, indexed; 2bit ¹ |
+| [UCSC `cpg_lh`](#ucsc-cpg_lh) | yes | no: segmentation fault | no: segmentation fault | no: prints its usage | "fasta sequence" |
+| [CpGIScan](#cpgiscan) | yes | no: exit 0, no islands | no: exit 0, no islands | no: exit 0, no output | "FASTA or multi-FASTA format" |
+| [marceelrf/cpg](#marceelrfcpg) | yes | no: error | no: error | no: error | "Input FASTA file" |
+| [EMBOSS](#emboss) | yes | no: error | no: error | yes | the formats EMBOSS reads ² |
+| [CpGcluster.pl](#cpgclusterpl) | no: one sequence ³ | no: no output | no: no output | not applicable ⁴ | a directory of FASTA files ⁵ |
+| [CPGIFinder](#cpgifinder) | no: exit 0, no islands ⁶ | no: exit 0, no islands | no: exit 0, no islands | no: error | "one or more FASTA files" |
+| [CpGProD](#cpgprod) | yes | no: exit 0, no islands | no: exit 0, no islands | no: exit 0, no output | FASTA, masked ⁷ |
+
+1. FASTA with several records and any line length; compressed with gzip,
+   bgzip, bzip2, xz or zstd; indexed FASTA (`.fai`, `.gzi`); UCSC 2bit;
+   several files per run (user guide of 0.5.1).
+2. `seqall`.
+3. It reads the file as one sequence: the second island at 6305–6801
+   instead of 2000–2496 of its own record.
+4. It takes a directory.
+5. "Directory containing sequence files in FASTA format".
+6. `cpgifinder-multi-record`.
+7. Masked by RepeatMasker. It cannot open files of 2 GiB or more
+   (`cpgprod-2gib`).
+
+### Letters in the sequence
+
+The first probe (one record, island at 1996–2296) in lowercase, with
+bases 501–510 replaced by N, and with the same bases replaced by the IUPAC
+codes `RYKMSWBDHV`, each compared with the unchanged probe. This tests
+whether a tool reads the letters, not how it treats N inside an island
+(the N run test on the [Tool differences](diff-chr21.md#synthetic-probes)
+page does that).
+
+| tool | lowercase | N | other IUPAC codes |
+|---|---|---|---|
+| [cpgisle](#cpgisle) | yes | yes | yes ¹ |
+| [UCSC `cpg_lh`](#ucsc-cpg_lh) | yes | yes | no: island moved ² |
+| [CpGIScan](#cpgiscan) | yes | yes | yes |
+| [marceelrf/cpg](#marceelrfcpg) | yes | yes | yes |
+| [EMBOSS](#emboss) | yes | yes | yes |
+| [CpGcluster.pl](#cpgclusterpl) | yes | yes | yes |
+| [CPGIFinder](#cpgifinder) | no: `KeyError: 't'` | no: `KeyError: 'N'` ³ | no: `KeyError: 'R'` |
+| [CpGProD](#cpgprod) | yes | yes | yes |
+
+1. Documented: every letter other than A, C, G and T is N.
+2. Each code is dropped with a warning, so the island moved 10 bp
+   (`ucsc-iupac-shift`).
+3. `cpgifinder-n-lowercase`.
+
+Findings:
+- **Plain FASTA**: every tool reads an uncompressed file with one record of
+  uppercase A, C, G and T. CPGIFinder reads nothing else (several such files
+  per run work).
+- **Compressed files**: only cpgisle reads them. UCSC distributes genomes as
+  `hg38.fa.gz` and `hg38.2bit`, Ensembl as gzip FASTA; for the other tools
+  they have to be decompressed first.
+- **Silent failures**: CpGIScan, CPGIFinder and CpGProD exit with status 0 on
+  input they cannot read, so a pipeline sees no error.
+
+For the comparisons every tool gets the same uncompressed, uppercased FASTA
+(the assemblies used contain no other IUPAC codes). CpGcluster.pl gets one
+file per record and CPGIFinder one file per N-free piece (see
+[CpGcluster.pl](#cpgclusterpl) and [CPGIFinder](#cpgifinder)).
+
+In short: only cpgisle reads compressed FASTA and 2bit, and only cpgisle
+and EMBOSS read standard input.
+
+### Output files
+
+| tool | output formats | coordinates | values per island |
+|---|---|---|---|
+| [cpgisle](#cpgisle) | BED, UCSC table, TSV, GFF3, JSON, NDJSON ¹ | 0-based half-open ² | length, counts, GC, obs/exp, score ³ |
+| [UCSC `cpg_lh`](#ucsc-cpg_lh) | one tab-separated layout ⁴ | 1-based inclusive | CpG count, GC %, obs/exp |
+| [CpGIScan](#cpgiscan) | GFF (`-G`), "fields output" (`-F`) | 1-based inclusive | length, GC %, obs/exp, CpG count |
+| [marceelrf/cpg](#marceelrfcpg) | table (default), TSV, JSON, BED | 0-based half-open | length, CpG count, GC %, obs/exp |
+| [EMBOSS](#emboss) | feature tables, reports ⁵ | 1-based inclusive | length, C+G, GC %, obs/exp ⁶ |
+| [CpGcluster.pl](#cpgclusterpl) | one table per input file ⁷ | 1-based inclusive | length, CpGs, obs/exp, GC, p-value ⁸ |
+| [CPGIFinder](#cpgifinder) | tab-separated, standard output ⁹ | 1-based inclusive | none |
+| [CpGProD](#cpgprod) | tab-separated `.CpG` file ¹⁰ | 1-based inclusive | length, GC, obs/exp, skews, promoter ¹¹ |
+
+1. BED6 by default (`--bed-extra` adds the values), the UCSC
+   `cpgIslandExt` table layout, TSV with a provenance line, GFF3, JSON and
+   NDJSON; the same formats for every algorithm and for shores, shelves and
+   open sea; bgzip-compressed when the name ends in `.gz`.
+2. GFF3: 1-based inclusive.
+3. Length, CpG, C, G, N, GC, CpG fraction, obs/exp, and the score or p-value.
+4. Without header; its usage message gives an `awk` command to convert it
+   to the UCSC table.
+5. `newcpgreport`: EMBL feature table; `cpgplot`: report, feature file
+   (`-outfeat`) and plot; `cpgreport`, `newcpgseek`: text reports.
+6. `newcpgreport`, without the island's first base (`emboss-first-base`).
+7. `<file>_p50_CpGcluster.txt`, without the record name.
+8. Length, CpG count, obs/exp, GC %, CpG density and p-value.
+9. `#SequenceID Start End`.
+10. Its prompts also offer HTML.
+11. Length (A, C, G and T only), GC fraction, obs/exp, AT and GC skew,
+    promoter probability and strand.
+
+To compare them, `scripts/normalize_output.py` reads 11 layouts of the
+other tools (EMBOSS alone has four) into one table with 0-based half-open
+coordinates; the audit checks each convention by recomputing every island
+from the sequence ([Tool differences](diff-chr21.md#method-of-the-audit)).
+
+In short: cpgisle writes the same formats for every method; each other
+tool has its own layout.
 
 ## Checked, not compared
 
@@ -384,16 +395,14 @@ on 2026-12-10, is in `docs/TOOLS.md`.
    makeCGI.
 3. **It is a program, not a web form.** A web form cannot be pinned to a
    version, run on the same machine as the other tools, given whole
-   genomes, or timed (decision of 2026-12-10: installable tools first).
+   genomes, or timed.
 4. **It detects islands itself**, and is not covered by a tool already
    compared: precomputed island sets, wrappers of another tool, and
    generalizations of a method that is compared through its authors' own
    program are left out.
 
-Until 2026-12-19 tools available only from the Internet Archive were left
-out; since then they meet rule 1. makeCGI was then tried on hg38 chr21 and
-the synthetic probes and not included (rule 2; user decision,
-2026-12-19).
+makeCGI, which only the Internet Archive still has, was tried on hg38 chr21
+and the synthetic probes, and does not meet rule 2.
 
 | tool | method | why not compared |
 |---|---|---|
@@ -448,7 +457,7 @@ small dataset"; CpGProD is compared through its standalone binary.
 
 - Snakemake 9.27.2, the workflow (`workflow/Snakefile`):
   <https://snakemake.github.io/>
-- hyperfine 2.0.0, the timings of `reports/bench-hg38.md`:
+- hyperfine 2.0.0, the timings of the [Speed and memory](bench-hg38.md) page:
   <https://github.com/sharkdp/hyperfine>
 - bedtools 2.31.1, interval operations: <https://bedtools.readthedocs.io/>
 - samtools 1.22.1, FASTA indexes: <https://www.htslib.org/>

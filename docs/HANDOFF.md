@@ -505,12 +505,38 @@ cpgisle's own development.
    from the lock files (the installed ones differ from the locks in a few
    supporting libraries, not in the tools); `cpgifinder_genome.py` leaves
    the other pieces running when one fails.
-11. **cpgisle 0.5.1** (released 2026-12-25) is not pinned yet. It changes
-   reading and writing of files only. Its islands are the same as those of
-   0.5.0 in 25 comparisons (five detectors on hg38 and danRer11, indexed and
-   gzip, and on mm9), and so is the input format table. Not timed. It reads
-   bzip2 and xz files of several parts whole, 0.5.0 only their first part.
-   Recommended: move the pin before the paper names a version.
+11. **cpgisle 0.5.1** (released 2026-12-25) is pinned since the same day
+   (approved by the user; branch `analysis/cpgisle-0.5.1`, merged 2026-12-26). It changes
+   reading and writing of files only; for example, it reads bzip2 and xz
+   files of several parts whole, 0.5.0 only their first part. All 220 kept
+   outputs are the same as with 0.5.0 (`scripts/compare_outputs.py`,
+   `results/validation/outputs_0.5.0_0.5.1.tsv`), and so are the results of
+   the target `validation` on hg38, the 20 defect checks and the input
+   format table. Both versions are equally fast (`reports/bench-hg38.md`,
+   "Version checks"). So nothing else was rerun, and the pages name the
+   version their numbers were measured with (`PAGES` in
+   `scripts/site_pages.py`). `data/tools/cpgisle/INSTALLED.txt` was given an
+   older file date, so that the unchanged outputs, those of `bench`
+   included, do not count as outdated.
+12. **Website pages refined** (2026-12-26, branch `analysis/site-refine`,
+   made from `analysis/cpgisle-0.5.1`, merged the same day). No measured number changed. For new
+   pages and edits:
+   - every page, the index included, starts with one sentence and an
+     "In short:" list of its main results (the text of the index is `INTRO` in
+     `scripts/site_pages.py`: keep it in line with the reports);
+   - decisions, approvals, dates of reruns and single-run timings do not
+     belong on the pages: they go in this file or in the section "Notes on the
+     runs" of the report, which the website leaves out like "Version checks";
+   - a report links to another one with a Markdown link and the name of the
+     page (`[Tool differences](diff-chr21.md#synthetic-probes)`), which works
+     on GitHub and on the website; names of entries in `docs/DEFECTS.md` in
+     backticks become links on the website;
+   - obs/exp, not o/e or O/E; digit groups with a space, not a comma;
+     positions without digit groups;
+   - `site/theme/tables.css` gives the pages 960 px and the tables tighter
+     cells, so that every table fits a window of 1300 px without scrolling.
+   On the Tools page the input and output formats now follow the sections of
+   the tools.
 
 ## Running things on this machine
 
@@ -536,7 +562,9 @@ cpgisle's own development.
   Until then the workflow stops with that command (since 2026-12-25; before,
   it ran the old binary, or recorded a missing one as a failed tool). Every
   output of the tool then counts as outdated: compare the versions first,
-  and mark what is the same with `--touch`.
+  for cpgisle with `scripts/compare_outputs.py`. If all are the same, give
+  `INSTALLED.txt` an older file date (`touch -d`); if only some are, mark
+  those with `--touch`.
 - **Changing a script**: the scripts are inputs of the rules (function `S` in
   the Snakefile), so a changed script makes its results outdated; look with
   `-n` first. Snakemake compares them by content, so a new date alone does

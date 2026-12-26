@@ -1,0 +1,15 @@
+inputs	kept_version	new_version	outputs	rows	differing
+danRer11_chr21	0.5.0	0.5.1	6	32074	0
+danRer11_genome	0.5.0	0.5.1	5	728786	0
+danRer7_genome	0.5.0	0.5.1	8	2525207	0
+hg19_genome	0.5.0	0.5.1	8	2199080	0
+hg38_chr21	0.5.0	0.5.1	6	17044	0
+hg38_genome	0.5.0	0.5.1	6	1113763	0
+mm39_chr19	0.5.0	0.5.1	6	14947	0
+mm39_genome	0.5.0	0.5.1	5	378930	0
+mm9_genome	0.5.0	0.5.1	8	1313967	0
+multi_test	0.5.0	0.5.1	6	18	0
+probes	0.5.0	0.5.1	150	155	0
+danRer11 validation	-	0.5.1	2	67144	0
+hg38 validation	-	0.5.1	2	85623	0
+mm39 validation	-	0.5.1	2	39758	0

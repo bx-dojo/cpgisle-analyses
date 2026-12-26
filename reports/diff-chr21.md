@@ -1,7 +1,18 @@
-# Differences among the installable tools: hg38 chr21 and synthetic probes
+# Differences among the tools: hg38 chr21 and synthetic probes
 
-Every installable tool on human chromosome 21 and on 25 small synthetic
-sequences, with each island checked against the criteria its tool states.
+Every tool on human chromosome 21 and on 25 small synthetic sequences, with
+each island checked against the criteria its tool states.
+
+In short:
+- cpgisle `ucsc` and `cpgcluster` report the same islands as the original
+  tools, `cpg_lh` and CpGcluster.pl.
+- Tools with the same thresholds report quite different islands: 2 022 to
+  6 907 on chr21 with those of Gardiner-Garden and Frommer (GGF), 365 to 729
+  with those of Takai and Jones.
+- cpgisle `ggf` is the only run that calls all of the sequence that meets the
+  GGF criteria and nothing else.
+- Most differences come from where a tool puts the ends of an island, and
+  from its treatment of thresholds, gaps, N runs and sequence edges.
 
 ## Method of the audit
 
@@ -11,7 +22,7 @@ of all tools, so each tool is judged by its own stated criteria.
 The tools write their islands in different layouts and coordinate
 conventions; all are first converted to one table with 0-based half-open
 coordinates. For each island the audit then counts its length L and its
-C, G and CpG, and computes GC = (C+G)/L and O/E = CpG·L/(C·G)
+C, G and CpG, and computes GC = (C+G)/L and obs/exp = CpG·L/(C·G)
 (Gardiner-Garden & Frommer). The measures, named as the columns of the
 table below and in the same order:
 
@@ -27,10 +38,10 @@ table below and in the same order:
 
 1. Exact comparisons (fractions, not rounded decimals).
 2. The GGF region is the union of every 200-bp window (step 1) that
-   passes the GGF criteria (GC ≥ 50%, O/E > 0.6). The full table also
-   has the region of the Takai–Jones thresholds (GC ≥ 55%, O/E ≥ 0.65).
+   passes the GGF criteria (GC ≥ 50%, obs/exp > 0.6). The full table also
+   has the region of the Takai–Jones thresholds (GC ≥ 55%, obs/exp ≥ 0.65).
 3. Compared with GC recomputed for the interval the tool reports,
-   allowing for rounding or truncation to the printed digits. O/E, CpG
+   allowing for rounding or truncation to the printed digits. obs/exp, CpG
    count and length are checked in the same way (full table).
 
 Two runs are compared by their bp Jaccard index: the bases both call,
@@ -41,31 +52,30 @@ Code: `scripts/normalize_output.py` (conversion) and
 
 ## Every tool on human chr21
 
-hg38 chromosome 21 (46.7 Mb). The main rows, with the measures of the
-audit above, grouped by method as in `reports/tools.md`; a tool is
-listed once per setting it was run with (its defaults, or thresholds
-matched to the published method). Full table,
-with every tool and setting and the Jaccard index of every
-pair: `results/diff/hg38_chr21/summary.md`.
+hg38 chromosome 21 (46.7 Mb), with the measures of the audit above. The rows
+are grouped by [method](tools.md#the-methods). A tool is listed once per
+setting it was run with: its defaults, or thresholds matched to the published
+method. Every tool and setting, and the Jaccard index of every pair:
+`results/diff/hg38_chr21/summary.md`.
 
 | method | tool | setting | islands | bp | ends CG | fail whole | covered | inside | GC wrong |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| GGF | cpgisle | `ggf` | 5 886 | 2 358 467 | 0.027 | 3 457 | 1.000 | 1.000 | 0/5886 |
-|  | CpGIScan | 200/50/0.6 | 6 847 | 1 816 706 | 0.041 | 0 | 0.765 | 0.993 | 0/6847 |
-|  | marceelrf/cpg | `gardiner` | 6 907 | 2 524 693 | 0.073 | 0 | 0.851 | 0.795 | 0/6907 |
-|  | EMBOSS | newcpgreport, window 200 | 2 022 | 823 073 | 0.044 | 151 | 0.348 | 0.996 | 1083/2022 |
-| Takai–Jones | cpgisle | `takai-jones` | 365 | 447 869 | 0.011 | 0 | 0.190 | 1.000 | 0/365 |
-|  | CpGIScan | 500/55/0.65 (defaults) | 687 | 566 767 | 0.060 | 0 | 0.220 | 0.914 | 0/687 |
-|  | marceelrf/cpg | `--criteria takai` | 729 | 891 684 | 0.089 | 0 | 0.267 | 0.707 | 0/729 |
-| UCSC running score | cpgisle | `ucsc` | 754 | 582 323 | 1.000 | 0 | 0.233 | 0.944 | 0/754 |
-|  | UCSC `cpg_lh` |  | 754 | 582 323 | 1.000 | 0 | 0.233 | 0.944 | 0/754 |
-| CpGcluster | cpgisle | `cpgcluster` | 3 056 | 737 409 | 1.000 | 0 | 0.292 | 0.933 | 0/3056 |
-|  | CpGcluster.pl |  | 3 056 | 737 409 | 1.000 | 0 | 0.292 | 0.933 | 0/3056 |
-| HMM | cpgisle | `hmm` | 1 687 | 1 345 814 | 0.212 | 0 | 0.295 | 0.517 | 0/1687 |
+| GGF | cpgisle | `ggf` | 5 886 | 2 358 467 | 0.027 | 3 457 | 1.000 | 1.000 | 0 |
+|  | CpGIScan | 200/50/0.6 | 6 847 | 1 816 706 | 0.041 | 0 | 0.765 | 0.993 | 0 |
+|  | marceelrf/cpg | `gardiner` | 6 907 | 2 524 693 | 0.073 | 0 | 0.851 | 0.795 | 0 |
+|  | EMBOSS | newcpgreport, window 200 | 2 022 | 823 073 | 0.044 | 151 | 0.348 | 0.996 | 1 083 |
+| Takai–Jones | cpgisle | `takai-jones` | 365 | 447 869 | 0.011 | 0 | 0.190 | 1.000 | 0 |
+|  | CpGIScan | 500/55/0.65 (defaults) | 687 | 566 767 | 0.060 | 0 | 0.220 | 0.914 | 0 |
+|  | marceelrf/cpg | `--criteria takai` | 729 | 891 684 | 0.089 | 0 | 0.267 | 0.707 | 0 |
+| UCSC running score | cpgisle | `ucsc` | 754 | 582 323 | 1.000 | 0 | 0.233 | 0.944 | 0 |
+|  | UCSC `cpg_lh` |  | 754 | 582 323 | 1.000 | 0 | 0.233 | 0.944 | 0 |
+| CpGcluster | cpgisle | `cpgcluster` | 3 056 | 737 409 | 1.000 | 0 | 0.292 | 0.933 | 0 |
+|  | CpGcluster.pl |  | 3 056 | 737 409 | 1.000 | 0 | 0.292 | 0.933 | 0 |
+| HMM | cpgisle | `hmm` | 1 687 | 1 345 814 | 0.212 | 0 | 0.295 | 0.517 | 0 |
 |  | CPGIFinder | defaults | failed ³ | | | | | | |
 |  | CPGIFinder | input split at N runs | 1 444 | 935 386 | 0.519 | 0 | 0.264 | 0.665 | n/a |
-| own method | marceelrf/cpg | running sum ¹ | 1 177 | 881 372 | 0.000 | 0 | 0.260 | 0.695 | 0/1177 |
-|  | CpGProD |  | 1 256 | 1 362 303 | 0.029 | 793 | 0.458 | 0.793 | 0/1256 ² |
+| own method | marceelrf/cpg | running sum ¹ | 1 177 | 881 372 | 0.000 | 0 | 0.260 | 0.695 | 0 |
+|  | CpGProD |  | 1 256 | 1 362 303 | 0.029 | 793 | 0.458 | 0.793 | 0 ² |
 
 1. `gardiner --algorithm runningsum`.
 2. Over A, C, G and T, as CpGProD documents (`basis: acgt` in
@@ -80,8 +90,8 @@ One item per column, in the order of the table.
   number: `cpg_lh` and cpgisle `ucsc` 754, CpGcluster.pl and cpgisle
   `cpgcluster` 3 056. The four runs with the same GGF thresholds report
   from 2 022 (EMBOSS) to 6 907 (marceelrf/cpg) islands, the three with
-  the Takai–Jones thresholds from 365 (cpgisle) to 729 (marceelrf/cpg). CPGIFinder with
-  its defaults reports none: it stops at the first N
+  the Takai–Jones thresholds from 365 (cpgisle) to 729 (marceelrf/cpg).
+  CPGIFinder with its defaults reports none: it stops at the first N
   (`cpgifinder-n-lowercase`), so it is also run on the pieces between N
   runs.
 - **bp.** The same pairs also call the same bases: their bp Jaccard, in
@@ -125,8 +135,8 @@ Results that are not in the table above.
   segments (median length 2 and 16 bp). Full table:
   `results/diff/hg38_chr21/summary.md`.
 - **CpGProD follows its documented method with inclusive thresholds.**
-  Its page says GC "above 0.5", o/e "greater than 0.6", islands "longer
-  than 500"; GC ≥ 0.5, o/e ≥ 0.6 and length ≥ 500 reproduce 1 253 of its
+  Its page says GC "above 0.5", obs/exp "greater than 0.6", islands "longer
+  than 500"; GC ≥ 0.5, obs/exp ≥ 0.6 and length ≥ 500 reproduce 1 253 of its
   1 256 chr21 islands exactly (the documented reading: 565;
   `results/cpgprod/hg38_chr21_definition.tsv`, defect `cpgprod-thresholds`).
   Its 500-bp windows give long islands (median 770 bp).
@@ -137,8 +147,8 @@ Results that are not in the table above.
   Every island starts with C and ends with G, but only half end with the
   pair CG (ends CG 0.519).
 - **CPGIFinder time and memory** grow linearly with the input (31.5 s and
-  155 MB per Mb on 1 and 4 Mb of chr21); the timings of all tools are in
-  `reports/bench-hg38.md`.
+  155 MB per Mb on 1 and 4 Mb of chr21); the timings of all tools are on the
+  [Speed and memory](bench-hg38.md) page.
 
 In short: the reimplementations match their originals exactly, while the
 tools that apply the same thresholds (GGF or Takai–Jones) report quite
@@ -147,7 +157,7 @@ different islands.
 ## Synthetic probes
 
 Small sequences built to test one behaviour each. Each has a background
-with 40% GC and O/E ≈ 0.25, where no definition finds an island, and one
+with 40% GC and obs/exp ≈ 0.25, where no definition finds an island, and one
 or two planted blocks, most after 2 000 bp: a strong block (GC 80%), an
 island in every definition, or a block that sits exactly at a threshold.
 The tests:
@@ -155,7 +165,7 @@ The tests:
 | test | probes | question | value in the results table |
 |---|---|---|---|
 | ends | p01 | Where does an island end? | bp past the block end ¹ |
-| equality | p02–p05 | `>` or `≥` at a threshold? | bp called of the O/E 0.60 block ² |
+| equality | p02–p05 | `>` or `≥` at a threshold? | bp called of the obs/exp 0.60 block ² |
 | length | p06 | What is the shortest block reported? | its length (bp) |
 | gaps | p07 | When are two blocks one island? | largest gap still joined (bp) |
 | N runs | p08 | Is an island joined across N? | longest N run still joined |
@@ -166,7 +176,7 @@ The tests:
 
 1. Negative: the island ends before the block's last base (−4: on its
    last CpG). In every column only calls that overlap a planted block count.
-2. A 600-bp block whose windows have O/E at most exactly 0.60: `> 0.6`
+2. A 600-bp block whose windows have obs/exp at most exactly 0.60: `> 0.6`
    calls only its edge (197 bp), `≥ 0.6` all of it (600 bp).
 3. Of two 300-bp blocks, 600 bp in all.
 
@@ -179,14 +189,13 @@ should report the same.
 
 | definition | ends | equality | length | gaps | N runs | edges | lowercase | short block | pieces |
 |---|---|---|---|---|---|---|---|---|---|
-| GGF (GC ≥ 50%, O/E > 0.6) | +155 | 197 | 150 | 300 | 100 | 0 | yes | 428 | 0 |
-| Takai–Jones (GC ≥ 55%, O/E ≥ 0.65) | +132 | 0 | 150 | 150 | 100 | 0 | yes | 366 | 0 |
+| GGF (GC ≥ 50%, obs/exp > 0.6) | +155 | 197 | 150 | 300 | 100 | 0 | yes | 428 | 0 |
+| Takai–Jones (GC ≥ 55%, obs/exp ≥ 0.65) | +132 | 0 | 150 | 150 | 100 | 0 | yes | 366 | 0 |
 
 ### Results
 
-The tools grouped by the method they apply, in the order of
-`reports/tools.md` (cpgisle first in each group); a tool appears once per
-setting it was run with, its defaults unless a setting is named.
+Rows as in the table of chr21 above; a tool without a setting ran with its
+defaults.
 
 | method | tool | setting | ends | equality | length | gaps | N runs | edges | lowercase | short block | pieces |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -234,14 +243,14 @@ expect, and what the tools did.
   before its end, so they leave out a third of the block (cpgisle
   `takai-jones` reaches past both ends, as the Takai–Jones windows do).
 - **equality.** Four 600-bp blocks whose windows sit exactly on a
-  threshold: GC exactly 50%, O/E at most exactly 0.60, O/E at most exactly
-  0.65, GC exactly 55%. The GGF definition (GC ≥ 50%, O/E > 0.6) admits
+  threshold: GC exactly 50%, obs/exp at most exactly 0.60, obs/exp at most exactly
+  0.65, GC exactly 55%. The GGF definition (GC ≥ 50%, obs/exp > 0.6) admits
   the first block and rejects the second except at its edge (197 bp);
   cpgisle `ggf` calls exactly that. marceelrf/cpg, which documents `≥`,
-  calls nearly all of the O/E 0.60 block (599 bp); CpGIScan calls 404 bp
+  calls nearly all of the obs/exp 0.60 block (599 bp); CpGIScan calls 404 bp
   of it, matching neither `>` (197) nor `≥` (600). cpgisle `takai-jones`
   is not a window union: it calls 582 of the 600 bp of the GC 55% block
-  (the Takai–Jones window union: 600). Of the O/E 0.65 and GC 55% blocks,
+  (the Takai–Jones window union: 600). Of the obs/exp 0.65 and GC 55% blocks,
   which the Takai–Jones thresholds (`≥`) admit whole, CpGIScan with its
   defaults calls 438 and 505 bp, marceelrf/cpg with `--criteria takai`
   441 and 501 bp.
@@ -288,8 +297,9 @@ expect, and what the tools did.
 - **pieces.** Across all 25 probes, whether one block is called as more
   than one island. The definitions never split a block. CpGIScan splits
   one on 4 probes and marceelrf/cpg on 6, into adjacent islands
-  (`cpgiscan-split`); with the Takai–Jones thresholds on 1 and 3. CpGcluster splits the two threshold blocks whose
-  CpGs are unevenly spaced into clusters, as its method defines.
+  (`cpgiscan-split`); with the Takai–Jones thresholds on 1 and 3. CpGcluster
+  splits the two threshold blocks whose CpGs are unevenly spaced into
+  clusters, as its method defines.
 
 The values for every tool and setting: `results/probes/summary_short.md`
 (this table) and `results/probes/summary.md` (more detail, such as both
@@ -300,35 +310,25 @@ ends of each island and every threshold block), made by
 In short: most differences come from where each tool puts island ends and
 how it treats thresholds, gaps, N runs and sequence edges.
 
-## Not run
-
-Tools left out of this comparison, with the reason.
-
-- **makeCGI**: excluded on 2026-12-12 (only version 1.0, 2008, can still
-  be downloaded, from the Internet Archive) and again on 2026-12-19 after a
-  trial: it runs on current R only with changes of ours (`reports/tools.md`,
-  "Checked, not compared").
-- **Web tools** (CpG Island Searcher, MethPrimer, gCluster, the CpGProD web
-  form; not tested): installable tools only (decision 2026-12-10; reasons
-  and the status of each on 2026-12-19 in `reports/tools.md`, "Checked, not
-  compared").
+Tools that were considered and left out, such as makeCGI and the web tools,
+are listed with the reasons on the [Tools](tools.md#checked-not-compared)
+page.
 
 ## Setup and reproduction
 
-Date: 2026-12-10. Branch `analysis/setup`. Tools as pinned in
-`config/tools.yaml`: cpgisle 0.5.0 (rerun 2026-12-25), UCSC `cpg_lh`
+Date: 2026-12-10. Branch `analysis/setup`. cpgisle 0.5.0 (rerun
+2026-12-25); the other tools as pinned in `config/tools.yaml`: UCSC `cpg_lh`
 SHA-256 `fb68bfca…`, CpGIScan 1.0, marceelrf/cpg 0.3.1, EMBOSS 6.6.0.0,
-CpGcluster.pl 2.0; added 2026-12-12 and kept 2026-12-13: CpGProD (2001
-Linux binary) and CPGIFinder (commit `8ea67de`). Machine: Intel Core Ultra 7
-255H, 16 logical cores, 30 GB RAM, Linux 6.17. No timings in this report.
+CpGcluster.pl 2.0, and since 2026-12-12 CpGProD (2001 Linux binary) and
+CPGIFinder (commit `8ea67de`). Machine: Intel Core Ultra 7
+255H, 16 logical cores, 30 GB RAM, Linux 6.17.
 
 Inputs: UCSC `goldenPath/hg38/chromosomes/chr21.fa.gz` (downloaded
 2026-12-10; URL, date and SHA-256 in `data/hg38/chr21.fa.gz.meta`),
 uppercased, so soft-masking plays no role; 25 synthetic probes from
 `scripts/make_probes.py` (seed 1). Runs and the criteria each tool states for
 its islands: `config/runs.yaml` (every tool with its documented
-defaults, and with thresholds matched to the published method; 22 runs
-since 2026-12-12).
+defaults, and with thresholds matched to the published method; 22 runs).
 
 ```bash
 export PATH=$PWD/work/envs/workflow/bin:$PATH     # envs/workflow.yaml
@@ -349,4 +349,6 @@ Kept in this report for the record; the website leaves this section out.
 First run with cpgisle 0.3.1 (2026-12-10 to 2026-12-17). The rerun with
 cpgisle 0.3.2 on 2026-12-18 (branch `analysis/cpgisle-0.3.2`) left every
 table of this report unchanged, and so did the rerun with cpgisle 0.5.0 on
-2026-12-25 (branch `analysis/cpgisle-0.5.0`).
+2026-12-25 (branch `analysis/cpgisle-0.5.0`). cpgisle 0.5.1, pinned since the
+same day, gives the same islands in every run
+(`results/validation/outputs_0.5.0_0.5.1.tsv`), so nothing was rerun.

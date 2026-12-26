@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Time two cpgisle versions side by side, to see if the benchmark needs a rerun.
 
-Usage: bench_versions.py OUT.tsv GENOME.fa OLD_BIN NEW_BIN THREADS:RUNS[:CPU] ...
+Usage: bench_versions.py OUT.tsv GENOME.fa OLD_BIN NEW_BIN THREADS:RUNS[:CPU[:DETECTOR,...]] ...
 
-For every THREADS:RUNS, cpgisle's five detectors with default settings on the
-whole of GENOME.fa: one warm-up run of each version, then RUNS timed runs of
+For every THREADS:RUNS, cpgisle's five detectors (or those named) with default
+settings on the whole of GENOME.fa: one warm-up run of each version, then RUNS timed runs of
 each in turn (old, new, new, old, ...), so that both see the same state of the
 machine. With CPU, all runs are on that logical CPU: the cores of the machine
 differ in speed, so a 1-thread time depends on the core. OUT: median, lowest
@@ -30,9 +30,9 @@ def run(binary, detector, threads):
 
 
 for plan in plans:
-    threads, n, cpu = (plan.split(":") + [""])[:3]
+    threads, n, cpu, only = (plan.split(":") + ["", ""])[:4]
     os.sched_setaffinity(0, {int(cpu)} if cpu else range(os.cpu_count()))   # inherited by the runs
-    for d in ("ucsc", "ggf", "takai-jones", "cpgcluster", "hmm"):
+    for d in only.split(",") if only else ("ucsc", "ggf", "takai-jones", "cpgcluster", "hmm"):
         got = {old: [], new: []}
         for i in range(int(n) + 1):
             for b in (old, new) if i % 2 else (new, old):
