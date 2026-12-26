@@ -158,6 +158,9 @@ These points were not fixed beforehand and are no test of anything.
 
 ## Consequences for the paper
 
+- Present the copy number as an annotation: it says whether an island is
+  likely a repeat, which is true in every species. Filtering is one possible
+  use (user's idea, 2026-12-27).
 - Do not call the cut-offs general. The evidence, species by species:
   - human, zebrafish and frog: they help, and unplaced reads do not explain
     it (in human by the atlas's read counts, see

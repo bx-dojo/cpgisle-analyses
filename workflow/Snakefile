@@ -1595,6 +1595,21 @@ rule read_check:
         "&& python -I scripts/measures/read_check.py {output.islands} {output.bins} {output.md}"
 
 
+rule copy_classes:
+    # Three classes of the copy number in all species, from finished tables.
+    input:
+        hist="results/measures/hist.tsv",
+        bins=["results/new_species/read_check_bins.tsv", "results/new_species/bins.tsv"],
+        script=S("measures/copy_classes.py"),
+    output:
+        "results/new_species/copy_classes.md",
+    conda:
+        "../envs/measures.yaml"
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; '
+        "python -I scripts/measures/copy_classes.py {input.hist} cpgisle.ucsc {output} {input.bins}"
+
+
 rule new_species_filtered:
     # The islands of a run with at most N copies (as `--max-kmer-copies N`).
     input:

@@ -1,23 +1,18 @@
 # Copy number of a CpG island
 
-An explanation of the copy number and its use as a filter. In our
-[tests](island-quality.md) it is the best measure for telling reliable from
-doubtful CpG islands without a repeat annotation.
+The copy number says how often the sequence of a CpG island occurs in the
+genome. This page explains it as an annotation: a value next to each island
+that shows whether the island is likely a repeat.
 
 In short:
-- The copy number says how often an island's sequence occurs in the genome:
-  1 or 2 for unique sequence, up to many thousands for a repeat.
-- In most species tested, an island whose sequence is repeated is rarely one
-  that experiments find non-methylated. Platypus is the exception.
-- Keeping the islands with at most 3 to 5 copies clearly helps in human,
-  zebrafish and frog. In mouse and lizard it seems to, but the experiment
-  could not measure most of the islands removed
-  ([below](#islands-the-experiment-could-measure)). In chicken it changes
-  little, and in platypus it loses many confirmed islands
-  ([below](#results-in-four-more-species)).
-- So it is an option, not a general rule: check it on your genome first.
-- A low copy number means "not repeated". It does not prove that an island
-  is non-methylated.
+- 1 or 2 copies mean unique sequence, many thousands a repeat.
+- The copy number describes the sequence, not the methylation. Methylation
+  depends on species, tissue and developmental stage, and has to be measured.
+- Repeated islands are less often found non-methylated by experiments, but
+  how much less depends on the species ([below](#reading-the-values)).
+- Annotating keeps every island and leaves the decision to you. Filtering by
+  the copy number is possible, but does not help in every species
+  ([below](#filtering)).
 
 ## Explanation
 
@@ -30,10 +25,8 @@ genome shows the difference:
 
 ![A unique island occurs at one place in the genome, a repeated island at six, on either strand](../results/measures/copies_places.svg)
 
-Most repeated islands are methylated
-([below](#read-coverage-of-the-repeated-islands)), so the number of copies
-helps to judge an island. It needs only the genome sequence, no annotation
-and no experiment.
+The number of copies tells the two apart. It needs only the genome sequence,
+no annotation of repeats and no experiment.
 
 ### Calculation
 
@@ -91,10 +84,106 @@ cpgisle detect ucsc --measures kmer -f tsv -o islands.tsv \
 
 Give it the whole genome: on one chromosome, repeats look rarer than they
 are. The last option leaves out alternative versions of the same sequence,
-which would count as extra copies.
+which would count as extra copies. An island shorter than 16 bp has no copy
+number (`.`); only `cpgcluster` reported such islands. More is in cpgisle's
+[user guide](https://bx-dojo.github.io/cpgisle/), "Quality measures".
 
-From version 0.5.0 it can also filter by it. To keep the islands with at most
-5 copies, as a BED file:
+### Reading the values
+
+Three classes are enough for most purposes. The limits, 5 and 100 copies, are
+our choice; the values form a continuous scale.
+
+| copies | class | meaning |
+|---|---|---|
+| ≤ 5 | unique | the sequence occurs once, or a few times at most |
+| > 5 to 100 | low-copy repeat | a small repeat family, duplicated genes or segments |
+| > 100 | high-copy repeat | a common repeat |
+
+To add the class as a last column to the table from the command above:
+
+```bash
+awk -F'\t' -v OFS='\t' '
+  /^##/ { print; next }
+  /^#/  { for (i = 1; i <= NF; i++) if ($i == "kmer_copies") c = i
+          print $0, "copy_class"; next }
+  { k = "high_copy_repeat"
+    if ($c <= 100) k = "low_copy_repeat"
+    if ($c <= 5) k = "unique"
+    if ($c == ".") k = "."
+    print $0, k }
+' islands.tsv > islands_class.tsv
+```
+
+The islands of `ucsc` in seven species. "Islands": the share of them in each
+class. "Confirmed": the share of the class that experiments found
+non-methylated.
+
+| species | islands, ≤ 5 | > 5 to 100 | > 100 | confirmed, ≤ 5 | > 5 to 100 | > 100 |
+|---|---:|---:|---:|---:|---:|---:|
+| human, hg38 | 0.53 | 0.05 | 0.41 | 0.73 | 0.14 | 0.04 |
+| human, hg19 | 0.54 | 0.05 | 0.42 | 0.83 | 0.50 | 0.16 |
+| mouse | 0.68 | 0.03 | 0.28 | 0.97 | 0.28 | 0.01 |
+| chicken | 0.97 | 0.02 | 0.01 | 0.78 | 0.24 | 0.16 |
+| platypus | 0.73 | 0.14 | 0.13 | 0.32 | 0.22 | 0.14 |
+| lizard | 0.45 | 0.15 | 0.40 | 0.51 | 0.02 | 0.01 |
+| frog | 0.27 | 0.31 | 0.42 | 0.32 | 0.04 | 0.03 |
+| zebrafish | 0.30 | 0.29 | 0.41 | 0.46 | 0.05 | 0.03 |
+
+Findings:
+- **share of repeats**: from 0.03 of the islands in chicken to 0.73 in frog.
+  This alone is worth knowing before islands are counted or compared
+  between species.
+- **unique does not mean non-methylated**: 0.03–0.68 of the unique islands
+  are not confirmed.
+- **repeated does not mean methylated**: in platypus, repeated islands are
+  confirmed more than half as often as unique ones. In human the two experiments
+  differ: 0.14 or 0.50 of the low-copy repeats are confirmed.
+- **not confirmed does not mean methylated**: the experiments covered a few
+  tissues, and Bio-CAP cannot see most repeated islands
+  ([below](#islands-the-experiment-could-measure)).
+
+In short: the copy number tells you what an island's sequence is. What it
+means for methylation has to be checked in the species and tissue you study.
+
+### Limits
+
+- **Repeats are hard to measure.** Both experiments place short reads on
+  the genome, and a read from a repeat often fits several places. Bio-CAP
+  used only reads that fit one place (Long et al. 2013), so a
+  non-methylated island inside a repeat can be missing from it. In human
+  this does not explain the low share of confirmed repeats: read counts of
+  the Human Methylation Atlas show that nearly all of the most repeated
+  islands were measured, and were methylated
+  ([below](#read-coverage-of-the-repeated-islands)). Nor does it in zebrafish
+  and frog, but in mouse and lizard it can
+  ([below](#islands-the-experiment-could-measure)).
+- **Not every tissue was sampled.** An island outside the experimental
+  regions may be non-methylated in another tissue or stage, so the shares
+  of confirmed islands are probably too low.
+- **The assembly matters.** In a polyploid genome, or an assembly in which
+  duplicated sequence was not merged, a real island can have several copies.
+  This was not tested.
+
+## Filtering
+
+From version 0.5.0 cpgisle can leave out repeated islands. It is off by
+default. The filter always removes repeated sequence, which is useful in
+itself, for example when short reads cannot be placed there. Whether the
+islands left are more often non-methylated depends on the species:
+
+| species | does a cut-off of 3 to 5 copies raise the share of confirmed islands? |
+|---|---|
+| human, zebrafish, frog | yes, clearly |
+| mouse, lizard | it seems so, but the experiment could not measure most of the islands removed |
+| chicken | hardly: there is almost nothing to remove |
+| platypus | a little, but a cut-off of 3 loses 0.20–0.40 of the confirmed islands |
+
+For another species we know no rule that tells in advance. Compare with
+methylation data where there are any, or annotate instead.
+
+### Filter command
+
+To keep the islands with at most 5 copies, as a BED file:
 
 ```bash
 cpgisle detect ucsc --max-kmer-copies 5 -o low_copy.bed \
@@ -102,10 +191,8 @@ cpgisle detect ucsc --max-kmer-copies 5 -o low_copy.bed \
 ```
 
 With `--shores`, `--shelves` or `--open-sea`, these regions are made from the
-islands that are left. An island shorter than 16 bp has no copy number (`.`)
-and is dropped; only `cpgcluster` reported such islands. The tables below
-count them as kept. More is in cpgisle's
-[user guide](https://bx-dojo.github.io/cpgisle/), "Quality measures".
+islands that are left. An island without a copy number is dropped; the tables
+of human, mouse and zebrafish below count it as kept.
 
 ### Effect of a cut-off
 
@@ -204,7 +291,7 @@ A cut-off learned from each genome is
 [not better](island-quality.md#groups-without-the-experiments) than a fixed
 one.
 
-In short: 3 to 5 is a good start in these genomes. Report the cut-off, the
+In short: 3 to 5 is a good start in these three species. Report the cut-off, the
 cpgisle version and the sequences left out of the counts with the results.
 
 ### Results in four more species
@@ -234,29 +321,7 @@ Findings:
   only two of five detectors meet the criteria.
 - **frog**: a clear gain, also among those islands (four of five).
 
-In short: the cut-off helps in some genomes, but not in all. Before
-using it on a new genome, look at how many islands it removes, and compare
-with experimental data where there are any.
-
-### Limits
-
-- **Repeats are hard to measure.** Both experiments place short reads on
-  the genome, and a read from a repeat often fits several places. Bio-CAP
-  used only reads that fit one place (Long et al. 2013), so a
-  non-methylated island inside a repeat can be missing from it. In human
-  this does not explain the result: read counts of the Human Methylation
-  Atlas show that nearly all of the most repeated islands were measured,
-  and were methylated ([below](#read-coverage-of-the-repeated-islands)). Nor
-  does it in zebrafish and frog, but in mouse and lizard it can
-  ([below](#islands-the-experiment-could-measure)).
-- **Not every tissue was sampled.** An island outside the experimental
-  regions may be non-methylated in another tissue, so the shares are
-  probably too low.
-- **Not every genome.** In platypus the cut-off removes many confirmed
-  islands. It may also be too strict in a polyploid genome, or an assembly
-  in which duplicated sequence was not merged, because real islands can
-  have several copies there; this was not tested. Look at the distribution
-  of the values first.
+In short: the cut-off helps in some genomes, but not in all.
 
 ## Evidence
 
@@ -359,7 +424,8 @@ frog.
   `results/measures/summary.md`; for the four species tested later, the
   [report on them](new-species.md) and `results/new_species/summary.md`
   (cpgisle 0.5.1, 2026-12-26), and for the measurable islands
-  `results/new_species/read_check.md` (2026-12-27).
+  `results/new_species/read_check.md` (2026-12-27). The table of the three
+  classes: `results/new_species/copy_classes.md`.
 - Date: 2026-12-21 to 2026-12-23. Islands: cpgisle 0.3.2, five detectors
   with default settings, whole genomes; islands on the primary chromosomes
   are evaluated. The measures were computed with our own prototype,
@@ -399,5 +465,5 @@ References: Long HK et al. *eLife* 2:e00348, 2013. Loyfer N et al. *Nature*
   shelves, open sea and clusters equal those of `annotate` (0.4.0) on the
   filtered islands, and the output without the option is identical to that of
   0.4.0. Table: `results/measures/filter_0.5.0.tsv`; script:
-  `scripts/measures/check_filter.py`. The filter command under "Command" was
+  `scripts/measures/check_filter.py`. The command under "Filter command" was
   run as written.

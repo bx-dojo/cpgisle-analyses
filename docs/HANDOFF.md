@@ -559,8 +559,16 @@ cpgisle's own development.
      mouse result can be an effect of unplaced reads;
    - `reports/island-copy-number.md` and `reports/island-quality.md` (website)
      carry both results.
-   Open: whether cpgisle's documentation recommends the cut-offs in general
-   (cpgisle session).
+   Decided on 2026-12-27 (user's idea): the copy number is presented as an
+   annotation (is the island likely a repeat?), not as a filter for
+   non-methylated islands; methylation depends on species, tissue and stage.
+   `reports/island-copy-number.md` is rewritten that way, with three classes
+   (≤ 5, > 5 to 100, > 100 copies; table by
+   `scripts/measures/copy_classes.py`). No clustering in cpgisle: the
+   mixtures of the existing columns were stable in only 13 of
+   20 cases (`reports/island-measures.md`, "Groups without labels").
+   A suggestion for the cpgisle session (class column, limits in its user
+   guide) was written the same day.
    A change to `scripts/measures/new_species.py` makes Snakemake rebuild the
    Bowtie indexes (about an hour, they are temporary); when the read-making
    part did not change, `touch` `islands.tsv` and `unique.txt` in
