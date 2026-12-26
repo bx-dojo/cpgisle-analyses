@@ -506,7 +506,7 @@ cpgisle's own development.
    supporting libraries, not in the tools); `cpgifinder_genome.py` leaves
    the other pieces running when one fails.
 11. **cpgisle 0.5.1** (released 2026-12-25) is pinned since the same day
-   (approved by the user; branch `analysis/cpgisle-0.5.1`). It changes
+   (approved by the user; branch `analysis/cpgisle-0.5.1`, merged 2026-12-26). It changes
    reading and writing of files only; for example, it reads bzip2 and xz
    files of several parts whole, 0.5.0 only their first part. All 220 kept
    outputs are the same as with 0.5.0 (`scripts/compare_outputs.py`,
@@ -519,7 +519,7 @@ cpgisle's own development.
    older file date, so that the unchanged outputs, those of `bench`
    included, do not count as outdated.
 12. **Website pages refined** (2026-12-26, branch `analysis/site-refine`,
-   made from `analysis/cpgisle-0.5.1`). No measured number changed. For new
+   made from `analysis/cpgisle-0.5.1`, merged the same day). No measured number changed. For new
    pages and edits:
    - every page, the index included, starts with one sentence and an
      "In short:" list of its main results (the text of the index is `INTRO` in
