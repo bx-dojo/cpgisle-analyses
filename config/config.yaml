@@ -243,5 +243,9 @@ new_species:
   # mismatches, uniquely mapping reads only). An island is measurable when at
   # least this share of them align to one place.
   reads: {n: 10, length: 51, mismatches: 2, min_unique: 0.5}
+  # The same read control for two species analysed earlier (target `read_check`;
+  # decision 2026-12-26). hg19 is left out: the atlas's read counts answer the
+  # question for human (reports/island-copy-number.md).
+  read_check: [mm9, danRer7]
   # Check without short scaffolds.
   long_sequence: 100000

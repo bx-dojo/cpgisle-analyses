@@ -1569,6 +1569,32 @@ rule new_species_islands:
         "{params.cutoffs} {NS[reads][min_unique]} {NS[long_sequence]} {params.specs}"
 
 
+rule read_check:
+    # The same read control for species analysed earlier (config `read_check`).
+    input:
+        tables=expand("work/new_species/{asm}/islands.tsv", asm=NS["read_check"]),
+        unique=expand("work/new_species/{asm}/unique.txt", asm=NS["read_check"]),
+        refs=expand("work/refsets/{asm}/biocap.bed", asm=NS["read_check"]),
+        fai=expand("work/inputs/{asm}_genome.fa.fai", asm=NS["read_check"]),
+        script=S("measures/read_check.py", "measures/new_species.py", "measures/evaluate.py"),
+    output:
+        islands="results/new_species/read_check.tsv",
+        bins="results/new_species/read_check_bins.tsv",
+        md="results/new_species/read_check.md",
+    params:
+        cutoffs=",".join(str(c) for c in NS["cutoffs"]),
+        specs=" ".join(f"{a}=work/new_species/{a}/islands.tsv,work/new_species/{a}/unique.txt,"
+                       f"work/refsets/{a}/biocap.bed,work/inputs/{a}_genome.fa.fai" for a in NS["read_check"]),
+    conda:
+        "../envs/measures.yaml"
+    resources:
+        mem_mb=8000,
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; python -I scripts/measures/new_species.py islands {output.islands} {output.bins} '
+        "{params.cutoffs} {NS[reads][min_unique]} {NS[long_sequence]} {params.specs} "
+        "&& python -I scripts/measures/read_check.py {output.islands} {output.bins} {output.md}"
+
+
 rule new_species_filtered:
     # The islands of a run with at most N copies (as `--max-kmer-copies N`).
     input:

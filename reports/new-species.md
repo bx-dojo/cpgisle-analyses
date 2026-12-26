@@ -165,6 +165,18 @@ These points were not fixed beforehand and are no test of anything.
 - Zebrafish is not an exception, and the split is not between mammals and
   the other vertebrates.
 
+## Read control for mouse and zebrafish
+
+The earlier result in these two species rests on Bio-CAP as well, and was
+never checked for unplaced reads. The same simulated reads, the same
+definition of a measurable island and the same criteria are applied to mm9
+and danRer7.
+
+Fixed on 2026-12-26, before the reads were aligned: when the criteria hold
+among the measurable islands for at least four of the five detectors, the
+earlier result stands for that species; otherwise it can be an effect of the
+unplaced reads, and the page on the copy number and the paper say so.
+
 ## Reproduction
 
 ```bash
