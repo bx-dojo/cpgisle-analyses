@@ -36,10 +36,11 @@ every other column agrees on all of them.
 2. Both with obs/exp exactly 3/5.
 3. With obs/exp exactly 3/5 (chr5:118375287–118375503).
 
-No island is reported by cpgisle only. Every difference is UCSC's own
-arithmetic, as [on hg38](validation-hg38.md#ucsc-running-score):
+No island is reported by cpgisle only. Apart from the 1 561 hg38 islands on
+sequences that are not in the genome file, every difference comes from UCSC's
+own arithmetic, as [on hg38](validation-hg38.md#ucsc-running-score):
 
-- **Islands only in UCSC** have obs/exp exactly 0.6, which `cpg_lh`
+- **The other islands only in UCSC** have obs/exp exactly 0.6, which `cpg_lh`
   accepts although the documented criterion is "> 0.6"
   (`ucsc-oe-single-precision`).
 - **`gcNum`** in the UCSC tables is not the C+G count of the island
