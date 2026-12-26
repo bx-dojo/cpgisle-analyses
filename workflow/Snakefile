@@ -191,8 +191,13 @@ rule fetch_genome:
         md5=lambda w: config["assemblies"][w.asm].get("genome_md5", "none published"),
     shell:
         """
-        curl -sSfL --retry 3 -o {output.fa}.part {params.url}
-        {params.check}
+        # A dropped connection is resumed; the checksum decides when the file is complete.
+        for i in $(seq 30); do
+            curl -sSfL -C - --speed-time 60 --speed-limit 1000 -o {output.fa}.part {params.url} || true
+            {params.check} 2> /dev/null && break
+            sleep 5
+        done
+        {params.check} || {{ rm -f {output.fa}.part; exit 1; }}
         mv {output.fa}.part {output.fa}
         printf 'url\\t%s\\ndate\\t%s\\nmd5\\t%s\\nsha256\\t%s\\n' {params.url} "$(date -u +%FT%TZ)" \\
             '{params.md5}' "$(sha256sum {output.fa} | cut -d' ' -f1)" > {output.meta}
