@@ -1,8 +1,8 @@
 # Copy number of a CpG island
 
-An explanation of the copy number and its use as a filter. In our tests
-(`reports/island-quality.md`) it is the best measure for telling reliable
-from doubtful CpG islands without a repeat annotation.
+An explanation of the copy number and its use as a filter. In our
+[tests](island-quality.md) it is the best measure for telling reliable from
+doubtful CpG islands without a repeat annotation.
 
 In short:
 - The copy number says how often an island's sequence occurs in the genome:
@@ -122,8 +122,8 @@ Findings:
   hg38, where the other experiment was used. Of these, 1 758 and 380 have
   more than 10 000 copies.
 
-The next table covers every detector. For each genome and detector, two values, for all islands and for those
-with a copy number of at most 3 or 5:
+The next table covers every detector. It gives two values, for all islands
+and for those with a copy number of at most 3 or 5:
 - **share**: the fraction of the islands that are confirmed;
 - **kept**: the fraction of the confirmed islands that pass the cut-off.
 
@@ -196,8 +196,9 @@ Findings:
 - **≤ 10 and more**: few more confirmed islands, more of the others; the
   share falls fastest in zebrafish.
 
-A cut-off learned from each genome is not better than a fixed one
-(`reports/island-quality.md`).
+A cut-off learned from each genome is
+[not better](island-quality.md#groups-without-the-experiments) than a fixed
+one.
 
 In short: 3 to 5 is a good start in these genomes. Report the cut-off, the
 cpgisle version and the sequences left out of the counts with the results.
@@ -227,8 +228,8 @@ cpgisle version and the sequences left out of the counts with the results.
 The islands of cpgisle's five detectors on whole genomes were compared with
 the regions that experiments found non-methylated: Bio-CAP in human (hg19),
 mouse (mm9) and zebrafish (danRer7), and the Human Methylation Atlas in
-human (hg38), all samples united. Both are described on the Reference sets
-page (`reports/refsets.md`). An island counts as confirmed when it overlaps
+human (hg38), all samples united. Both are described on the
+[Reference sets](refsets.md) page. An island counts as confirmed when it overlaps
 such a region by at least one base.
 
 ### Separation of the confirmed islands
@@ -247,8 +248,8 @@ completely.
 
 In every genome and for every detector, confirmed islands have the lower
 copy number. The repeat annotation of the UCSC genomes does about as well;
-the other measures tested do not work in all three organisms
-(`reports/island-quality.md`).
+the [other measures](island-quality.md) tested do not work in all three
+organisms.
 
 The split is also visible without any experiment. In 19 of 20 cases (five
 detectors, four genomes) the copy numbers form separate groups, a narrow one
@@ -286,8 +287,8 @@ methylated, not because the experiment could not see them.
 
 ## Setup and reproduction
 
-- Every table and definition: `reports/island-measures.md` (the
-  full report) and `results/measures/summary.md`.
+- Every table and definition: the [full report](island-measures.md) and
+  `results/measures/summary.md`.
 - Date: 2026-12-21 to 2026-12-23. Islands: cpgisle 0.3.2, five detectors
   with default settings, whole genomes; islands on the primary chromosomes
   are evaluated. The measures were computed with our own prototype,

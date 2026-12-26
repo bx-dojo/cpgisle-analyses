@@ -3,11 +3,21 @@
 Every tool scored against regions that experiments found unmethylated,
 in human, mouse and zebrafish.
 
+In short:
+- **Human and mouse**: the strict criteria of Takai and Jones agree best with
+  the experiments.
+- **Best run**: against the Human Methylation Atlas it is cpgisle
+  `takai-jones`; against Bio-CAP it is marceelrf/cpg `takai`, whose longer
+  islands suit the broad regions of that experiment.
+- **Zebrafish**: no tool finds the regions, with or without a GC criterion.
+- cpgisle `ucsc` and `cpgcluster` score the same as the original tools.
+
+## The references
+
 The UCSC CpG island track is the output of one method (`cpg_lh`), so it
-cannot be the ground truth for comparing methods. This page scores every
-run against regions that experiments found unmethylated, which no sequence
-rule defines (decision 2026-12-17). Two such references are used: one
-assay applied to all three species, and a second human reference from a
+cannot be the ground truth for comparing methods. The regions used here come
+from experiments; no sequence rule defines them. There are two references:
+one assay applied to all three species, and a second human reference from a
 different assay.
 
 | reference | assay | assembly | samples |
@@ -16,10 +26,9 @@ different assay.
 | [Human Methylation Atlas unmethylated regions](#human-methylation-atlas-hg38) | whole-genome bisulfite sequencing | hg38 | 39 cell types |
 
 Each reference is scored on the assembly it was made on; there is no
-liftover. All tools are therefore also run on hg19, mm9 and danRer7
-(approved for this analysis only). The methods below are common to both;
-each reference then has its own section, and the last section puts the
-two together.
+liftover. All tools are therefore also run on hg19, mm9 and danRer7. The
+methods below are common to both; each reference then has its own section,
+and the last section puts the two together.
 
 ## Common methods
 
@@ -31,7 +40,7 @@ The same inputs for every tool, and how three tool defects were handled.
   `md5sum.txt`; mm9 publishes none, so its SHA-256 at download is pinned),
   uppercased (`work/inputs/{asm}_genome.fa`), every sequence including
   random, unplaced and alternative ones. Tools run with masking off, as on
-  the Tool differences page (`reports/diff-chr21.md`).
+  the [Tool differences](diff-chr21.md) page.
 - **Runs.** Every run of `config/runs.yaml` (documented defaults and
   thresholds matched to cpgisle). On whole assemblies CpGcluster.pl and
   CPGIFinder go through their per-sequence runners (CpGcluster.pl takes one
@@ -94,9 +103,9 @@ united per set and cut to the scored sequences. The columns:
 |---|---|
 | GC | (C+G)/L, pooled over all bases of the set (L = A+C+G+T) |
 | CpG per kb | CpG count per 1 000 bases, pooled |
-| CpG o/e | observed over expected CpG, CpG·L/(C·G), pooled |
-| meet GGF | fraction of regions that as a whole have L ≥ 200, GC ≥ 50% and o/e > 0.6 |
-| meet Takai–Jones | fraction of regions that as a whole have L ≥ 500, GC ≥ 55% and o/e ≥ 0.65 |
+| CpG obs/exp | observed over expected CpG, CpG·L/(C·G), pooled |
+| meet GGF | fraction of regions that as a whole have L ≥ 200, GC ≥ 50% and obs/exp > 0.6 |
+| meet Takai–Jones | fraction of regions that as a whole have L ≥ 500, GC ≥ 55% and obs/exp ≥ 0.65 |
 
 Code: `scripts/refsets/composition.py` (rule `refset_composition`);
 tables `results/refsets/{asm}/{refset}_composition.tsv`, rendered with
@@ -150,7 +159,7 @@ Code: `scripts/refsets/prepare.py`.
 
 ### Composition
 
-| set | GC | CpG per kb | CpG o/e | meet GGF | meet Takai–Jones |
+| set | GC | CpG per kb | CpG obs/exp | meet GGF | meet Takai–Jones |
 |---|---:|---:|---:|---:|---:|
 | `hs_liver` | 0.559 | 45.0 | 0.576 | 0.327 | 0.172 |
 | `hs_testes` | 0.540 | 43.1 | 0.591 | 0.266 | 0.115 |
@@ -170,8 +179,9 @@ different from their genome.
 
 ### Human and mouse
 
-Per-base MCC against the hg19 and mm9 samples, grouped by method as in
-`reports/tools.md`; the rows are the runs of the Tool differences page.
+Per-base MCC against the hg19 and mm9 samples, grouped by
+[method](tools.md#the-methods); the rows are the runs of the Tool differences
+page.
 Full tables, with every run and measure: `results/refsets/summary.md`,
 made by `scripts/refsets/summarize.py`.
 
@@ -276,7 +286,7 @@ vertebrate genomes") report for the same data: "In zebrafish, NMI CpG O/E
 is high yet the GC content is almost indistinguishable from surrounding DNA
 sequence … this leads to a general failure of CGI prediction to accurately
 identify NMIs." The composition tables agree: the zebrafish regions have
-GC 0.378 against 0.366 for the genome (liver; o/e 0.714 against 0.534),
+GC 0.378 against 0.366 for the genome (liver; obs/exp 0.714 against 0.534),
 and 0.4% of them meet the GGF criteria as a whole (hg19 liver 32.7%).
 No method compared here, cpgisle's included, finds zebrafish
 non-methylated islands from sequence. The methods without a GC threshold do
@@ -288,18 +298,16 @@ In short: no sequence method finds the zebrafish regions.
 
 ### Zebrafish without a GC criterion (exploratory)
 
-
 Does the GC criterion cause the failure in zebrafish? Two cpgisle runs use
 their published thresholds with the GC criterion off (`--min-gc 0`):
-`ggf_nogc` keeps L ≥ 200 and o/e > 0.6 per 200-bp window;
-`takai_jones_nogc` keeps L ≥ 500, o/e ≥ 0.65 and the window condition of
+`ggf_nogc` keeps L ≥ 200 and obs/exp > 0.6 per 200-bp window;
+`takai_jones_nogc` keeps L ≥ 500, obs/exp ≥ 0.65 and the window condition of
 at least 7 CpGs per 200 bp. They are scored against Bio-CAP on danRer7,
 and on hg19 and mm9 as controls, next to the same runs with GC. They are
 not in the main tables; the rows of the runs with GC are identical to
 those in the main tables.
 
-Approved 2026-12-18, with hg19 and mm9 added the same day. Runs:
-`config/runs_exploratory.yaml`; tables
+Runs: `config/runs_exploratory.yaml`; tables
 `results/refsets/{hg19,mm9,danRer7}/biocap_gcfree.tsv`, rendered in
 `results/refsets/gcfree.md` with the fraction of the scored genome each
 run covers.
@@ -312,8 +320,8 @@ run covers.
 - **GGF without GC covers most of the genome.** Its islands cover 0.615
   of the scored genome, so it recalls almost every region (island recall
   0.993–0.999, bp sensitivity 0.794–0.811) at bp precision 0.048–0.049,
-  MCC 0.073–0.078. With the genome's pooled o/e at 0.534, o/e > 0.6 in a
-  200-bp window is common in zebrafish, and o/e without GC or a CpG floor
+  MCC 0.073–0.078. With the genome's pooled obs/exp at 0.534, obs/exp > 0.6 in a
+  200-bp window is common in zebrafish, and obs/exp without GC or a CpG floor
   does not separate the regions from the rest.
 - **The GC criterion explains part of the failure, not all of it.**
   Removing it lifts the Takai–Jones run from MCC 0.009–0.014 to
@@ -329,9 +337,8 @@ run covers.
   mm9 0.372–0.659 to 0.439–0.716) and bp precision falls (hg19
   0.779–0.846 to 0.552–0.651, mm9 0.888–0.915 to 0.649–0.699). The GC
   threshold suits mammalian genomes (both definitions were set on human
-  sequence). Even without it,
-  the best zebrafish run (MCC 0.131) stays far below the mammalian runs
-  with it (Takai–Jones 0.380–0.490).
+  sequence). Even without it, the best zebrafish run (MCC 0.131) stays far
+  below the mammalian runs with it (Takai–Jones 0.380–0.490).
 
 In short: dropping the GC criterion helps in zebrafish only a little and
 hurts in human and mouse.
@@ -374,7 +381,7 @@ Code: `scripts/refsets/prepare.py`.
 
 ### Composition
 
-| set | GC | CpG per kb | CpG o/e | meet GGF | meet Takai–Jones |
+| set | GC | CpG per kb | CpG obs/exp | meet GGF | meet Takai–Jones |
 |---|---:|---:|---:|---:|---:|
 | `all` | 0.625 | 78.3 | 0.802 | 0.945 | 0.808 |
 | `any` | 0.592 | 58.8 | 0.672 | 0.153 | 0.086 |
@@ -386,8 +393,9 @@ against 15.3% of the `any` regions.
 
 ### Results
 
-Per-base MCC against the three main sets, grouped by method as in
-`reports/tools.md`; the rows are the runs of the Tool differences page.
+Per-base MCC against the three main sets, grouped by
+[method](tools.md#the-methods); the rows are the runs of the Tool differences
+page.
 Full tables: `results/refsets/summary.md` (main sets) and
 `results/refsets/hg38_hma_sets.md` (MCC and island recall for every cell
 type), made by `scripts/refsets/summarize.py`.
@@ -496,7 +504,7 @@ set.
   scores higher (`all` 0.493 vs 0.421). This is a property of the
   references, not evidence for the extension.
 - **Faithful reimplementations score as their originals.** cpgisle `ucsc`
-  and `cpg_lh` differ by the islands with o/e exactly 0.6 (defect
+  and `cpg_lh` differ by the islands with obs/exp exactly 0.6 (defect
   `ucsc-oe-single-precision`; hg38 51 400 vs 51 402) and their MCC differ
   by at most 0.001; cpgisle `cpgcluster` and CpGcluster.pl are identical on
   hg38, hg19, mm9 and danRer7 (danRer7: 155 942 islands each; both leave
@@ -514,26 +522,24 @@ works.
 
 ## Setup and reproduction
 
-Date: 2026-12-18 (reviewed and merged the same day). Every run is scored on every
-reference set; the tables were generated by the workflow target `refsets`
-on 2026-12-25. Branch `analysis/reference-sets`. cpgisle 0.5.0 release
+Date: 2026-12-18, tables made again on 2026-12-25. Every run is scored on
+every reference set. Branch `analysis/reference-sets`. cpgisle 0.5.0 release
 binary; the other tools as pinned in `config/tools.yaml` (UCSC `cpg_lh`
 SHA-256 `fb68bfca…`, CpGIScan 1.0, marceelrf/cpg 0.3.1, EMBOSS 6.6.0.0,
 CpGcluster.pl 2.0, CpGProD 2001 binary, CPGIFinder `8ea67de`), the runs of
 `config/runs.yaml`. Machine: Intel Core Ultra 7 255H, 16 logical cores,
-30 GB RAM, Linux 7.0.0. No timings in this report.
+30 GB RAM, Linux 7.0.0.
 
 ```bash
 export PATH=$PWD/work/envs/workflow/bin:$PATH     # envs/workflow.yaml
 snakemake -s workflow/Snakefile --use-conda --cores 16 --resources mem_mb=27000 refsets
 ```
 
-The exploratory runs without a GC criterion have their
-own target, `refsets_gcfree` (same options).
+The exploratory runs without a GC criterion have their own target,
+`refsets_gcfree` (same options).
 
 `--resources mem_mb=27000` keeps the memory-hungry jobs on whole assemblies
 (EMBOSS `cpgplot`, CpGcluster.pl, CPGIFinder) within the machine's 30 GB.
-
 
 ## Open points
 

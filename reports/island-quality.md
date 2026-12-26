@@ -8,7 +8,7 @@ A CpG island detector reports every stretch of sequence that meets its
 criteria. Many of these islands are not found non-methylated by
 experiments, above all repeats. This page compares measures that could tell
 the two kinds apart. The copy number, the best one that needs no annotation,
-is explained on its own page (`reports/island-copy-number.md`).
+is explained on its own page, [Copy number](island-copy-number.md).
 
 In short:
 - The standard columns (length, GC, CpG density, obs/exp, score) help in
@@ -60,7 +60,7 @@ contrast as `flank_contrast`.
 
 Variants of these measures (the richer flank only, 2- and 3-letter words,
 the mean DUST score, the largest gap between CpGs) gave no better result;
-they are in the full report, `reports/island-measures.md`.
+they are in the [full report](island-measures.md).
 
 ## Method
 
@@ -68,8 +68,7 @@ The islands of cpgisle's five detectors on whole genomes were compared with
 regions that experiments found non-methylated: the Human Methylation Atlas
 in human (hg38), and Bio-CAP in human (hg19), mouse (mm9) and zebrafish
 (danRer7). An island that overlaps such a region is called confirmed. The
-references and their limits are on the Reference sets page
-(`reports/refsets.md`).
+references and their limits are on the [Reference sets](refsets.md) page.
 
 - **AUC**: how often a confirmed island has a higher value than another
   island. At 0.5 the measure says nothing; near 0 or 1 it separates the two
@@ -93,8 +92,8 @@ the values are not drawn.
 
 Findings:
 - **length, GC, CpG density**: in human, many of the other islands form a
-  peak at low values, where a smaller share is confirmed. In zebrafish, both kinds have
-  nearly the same distribution.
+  peak at low values, where a smaller share is confirmed. In zebrafish, both
+  kinds have nearly the same distribution.
 - **obs/exp**: nearly the same distribution in both genomes.
 - **copy number**: in both genomes, most confirmed islands have one or two
   copies and most of the others many more.
@@ -276,8 +275,8 @@ In short: a shuffled genome does not give an error rate for CpG islands.
 
 ## Setup and reproduction
 
-- Every variant, detector and genome: `reports/island-measures.md` (the full
-  report) and `results/measures/summary.md`.
+- Every variant, detector and genome: the [full report](island-measures.md)
+  and `results/measures/summary.md`.
 - Date: 2026-12-21 to 2026-12-23. Islands: cpgisle 0.3.2, five detectors
   with default settings, whole genomes; islands on the primary chromosomes
   are evaluated. The measures were computed with our own prototype,

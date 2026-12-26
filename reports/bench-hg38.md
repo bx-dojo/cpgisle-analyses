@@ -1,7 +1,17 @@
-# Benchmarks: hg38 chr21, whole hg38 and cpgisle thread scaling
+# Speed and memory on hg38
 
 Run time and memory of every tool on human chromosome 21 and, for the
 faster tools, on the whole human genome, and how cpgisle scales with threads.
+
+In short:
+- On the whole genome, cpgisle takes 1.5–4.8 s per method with 16 threads,
+  UCSC `cpg_lh` 42 s and CpGIScan 16–18 s.
+- With one thread, cpgisle is 2.4–2.7 times faster than `cpg_lh` and, on
+  chr21, 73 times faster than CpGcluster.pl.
+- With one thread it needs 244–292 MiB for the whole genome, with 16 threads
+  2.2–2.6 GiB; `cpg_lh` needs 3.1 GiB.
+- Threads help with an indexed FASTA file (10.5× faster with 16), hardly with
+  a gzip file (1.2×).
 
 ## Method
 
@@ -22,16 +32,16 @@ around the command (`-N`). The tables report:
 The conditions are the same for every run:
 
 - **One job at a time.** Every benchmark job claims all 16 cores, so
-  Snakemake runs them one after another. The machine was otherwise idle
-  (the user was asked not to use it), with sleep blocked.
+  Snakemake runs them one after another. The machine was otherwise idle, with
+  sleep blocked.
 - **Warm caches.** The warm-up run leaves the input in the page cache.
 - **A fresh output file.** The tool's output file is deleted before every
   run: CpGProD keeps an existing file and exits without computing
   (`docs/TOOLS.md`).
 - **The same output as the analyses.** Every chr21 benchmark output equals
-  the output of the same run on the Tool differences page
-  (`reports/diff-chr21.md`; `cmp`), apart from the date line in the EMBOSS
-  `cpgplot` headers. For EMBOSS `cpgreport` the Tool differences run kept
+  the output of the same run on the [Tool differences](diff-chr21.md) page
+  (compared with `cmp`), apart from the date line in the EMBOSS `cpgplot`
+  headers. For EMBOSS `cpgreport` the Tool differences run kept
   its GFF output and the benchmark writes the text report; both give the
   same islands.
 
@@ -71,7 +81,7 @@ for CPGIFinder on chr21 (21 min a run); set in `bench` in
 
 ## chr21 (46.7 Mb)
 
-Every run on one chromosome, grouped by method as in `reports/tools.md`.
+Every run on one chromosome, grouped by [method](tools.md#the-methods).
 Full table: `results/bench/hg38_chr21.md`.
 
 | method | tool | setting | -t | wall (s) | range (s) | CPU (s) | RSS (MiB) |
@@ -183,9 +193,9 @@ Memory at 1 thread: on whole hg38, cpgisle `ucsc` peaks at 244 MiB and
 `cpg_lh` at 3 176 MiB; on chr21, cpgisle `cpgcluster` at 56 MiB and
 CpGcluster.pl at 550 MiB.
 
-The other tools compute something different from cpgisle
-(`reports/diff-chr21.md`), so these ratios compare run times, not the same
-work (chr21, cpgisle at 1 thread):
+The other tools [compute something different](diff-chr21.md) from cpgisle,
+so these ratios compare run times, not the same work (chr21, cpgisle at 1
+thread):
 
 | method | tool | setting | tool (s) | cpgisle (s) | ratio |
 |---|---|---|---:|---:|---:|
@@ -202,24 +212,34 @@ method at one thread, and up to 163× with 16 threads.
 
 ## Setup and reproduction
 
-Date: 2026-12-16 for `cpg_lh`, CpGIScan and CpGProD; 2026-12-20 for
-marceelrf/cpg, EMBOSS and CpGcluster.pl on chr21 and for every cpgisle run
-(cpgisle 0.3.2); 2026-12-21 for CPGIFinder on chr21; all on the same
-machine. Before these reruns, marceelrf/cpg, EMBOSS, CpGcluster.pl and
-CPGIFinder had 3 timed runs on chr21 (CPGIFinder without a warm-up). Branch
-`analysis/setup`. Branch `analysis/bench-reps`. Branch
-`analysis/bench-cpgisle-032`. Branch `analysis/bench-cpgifinder-5`. Tools as
-pinned in `config/tools.yaml` on those dates (the other benchmarked tools
-unchanged in between), cpgisle 0.3.2; commands as in `config/runs.yaml` (the
-runs of `reports/diff-chr21.md`). Machine (`results/bench/machine.txt`):
-Intel Core Ultra 7 255H, 16 logical cores, 30 GB RAM, Linux 7.0.0, CPU
-governor `powersave` (the default), on mains power. hyperfine 2.0.0.
+Date: 2026-12-16 to 2026-12-21, all on the same machine. cpgisle 0.3.2; the
+other tools as pinned in `config/tools.yaml`; commands as in
+`config/runs.yaml`. Machine (`results/bench/machine.txt`): Intel Core Ultra 7
+255H, 16 logical cores, 30 GB RAM, Linux 7.0.0, CPU governor `powersave` (the
+default), on mains power. hyperfine 2.0.0.
 
 ```bash
 export PATH=$PWD/work/envs/workflow/bin:$PATH     # envs/workflow.yaml
 systemd-inhibit --what=sleep:idle:handle-lid-switch --mode=block \
     snakemake -s workflow/Snakefile --use-conda --cores 16 bench
 ```
+
+Tables: `results/bench/hg38_chr21.md`, `results/bench/hg38_genome.md`,
+`results/bench/hg38_scaling.md`; raw hyperfine exports (`*.json`) and the
+peak RSS of every run (`*.rss`) next to them. Repetitions are set in
+`config/config.yaml` (`bench`).
+
+## Notes on the runs
+
+Kept in this report for the record; the website leaves this section out.
+
+Dates: 2026-12-16 for `cpg_lh`, CpGIScan and CpGProD; 2026-12-20 for
+marceelrf/cpg, EMBOSS and CpGcluster.pl on chr21 and for every cpgisle run
+(cpgisle 0.3.2); 2026-12-21 for CPGIFinder on chr21. The versions of the
+other tools did not change in between. Before these reruns, marceelrf/cpg,
+EMBOSS, CpGcluster.pl and CPGIFinder had 3 timed runs on chr21 (CPGIFinder
+without a warm-up). Branches `analysis/setup`, `analysis/bench-reps`,
+`analysis/bench-cpgisle-032` and `analysis/bench-cpgifinder-5`.
 
 The 2026-12-20 runs: first the same command with the ten
 `results/bench/hg38_chr21/<run>.json` files of marceelrf/cpg, EMBOSS and
@@ -230,11 +250,6 @@ The 2026-12-21 run: the same command with
 and `--forcerun` on the first. The thread-scaling exports recorded the
 cpgisle binary with its absolute path; it was made relative to the
 repository afterwards, and the rule now passes a relative path.
-
-Tables: `results/bench/hg38_chr21.md`, `results/bench/hg38_genome.md`,
-`results/bench/hg38_scaling.md`; raw hyperfine exports (`*.json`) and the
-peak RSS of every run (`*.rss`) next to them. Repetitions are set in
-`config/config.yaml` (`bench`).
 
 ## Version checks
 
