@@ -96,8 +96,8 @@ our choice; the values form a continuous scale.
 | copies | class | meaning |
 |---|---|---|
 | ≤ 5 | unique | the sequence occurs once, or a few times at most |
-| > 5 to 100 | low-copy repeat | a small repeat family, duplicated genes or segments |
-| > 100 | high-copy repeat | a common repeat |
+| > 5 to 100 | low-copy repeat | the sequence occurs several times, for example in duplicated genes |
+| > 100 | high-copy repeat | the sequence occurs very often, as in common repeats |
 
 To add the class as a last column to the table from the command above:
 
