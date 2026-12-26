@@ -70,7 +70,7 @@ assemblies:
     # 57 sequences, Last-Modified 2020-01-23, 333,847,718 bytes. UCSC publishes
     # no MD5 for this file: SHA-256 of the copy downloaded 2026-12-26.
     genome_url: https://hgdownload.soe.ucsc.edu/goldenPath/galGal3/bigZips/galGal3.fa.gz
-    genome_sha256: ""  # filled in after the download, before the run
+    genome_sha256: 9e49baf35b173d20f521e8efc77912e062cbae77c31b45e830b669b9c4ef0ec6
   ornAna1:
     # 201,523 sequences, Last-Modified 2007-07-24, 604,971,438 bytes.
     genome_url: https://hgdownload.soe.ucsc.edu/goldenPath/ornAna1/bigZips/ornAna1.fa.gz
