@@ -4,6 +4,19 @@ Whether the copy number cut-offs hold, and whether sequence methods find
 non-methylated regions, in chicken, platypus, lizard and frog: four species
 that played no part in either finding.
 
+In short:
+- **The copy number cut-offs do not carry over to all four species.** By the
+  criteria fixed before the run they hold in lizard and frog, and fail in
+  chicken and platypus.
+- **In lizard the result can be an effect of the experiment.** It does not
+  hold among the islands on which Bio-CAP could place its reads. In frog it
+  does.
+- **Platypus is a real cost, not only a missing gain**: a cut-off of 3 loses
+  0.20–0.40 of the confirmed islands and raises the share of confirmed
+  ones by only 0.03–0.07.
+- **Detection is not a matter of mammals against the rest.** It works best in
+  chicken, worse in platypus (a mammal) and lizard, and hardly in frog.
+
 ## Questions
 
 1. **Copy number.** In human, mouse and zebrafish, islands with a median
@@ -61,3 +74,111 @@ in human), at most 0.15 is "as in zebrafish" (before: 0.06), anything
 between is "in between".
 
 Whatever comes out is reported, on this page and in the paper.
+
+## Results
+
+Run on 2026-12-26 with cpgisle 0.5.1 and Bowtie 1.3.1.
+
+| species | copy number, every island | copy number, measurable islands | best MCC | detection |
+|---|---|---|---:|---|
+| chicken | **fails** (1 of 5 detectors) | **fails** (0 of 5) | 0.597 | as in mammals |
+| platypus | **fails** (0 of 5) | **fails** (0 of 5) | 0.267 | in between |
+| lizard | holds (5 of 5) | **fails** (2 of 5) | 0.207 | in between |
+| frog | holds (5 of 5) | holds (4 of 5) | 0.111 | as in zebrafish |
+
+### Copy number
+
+Ranges over the five detectors, every island. "Share": the fraction of the
+islands that are confirmed. "Kept": the fraction of the confirmed islands
+that pass the cut-off.
+
+| species | AUC | share, all | share, ≤ 3 | kept, ≤ 3 | share, ≤ 5 | kept, ≤ 5 |
+|---|---:|---:|---:|---:|---:|---:|
+| chicken | 0.295–0.410 | 0.321–0.868 | 0.342–0.879 | 0.982–0.989 | 0.339–0.877 | 0.988–0.993 |
+| platypus | 0.389–0.445 | 0.147–0.307 | 0.180–0.359 | 0.595–0.797 | 0.177–0.357 | 0.693–0.843 |
+| lizard | 0.075–0.196 | 0.089–0.262 | 0.265–0.661 | 0.786–0.977 | 0.241–0.625 | 0.808–0.986 |
+| frog | 0.153–0.230 | 0.053–0.199 | 0.161–0.362 | 0.749–0.841 | 0.139–0.319 | 0.765–0.864 |
+
+- **Share**: rises in all four species for every detector and both cut-offs.
+  This part of the earlier finding holds everywhere; its size does not.
+- **Chicken**: 0.93–0.98 of the islands have at most 5 copies, so there is
+  little to filter. The cut-offs do no harm (at least 0.98 of the confirmed
+  islands are kept) and little good.
+- **Platypus**: 0.27–0.43 of the islands have more than 5 copies, but many of
+  them are confirmed. For `ucsc`, 0.22 of those with more than 5 to 100
+  copies are, against 0.32 of those with at most 5. With a cut-off of 3 the
+  MCC per base falls in 8 of 10 cases (five detectors, two samples).
+- **Lizard**: the largest gain. For `ucsc` the share rises from 0.23 to 0.54
+  at ≤ 3, with 0.97 of the confirmed islands kept.
+- **Frog**: for `ucsc` the share rises from 0.11 to 0.36, with 0.76 kept.
+- Leaving out sequences shorter than 100 kb changes no verdict.
+
+### Islands the experiment could measure
+
+| species | measurable islands | AUC among them | `ucsc`: share, all | `ucsc`: share, ≤ 3 |
+|---|---:|---:|---:|---:|
+| chicken | 0.849–0.939 | 0.325–0.478 | 0.795 | 0.796 |
+| platypus | 0.665–0.753 | 0.451–0.519 | 0.321 | 0.336 |
+| lizard | 0.314–0.575 | 0.266–0.343 | 0.506 | 0.559 |
+| frog | 0.349–0.596 | 0.136–0.336 | 0.235 | 0.399 |
+
+- **Lizard**: in more than half of the islands of four detectors, and in 0.42
+  of those of `hmm`, most reads fit several places. Nearly all islands with
+  more than 100 copies are of this kind, so that they are not confirmed says
+  little about their methylation. Three detectors miss the AUC of 0.30 by
+  0.02 to 0.04.
+- **Frog**: holds among the measurable islands too, so there the unplaced
+  reads do not explain it.
+
+### Detection
+
+- Chicken has the best agreement of all seven Bio-CAP species (0.597, against
+  0.49 in human and 0.44 in mouse), frog nearly the lowest.
+- The order follows how many of the non-methylated regions look like CpG
+  islands. The share of regions that meet the Gardiner-Garden criteria is
+  0.62–0.67 in chicken, 0.44–0.46 in platypus, 0.11–0.12 in lizard and
+  0.02–0.04 in frog.
+- With at most 3 copies the best MCC rises to 0.321 in lizard and 0.184 in
+  frog. In chicken it stays about the same (0.599), in platypus it falls
+  (0.255).
+
+## Seen after the run
+
+These points were not fixed beforehand and are no test of anything.
+
+- In lizard, repeated islands that could be measured are rarely confirmed as
+  well: for `ucsc`, 0.02 of the measurable islands with more than 5 to 100
+  copies, against 0.54 of those with at most 5. This points to a real
+  effect, but the fixed criterion was missed and is reported as missed.
+- "The filter helps wherever a genome has many repeated islands" is not a
+  safe rule either: platypus has many, and it does not help there. Why its
+  repeated islands are confirmed so much more often was not studied.
+
+## Consequences for the paper
+
+- Do not call the cut-offs general. They help in human, mouse, zebrafish,
+  lizard and frog, make little difference in chicken, and should not be used
+  in platypus. Lizard needs the remark on reads.
+- The same control with simulated reads has not been run for mouse and
+  zebrafish. In human the atlas's read counts answer the question
+  (`reports/island-copy-number.md`).
+- Zebrafish is not an exception, and the split is not between mammals and
+  the other vertebrates.
+
+## Reproduction
+
+```bash
+snakemake -s workflow/Snakefile --use-conda --cores 16 \
+  --resources mem_mb=22000 --rerun-triggers=mtime new_species
+```
+
+- Tables: `results/new_species/summary.md` (every detector, criteria
+  applied by the script), `islands.tsv`, `bins.tsv` (islands by copy
+  number), `scores.tsv`, `composition.tsv`.
+- Code: `scripts/measures/new_species.py`; settings in `config/config.yaml`,
+  section `new_species`.
+- The verdict table and the table by copy number were added to the script
+  after the run; the criteria are the ones above, and the other tables did
+  not change.
+- About 90 minutes, nearly all of it for the four Bowtie indexes, plus the
+  downloads of the genomes.

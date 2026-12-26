@@ -4,8 +4,8 @@
 
 Usage:
   new_species.py reads GENOME.fa REGEX N LENGTH READS.fa TABLE.tsv RUN=ISLANDS.tsv...
-  new_species.py islands OUT.tsv CUT,CUT MIN_UNIQUE LONG ASM=TABLE,UNIQUE,REF.bed,FAI...
-  new_species.py summary ISLANDS.tsv SCORES.tsv COMPOSITION.tsv OUT.md
+  new_species.py islands OUT.tsv BINS.tsv CUT,CUT MIN_UNIQUE LONG ASM=TABLE,UNIQUE,REF.bed,FAI...
+  new_species.py summary ISLANDS.tsv BINS.tsv SCORES.tsv COMPOSITION.tsv OUT.md
   new_species.py selftest
 
 reads    ISLANDS: cpgisle TSV with `kmer_copies`. For every island on a
@@ -19,8 +19,9 @@ islands  UNIQUE: `uniq -c` of the reads that align to one place. An island is
          `measurable`, `long`: sequences of at least LONG bases): AUC of the
          copy number (below 0.5: confirmed islands have fewer copies), and per
          cut-off the share of confirmed islands among those kept (precision),
-         the share of the confirmed islands kept (recall) and the MCC.
-summary  Markdown tables.
+         the share of the confirmed islands kept (recall) and the MCC. BINS:
+         islands by copy number, not part of the criteria.
+summary  Markdown tables, with the criteria of the report applied first.
 """
 import os
 import re
@@ -28,6 +29,22 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
+
+
+# The criteria of reports/new-species.md, fixed before the run.
+MAX_AUC, MIN_RECALL, MIN_DETECTORS = 0.30, 0.67, 4
+AS_MAMMALS, AS_ZEBRAFISH = 0.35, 0.15
+BINS = [(0, 5), (5, 100), (100, 10000), (10000, float("inf"))]
+
+
+def holds(r, cuts):
+    """Whether the copy number cut-offs hold for one row of ISLANDS."""
+    return bool(r["auc"] <= MAX_AUC and all(r[f"precision_{c}"] > r["precision_unfiltered"] and r[f"recall_{c}"] >= MIN_RECALL
+                                            for c in cuts))
+
+
+def detection(mcc):
+    return "as in mammals" if mcc >= AS_MAMMALS else "as in zebrafish" if mcc <= AS_ZEBRAFISH else "in between"
 
 
 def positions(start, end, n, length):
@@ -80,12 +97,12 @@ def fasta(path):
         yield name, "".join(chunks)
 
 
-def cmd_islands(out, cuts, min_unique, long, *specs):
+def cmd_islands(out, bins, cuts, min_unique, long, *specs):
     import pandas as pd
     from sklearn.metrics import roc_auc_score
     from evaluate import apply_cut, label, read_ref
     cuts = [float(c) for c in cuts.split(",")]
-    rows = []
+    rows, binned = [], []
     for spec in specs:
         asm, paths = spec.split("=", 1)
         table, unique, ref, fai = paths.split(",")
@@ -111,6 +128,13 @@ def cmd_islands(out, cuts, min_unique, long, *specs):
                     r = apply_cut(-np.where(ok, k, np.inf), y, -c)
                     row.update({f"{m}_{c:g}": v for m, v in r.items()})
                 rows.append(row)
+            for lo, hi in BINS:
+                b = g[(g["kmer_copies"] > lo) & (g["kmer_copies"] <= hi)]
+                m = b[b["measurable"]]
+                binned.append({"asm": asm, "run": run, "over": lo, "to": hi, "islands": len(b), "share": len(b) / len(g),
+                               "measurable": b["measurable"].mean(), "confirmed": b["real"].mean(),
+                               "confirmed_measurable": m["real"].mean()})
+    pd.DataFrame(binned).to_csv(bins, sep="\t", index=False, float_format="%.4f")
     pd.DataFrame(rows).to_csv(out, sep="\t", index=False, float_format="%.4f")
 
 
@@ -119,11 +143,20 @@ def md(head, rows):
     return "\n".join(out + ["| " + " | ".join(map(str, r)) + " |" for r in rows]) + "\n"
 
 
-def cmd_summary(islands, scores, comp, out):
+def cmd_summary(islands, bins, scores, comp, out):
     import pandas as pd
-    d, s, c = (pd.read_csv(p, sep="\t") for p in (islands, scores, comp))
+    d, b, s, c = (pd.read_csv(p, sep="\t") for p in (islands, bins, scores, comp))
     cuts = [x.split("_")[1] for x in d.columns if x.startswith("kept_")]
     text = ["# Four more vertebrates: tables\n", "Written by `scripts/measures/new_species.py summary`.\n"]
+    text.append("## Criteria\n")
+    best = s[s["run"].str.endswith(":all")].sort_values("MCC", ascending=False).drop_duplicates("asm").set_index("asm")
+    head, rows = ["assembly", "copy number holds, every island", "same, measurable islands", "best MCC", "detector and sample", "detection"], []
+    for asm in d["asm"].unique():
+        n = [d[(d["asm"] == asm) & (d["subset"] == sub)].apply(holds, axis=1, cuts=cuts) for sub in ("all", "measurable")]
+        x = best.loc[asm]
+        rows.append([asm] + [f"{'yes' if v.sum() >= MIN_DETECTORS else 'no'} ({v.sum()} of {len(v)})" for v in n]
+                    + [f"{x['MCC']:.3f}", f"{x['run'].split(':')[0]}, {x['set']}", detection(x["MCC"])])
+    text.append(md(head, rows))
     for sub, title in (("all", "every island"), ("measurable", "islands where at least half of the simulated reads align to one place"),
                        ("long", "islands on long sequences")):
         text.append(f"## Copy number: {title}\n")
@@ -134,6 +167,10 @@ def cmd_summary(islands, scores, comp, out):
                                f"{r.precision_unfiltered:.3f}"]
                               + [f"{r[f'{m}_{k}']:.3f}" for k in cuts for m in ("precision", "recall")]
                               for _, r in d[d["subset"] == sub].iterrows()]))
+    text.append("## Islands by copy number\n")
+    text.append(md(["assembly and detector", "copies", "share of the islands", "measurable", "confirmed", "confirmed, measurable islands"],
+                   [[f"{r.asm} {r.run}", f"> {r.over:g} to {r.to:g}", f"{r.share:.3f}", f"{r.measurable:.3f}", f"{r.confirmed:.3f}",
+                     f"{r.confirmed_measurable:.3f}"] for r in b.itertuples()]))
     text.append("## Agreement with Bio-CAP (MCC per base)\n")
     s[["detector", "cut"]] = s["run"].str.split(":", expand=True)
     p = s.pivot_table(index=["asm", "set", "detector"], columns="cut", values="MCC", sort=False)
@@ -151,6 +188,10 @@ def selftest():
     assert positions(0, 54, 10, 51) == [0, 1, 2, 3]
     p = positions(100, 1000, 10, 51)
     assert len(p) == 10 and p[0] == 100 and p[-1] == 949
+    r = {"auc": 0.30, "precision_unfiltered": 0.5, "precision_3": 0.6, "recall_3": 0.67}
+    assert holds(r, ["3"])
+    assert not any(holds({**r, k: v}, ["3"]) for k, v in (("auc", 0.301), ("precision_3", 0.5), ("recall_3", 0.669)))
+    assert [detection(x) for x in (0.35, 0.349, 0.151, 0.15)] == ["as in mammals", "in between", "in between", "as in zebrafish"]
     print("ok")
 
 

@@ -1470,7 +1470,7 @@ NS_ASMS = list(NS["universe"])
 
 rule new_species:
     input:
-        expand("results/new_species/{t}.tsv", t=["islands", "scores", "composition"]),
+        expand("results/new_species/{t}.tsv", t=["islands", "bins", "scores", "composition"]),
         "results/new_species/summary.md",
 
 
@@ -1554,7 +1554,8 @@ rule new_species_islands:
         fai=expand("work/inputs/{asm}_genome.fa.fai", asm=NS_ASMS),
         script=S("measures/new_species.py", "measures/evaluate.py"),
     output:
-        "results/new_species/islands.tsv",
+        islands="results/new_species/islands.tsv",
+        bins="results/new_species/bins.tsv",
     params:
         cutoffs=",".join(str(c) for c in NS["cutoffs"]),
         specs=" ".join(f"{a}=work/new_species/{a}/islands.tsv,work/new_species/{a}/unique.txt,"
@@ -1564,7 +1565,7 @@ rule new_species_islands:
     resources:
         mem_mb=8000,
     shell:
-        'export PATH="$CONDA_PREFIX/bin:$PATH"; python -I scripts/measures/new_species.py islands {output} '
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; python -I scripts/measures/new_species.py islands {output.islands} {output.bins} '
         "{params.cutoffs} {NS[reads][min_unique]} {NS[long_sequence]} {params.specs}"
 
 
@@ -1603,6 +1604,7 @@ rule new_species_tables:
         scores=expand("work/new_species/{asm}/scores.tsv", asm=NS_ASMS),
         comps=expand("results/refsets/{asm}/biocap_composition.tsv", asm=NS_ASMS),
         islands="results/new_species/islands.tsv",
+        bins="results/new_species/bins.tsv",
         script=S("measures/new_species.py"),
     output:
         scores="results/new_species/scores.tsv",
@@ -1618,4 +1620,4 @@ rule new_species_tables:
         "| awk 'NR == 1 || !/^asm\\t/' > {output.scores}; "
         "for a in {params.asms}; do awk -v a=$a -v OFS='\\t' 'NR == 1 {{ print \"asm\", $0; next }} {{ print a, $0 }}' results/refsets/$a/biocap_composition.tsv; done "
         "| awk 'NR == 1 || !/^asm\\t/' > {output.comp}; "
-        "python -I scripts/measures/new_species.py summary {input.islands} {output.scores} {output.comp} {output.md}"
+        "python -I scripts/measures/new_species.py summary {input.islands} {input.bins} {output.scores} {output.comp} {output.md}"
