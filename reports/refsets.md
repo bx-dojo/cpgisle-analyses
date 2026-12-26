@@ -12,6 +12,14 @@ In short:
 - **Zebrafish**: no tool finds the regions, with or without a GC criterion.
 - cpgisle `ucsc` and `cpgcluster` score the same as the original tools.
 
+![Agreement of every tool with the experiments in human, mouse and zebrafish. In human and mouse the Takai–Jones runs score highest or close to it, in zebrafish every tool is close to 0](../results/refsets/agreement.svg)
+
+Each dot is one set of regions: for the Methylation Atlas the regions
+unmethylated in any cell type, in all of them and in hepatocytes, for Bio-CAP
+one sample each. The measure (MCC) is explained under [Scoring](#scoring), the
+values are in the tables below. CPGIFinder with its defaults is not shown,
+because it gives no output on a genome.
+
 ## The references
 
 The UCSC CpG island track is the output of one method (`cpg_lh`), so it

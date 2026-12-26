@@ -13,6 +13,13 @@ In short:
 - Threads help with an indexed FASTA file (10.5× faster with 16), hardly with
   a gzip file (1.2×).
 
+![Run time of every tool on human chr21 and of the faster tools on the whole human genome, on a logarithmic scale. In every published method, cpgisle with 16 threads is the fastest](../results/bench/speed.svg)
+
+Each dot is the median of five runs; each step of the scale is ten times
+longer than the one before. The lines join the two thread counts of cpgisle.
+marceelrf/cpg ran with 16 threads too, and CpGIScan uses several by itself.
+The values are in the tables below.
+
 ## Method
 
 Each run is a tool's command timed with hyperfine, the same way for every

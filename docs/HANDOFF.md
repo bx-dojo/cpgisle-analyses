@@ -537,6 +537,14 @@ cpgisle's own development.
      cells, so that every table fits a window of 1300 px without scrolling.
    On the Tools page the input and output formats now follow the sections of
    the tools.
+13. **Charts on two comparison pages** (2026-12-26, branch
+   `analysis/site-charts`, merged the same day): median run time of every tool
+   (`results/bench/speed.svg`, rule `bench_chart`) and agreement with the
+   experiments (`results/refsets/agreement.svg`, rule `refsets_chart`), both
+   by `scripts/charts.py` from the existing exports and scores; no tool was
+   rerun. cpgisle is blue, every other tool gray; the rows are those of the
+   page tables (`ROWS` in the script: a new run has to be added there, or the
+   script stops).
 
 ## Running things on this machine
 

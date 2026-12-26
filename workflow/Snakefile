@@ -88,6 +88,7 @@ rule bench:
         f"results/bench/{config['bench']['chr21_input']}.md",
         f"results/bench/{config['bench']['genome_input']}.md",
         "results/bench/hg38_scaling.md",
+        "results/bench/speed.svg",
 
 
 # Checks of the pinned cpgisle against the UCSC tables and the original tools
@@ -764,6 +765,23 @@ rule bench_scaling_table:
         "'hg38.fa.gz=results/bench/hg38_scaling/scaling_gz:scaling'"
 
 
+rule bench_chart:
+    input:
+        [f"results/bench/{i}/{r}.t{t}.json" for i in (BENCH["chr21_input"], BENCH["genome_input"])
+         for r, t in bench_jobs(i)],
+        script=S("charts.py"),
+    output:
+        "results/bench/speed.svg",
+    params:
+        chr21=f"results/bench/{BENCH['chr21_input']}",
+        genome=f"results/bench/{BENCH['genome_input']}",
+    conda:
+        "../envs/measures.yaml"
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; python -I scripts/charts.py speed {output} '
+        "'human chr21={params.chr21}' 'whole human genome (faster tools)={params.genome}'"
+
+
 # ---------------------------------------------------------------------------
 # Analysis 2: all runs on whole assemblies, scored against reference sets of
 # non-methylated regions (config `refsets`, `analysis2`; reports/refsets.md).
@@ -788,6 +806,8 @@ A2_RUNS = [r for r in RUNS if r not in A2["skip_runs"]]
 
 A2_SCORES = [f"results/refsets/{asm}/{rs}.tsv" for asm in A2["assemblies"] for rs in refsets_of(asm)]
 A2_LABEL = {"biocap": "Bio-CAP", "hma": "HMA"}
+A2_PANEL = {"hg38/hma": r"human\nMethylation Atlas", "hg19/biocap": r"human\nBio-CAP",
+            "mm9/biocap": r"mouse\nBio-CAP", "danRer7/biocap": r"zebrafish\nBio-CAP"}  # titles in the chart
 
 
 rule refsets:
@@ -795,6 +815,21 @@ rule refsets:
         A2_SCORES,
         "results/refsets/summary.md",
         "results/refsets/hg38_hma_sets.md",
+        "results/refsets/agreement.svg",
+
+
+rule refsets_chart:
+    input:
+        A2_SCORES,
+        script=S("charts.py"),
+    output:
+        "results/refsets/agreement.svg",
+    params:
+        specs=" ".join(f"'{A2_PANEL[k]}=results/refsets/{k}.tsv={','.join(v)}'" for k, v in A2["main_sets"].items()),
+    conda:
+        "../envs/measures.yaml"
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; python -I scripts/charts.py refsets {output} {params.specs}'
 
 
 rule refsets_summary:
