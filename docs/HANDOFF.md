@@ -584,7 +584,7 @@ cpgisle's own development.
   on 2026-12-25; the workflow makes them again from the seed if a run needs
   them (about 20 minutes).
 - Targets: `validation`, `diff`, `probes`, `species`, `bench`, `refsets`,
-  `refsets_gcfree`, `measures`, `measures_cost`. Run `bench` and
+  `refsets_gcfree`, `measures`, `measures_cost`, `new_species`. Run `bench` and
   `measures_cost` alone, with nothing else on the machine.
 - `data/` (4.5 GB: assemblies, reference sets, tools) and `work/` (56 GB)
   were moved here from `../cpgisle-manuscript` on 2026-12-18 with their
