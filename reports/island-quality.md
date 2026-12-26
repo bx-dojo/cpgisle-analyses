@@ -14,7 +14,10 @@ In short:
 - The standard columns (length, GC, CpG density, obs/exp, score) help in
   human and mouse, but only a little in zebrafish.
 - Two further measures work in all three organisms: the copy number of an
-  island's sequence, and the repeat annotation where a genome has one.
+  island's sequence, and the repeat annotation where a genome has one. Tested
+  on four more species, the copy number works in lizard and frog, but not in
+  chicken and platypus
+  ([Copy number](island-copy-number.md#results-in-four-more-species)).
 - The others (surroundings, sequence diversity, CpG spacing) add little to
   the copy number.
 
@@ -136,6 +139,10 @@ Findings:
 - **CpG spacing, CpG_MI**: the same pattern; CpG_MI reaches higher values.
 
 In short: only the two measures of repeats work in all three organisms.
+They do not work in every genome (see
+[four more species](island-copy-number.md#results-in-four-more-species)),
+and in mouse part of the result may come from repeats that the experiment
+[could not measure](island-copy-number.md#islands-the-experiment-could-measure).
 
 ### Gain over the standard columns
 

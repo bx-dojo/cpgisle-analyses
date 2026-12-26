@@ -9,9 +9,13 @@ In short:
   1 or 2 for unique sequence, up to many thousands for a repeat.
 - An island whose sequence is repeated is rarely one that experiments find
   non-methylated.
-- Keeping the islands with at most 3 to 5 copies raises the share of
-  confirmed islands for every detector and genome tested here, and keeps
-  most of the confirmed ones.
+- Keeping the islands with at most 3 to 5 copies clearly helps in human,
+  zebrafish and frog. In mouse and lizard it seems to, but the experiment
+  could not measure most of the islands removed
+  ([below](#islands-the-experiment-could-measure)). In chicken it changes
+  little, and in platypus it loses many confirmed islands
+  ([below](#results-in-four-more-species)).
+- So it is an option, not a general rule: check it on your genome first.
 - A low copy number means "not repeated". It does not prove that an island
   is non-methylated.
 
@@ -203,6 +207,37 @@ one.
 In short: 3 to 5 is a good start in these genomes. Report the cut-off, the
 cpgisle version and the sequences left out of the counts with the results.
 
+### Results in four more species
+
+The cut-offs were chosen on the genomes above. They were then tested on four
+species that had no part in the choice, with criteria fixed before the run:
+an AUC of at most 0.30, a higher share of confirmed islands, and at least
+0.67 of the confirmed islands kept, for at least four of the five detectors.
+
+Ranges over the five detectors:
+
+| species | assembly | share, all | share, ≤ 3 | kept, ≤ 3 | criteria met |
+|---|---|---:|---:|---:|---|
+| chicken | galGal3 | 0.32–0.87 | 0.34–0.88 | 0.98–0.99 | no (1 of 5) |
+| platypus | ornAna1 | 0.15–0.31 | 0.18–0.36 | 0.60–0.80 | no (0 of 5) |
+| lizard | anoCar2 | 0.09–0.26 | 0.26–0.66 | 0.79–0.98 | yes (5 of 5) |
+| frog | xenTro3 | 0.05–0.20 | 0.16–0.36 | 0.75–0.84 | yes (5 of 5) |
+
+Findings:
+- **chicken**: 0.93–0.98 of the islands have at most 5 copies, so there is
+  almost nothing to filter. The cut-off does no harm.
+- **platypus**: many islands are repeated, and many of those are confirmed.
+  The cut-off loses 0.20–0.40 of the confirmed islands for a small gain in
+  the share.
+- **lizard**: the largest gain, but part of it may come from the experiment:
+  among the [islands it could measure](#islands-the-experiment-could-measure),
+  only two of five detectors meet the criteria.
+- **frog**: a clear gain, also among those islands (four of five).
+
+In short: the cut-off is useful in many genomes, but not in all. Before
+using it on a new genome, look at how many islands it removes, and compare
+with experimental data where there are any.
+
 ### Limits
 
 - **Repeats are hard to measure.** Both experiments place short reads on
@@ -211,15 +246,17 @@ cpgisle version and the sequences left out of the counts with the results.
   non-methylated island inside a repeat can be missing from it. In human
   this does not explain the result: read counts of the Human Methylation
   Atlas show that nearly all of the most repeated islands were measured,
-  and were methylated ([below](#read-coverage-of-the-repeated-islands)). For
-  mouse and zebrafish it was not checked.
+  and were methylated ([below](#read-coverage-of-the-repeated-islands)). Nor
+  does it in zebrafish and frog, but in mouse and lizard it can
+  ([below](#islands-the-experiment-could-measure)).
 - **Not every tissue was sampled.** An island outside the experimental
   regions may be non-methylated in another tissue, so the shares are
   probably too low.
-- **Three organisms.** In a polyploid genome, or an assembly in which
-  duplicated sequence was not merged, real islands can have several copies
-  and a cut-off of 3 to 5 may be too strict. This was not tested; look at
-  the distribution of the values first.
+- **Not every genome.** In platypus the cut-off removes many confirmed
+  islands. It may also be too strict in a polyploid genome, or an assembly
+  in which duplicated sequence was not merged, because real islands can
+  have several copies there; this was not tested. Look at the distribution
+  of the values first.
 
 ## Evidence
 
@@ -246,8 +283,9 @@ completely.
 | `cpgcluster` | 0.16 | 0.20 | 0.17 | 0.14 |
 | `hmm` | 0.18 | 0.20 | 0.05 | 0.16 |
 
-In every genome and for every detector, confirmed islands have the lower
-copy number. The repeat annotation of the UCSC genomes does about as well;
+In these genomes and for every detector, confirmed islands have the lower
+copy number. In the four species tested later the AUC is 0.08–0.23 in lizard
+and frog, 0.30–0.41 in chicken and 0.39–0.44 in platypus. The repeat annotation of the UCSC genomes does about as well;
 the [other measures](island-quality.md) tested do not work in all three
 organisms.
 
@@ -285,15 +323,50 @@ Findings:
 In short: in human, repeated islands are rarely confirmed because they are
 methylated, not because the experiment could not see them.
 
+### Islands the experiment could measure
+
+For the other species there are no such read counts. Instead, 10 reads of
+51 bp (the length used by Bio-CAP) were taken from each island and aligned to
+the genome by the rules of that study. An island is measurable when at least
+half of its reads fit one place only. The criteria are those of the
+[four more species](#results-in-four-more-species).
+
+| species | measurable islands | `ucsc`: share, all | `ucsc`: share, ≤ 3 | criteria met |
+|---|---:|---:|---:|---|
+| mouse | 0.58–0.88 | 0.97 | 0.98 | no (2 of 5) |
+| zebrafish | 0.30–0.57 | 0.35 | 0.51 | yes (4 of 5) |
+| chicken | 0.85–0.94 | 0.80 | 0.80 | no (0 of 5) |
+| platypus | 0.67–0.75 | 0.32 | 0.34 | no (0 of 5) |
+| lizard | 0.31–0.58 | 0.51 | 0.56 | no (2 of 5) |
+| frog | 0.35–0.60 | 0.24 | 0.40 | yes (4 of 5) |
+
+"Measurable islands" is the range over the five detectors; the two shares
+count measurable islands only.
+
+Findings:
+- **mouse**: nearly all measurable `ucsc` islands are confirmed, with or
+  without the cut-off. Most of the gain in the tables above comes from
+  islands the experiment could hardly see, so they may or may not be
+  methylated.
+- **zebrafish and frog**: the cut-off helps among the measurable islands too.
+
+In short: the evidence for the cut-off is strongest in human, zebrafish and
+frog.
+
 ## Setup and reproduction
 
 - Every table and definition: the [full report](island-measures.md) and
-  `results/measures/summary.md`.
+  `results/measures/summary.md`; for the four species tested later, the
+  [report on them](new-species.md) and `results/new_species/summary.md`
+  (cpgisle 0.5.1, 2026-12-26), and for the measurable islands
+  `results/new_species/read_check.md` (2026-12-27).
 - Date: 2026-12-21 to 2026-12-23. Islands: cpgisle 0.3.2, five detectors
   with default settings, whole genomes; islands on the primary chromosomes
   are evaluated. The measures were computed with our own prototype,
   `scripts/measures/measures.py`; cpgisle 0.4.0 gives the same values. An
-  island without a value (shorter than 16 bp) counts as kept.
+  island without a value (shorter than 16 bp) counts as kept, but as removed
+  in the four species tested later and among the measurable islands, as by
+  cpgisle's filter (only `cpgcluster` has such islands in number).
 - Code: `scripts/measures/explain.py` (diagrams and examples),
   `scripts/measures/histograms.py` (histograms; their bars are in
   `results/measures/hist.tsv`),

@@ -552,14 +552,15 @@ cpgisle's own development.
    hold in lizard and frog and fail in chicken and platypus; in lizard they
    fail among the islands on which Bio-CAP could place reads. Best MCC:
    chicken 0.597, platypus 0.267, lizard 0.207, frog 0.111. The paper must
-   not call the cut-offs general. Open, for the user to decide:
-   - `reports/island-copy-number.md` (website) says "every detector and
-     genome tested here" and "Three organisms": to be extended with this
-     result;
-   - the control with simulated reads for mouse and zebrafish (mm9, danRer7),
-     whose result can be an effect of unplaced reads as in lizard;
-   - whether cpgisle's documentation recommends the cut-offs in general
-     (cpgisle session).
+   not call the cut-offs general. With the user's go (2026-12-26):
+   - the same read control for mouse and zebrafish (target `read_check`,
+     criteria committed before the run, `95fdff9`): zebrafish passes (4 of 5
+     detectors among the measurable islands), mouse fails (2 of 5), so the
+     mouse result can be an effect of unplaced reads;
+   - `reports/island-copy-number.md` and `reports/island-quality.md` (website)
+     carry both results.
+   Open: whether cpgisle's documentation recommends the cut-offs in general
+   (cpgisle session).
    A change to `scripts/measures/new_species.py` makes Snakemake rebuild the
    Bowtie indexes (about an hour, they are temporary); when the read-making
    part did not change, `touch` `islands.tsv` and `unique.txt` in

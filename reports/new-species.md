@@ -14,6 +14,8 @@ In short:
 - **Platypus is a real cost, not only a missing gain**: a cut-off of 3 loses
   0.20–0.40 of the confirmed islands and raises the share of confirmed
   ones by only 0.03–0.07.
+- **The same control on two earlier species**: zebrafish passes, mouse does
+  not. The earlier result in mouse can be an effect of the experiment too.
 - **Detection is not a matter of mammals against the rest.** It works best in
   chicken, worse in platypus (a mammal) and lizard, and hardly in frog.
 
@@ -156,12 +158,14 @@ These points were not fixed beforehand and are no test of anything.
 
 ## Consequences for the paper
 
-- Do not call the cut-offs general. They help in human, mouse, zebrafish,
-  lizard and frog, make little difference in chicken, and should not be used
-  in platypus. Lizard needs the remark on reads.
-- The same control with simulated reads has not been run for mouse and
-  zebrafish. In human the atlas's read counts answer the question
-  (`reports/island-copy-number.md`).
+- Do not call the cut-offs general. The evidence, species by species:
+  - human, zebrafish and frog: they help, and unplaced reads do not explain
+    it (in human by the atlas's read counts, see
+    `reports/island-copy-number.md`);
+  - mouse and lizard: they help by Bio-CAP, but unplaced reads can explain
+    it;
+  - chicken: little difference;
+  - platypus: they should not be used.
 - Zebrafish is not an exception, and the split is not between mammals and
   the other vertebrates.
 
@@ -176,6 +180,34 @@ Fixed on 2026-12-26, before the reads were aligned: when the criteria hold
 among the measurable islands for at least four of the five detectors, the
 earlier result stands for that species; otherwise it can be an effect of the
 unplaced reads, and the page on the copy number and the paper say so.
+
+Result (2026-12-27, `results/new_species/read_check.md`):
+
+| species | copy number, every island | copy number, measurable islands |
+|---|---|---|
+| mouse (mm9) | holds (5 of 5 detectors) | **fails** (2 of 5: `takai-jones`, `hmm`) |
+| zebrafish (danRer7) | holds (5 of 5) | holds (4 of 5, not `ggf`) |
+
+| species | measurable islands | AUC among them | `ucsc`: share, all | `ucsc`: share, ≤ 3 |
+|---|---:|---:|---:|---:|
+| mouse | 0.578–0.880 | 0.165–0.389 | 0.974 | 0.977 |
+| zebrafish | 0.297–0.572 | 0.197–0.309 | 0.352 | 0.507 |
+
+- **Mouse**: for `ucsc` the share of confirmed islands rises from 0.67 to
+  0.97 with at most 3 copies, but among the measurable islands it is 0.97
+  without any filter. Most of the gain therefore comes from islands on which
+  Bio-CAP could hardly place reads, and it cannot say whether they are
+  methylated. Of the few islands with more than 5 to 100 copies that could be
+  measured, 0.59 are confirmed. The filter does little harm: 0.92–1.00 of the
+  confirmed measurable islands are kept.
+- **Zebrafish**: the earlier result stands. Of the measurable `ucsc` islands
+  with more than 5 to 100 copies, 0.03 are confirmed, against 0.48 of those
+  with at most 5.
+- The values for every island equal those of the earlier analysis
+  (`results/measures/fixed.tsv`, `auc.tsv`), except the shares for
+  `cpgcluster`, which differ by up to 0.025: 0.01–0.03 of its islands are
+  shorter than 16 bp and have no copy number. The earlier analysis kept
+  them; here they are removed, as by cpgisle's filter.
 
 ## Reproduction
 
@@ -193,4 +225,5 @@ snakemake -s workflow/Snakefile --use-conda --cores 16 \
   after the run; the criteria are the ones above, and the other tables did
   not change.
 - About 90 minutes, nearly all of it for the four Bowtie indexes, plus the
-  downloads of the genomes.
+  downloads of the genomes. The read control for mouse and zebrafish is the
+  target `read_check` (`scripts/measures/read_check.py`), about 30 minutes.
