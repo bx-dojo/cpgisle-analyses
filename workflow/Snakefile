@@ -1537,7 +1537,7 @@ rule new_species_align:
         mem_mb=8000,
     shell:
         "$CONDA_PREFIX/bin/bowtie -f -v {NS[reads][mismatches]} -m 1 -p {threads} --suppress 2,3,4,5,6,7,8 "
-        "{input.index}/g {input.reads} 2> {log} | sort -n -S 2G | uniq -c > {output}"
+        "-x {input.index}/g {input.reads} 2> {log} | sort -n -S 2G | uniq -c > {output}"
 
 
 rule new_species_islands:
