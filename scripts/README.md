@@ -49,6 +49,7 @@ Called by the workflow targets `refsets` and `refsets_gcfree` (exploratory) (`re
 | `refsets/score.py UNIVERSE REF OUT RUN=NORM...` | per-base and per-island scores of each run against each set (numpy interval arithmetic; agrees with `score_islands.py` on hg38 chr21) |
 | `refsets/composition.py GENOME.fa REF.bed REGEX` | GC, CpG per kb and CpG o/e of each reference set (pooled and median per region) against its genome, and the fraction of regions that as a whole meet the GGF and Takai–Jones criteria |
 | `refsets/summarize.py [--title T] [--coverage] [--celltypes CELLS.md LABEL=SCORES=COMP] [--composition LABEL=COMP=SET,...] OUT.md LABEL=SCORES=SET,...` | Markdown tables of the scores and compositions: main sets (`analysis2.main_sets`) and, for the supplement, MCC, island recall and composition of every atlas set; `--coverage` adds the fraction of the universe each run covers |
+| `charts.py speed\|refsets OUT.svg TITLE=...` | charts of the Speed and memory page (median run time of every tool) and of the Reference sets page (MCC of every tool), made from the benchmark exports and the scores |
 
 ## `measures/`: per-island quality measures
 
