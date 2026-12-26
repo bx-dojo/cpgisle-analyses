@@ -518,6 +518,25 @@ cpgisle's own development.
    `scripts/site_pages.py`). `data/tools/cpgisle/INSTALLED.txt` was given an
    older file date, so that the unchanged outputs, those of `bench`
    included, do not count as outdated.
+12. **Website pages refined** (2026-12-26, branch `analysis/site-refine`,
+   made from `analysis/cpgisle-0.5.1`). No measured number changed. For new
+   pages and edits:
+   - every page, the index included, starts with one sentence and an
+     "In short:" list of its main results (the text of the index is `INTRO` in
+     `scripts/site_pages.py`: keep it in line with the reports);
+   - decisions, approvals, dates of reruns and single-run timings do not
+     belong on the pages: they go in this file or in the section "Notes on the
+     runs" of the report, which the website leaves out like "Version checks";
+   - a report links to another one with a Markdown link and the name of the
+     page (`[Tool differences](diff-chr21.md#synthetic-probes)`), which works
+     on GitHub and on the website; names of entries in `docs/DEFECTS.md` in
+     backticks become links on the website;
+   - obs/exp, not o/e or O/E; digit groups with a space, not a comma;
+     positions without digit groups;
+   - `site/theme/tables.css` gives the pages 960 px and the tables tighter
+     cells, so that every table fits a window of 1300 px without scrolling.
+   On the Tools page the input and output formats now follow the sections of
+   the tools.
 
 ## Running things on this machine
 
