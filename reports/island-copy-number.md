@@ -7,8 +7,8 @@ doubtful CpG islands without a repeat annotation.
 In short:
 - The copy number says how often an island's sequence occurs in the genome:
   1 or 2 for unique sequence, up to many thousands for a repeat.
-- An island whose sequence is repeated is rarely one that experiments find
-  non-methylated.
+- In most species tested, an island whose sequence is repeated is rarely one
+  that experiments find non-methylated. Platypus is the exception.
 - Keeping the islands with at most 3 to 5 copies clearly helps in human,
   zebrafish and frog. In mouse and lizard it seems to, but the experiment
   could not measure most of the islands removed
@@ -234,7 +234,7 @@ Findings:
   only two of five detectors meet the criteria.
 - **frog**: a clear gain, also among those islands (four of five).
 
-In short: the cut-off is useful in many genomes, but not in all. Before
+In short: the cut-off helps in some genomes, but not in all. Before
 using it on a new genome, look at how many islands it removes, and compare
 with experimental data where there are any.
 
