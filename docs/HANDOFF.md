@@ -538,7 +538,7 @@ cpgisle's own development.
    On the Tools page the input and output formats now follow the sections of
    the tools.
 13. **Charts on two comparison pages** (2026-12-26, branch
-   `analysis/site-charts`): median run time of every tool
+   `analysis/site-charts`, merged the same day): median run time of every tool
    (`results/bench/speed.svg`, rule `bench_chart`) and agreement with the
    experiments (`results/refsets/agreement.svg`, rule `refsets_chart`), both
    by `scripts/charts.py` from the existing exports and scores; no tool was
