@@ -78,8 +78,8 @@ In short:
 - In human and mouse, the strict Takai–Jones criteria agree best with
   experiments; in zebrafish, no method finds the non-methylated regions
   ([Reference sets](reference-sets.md)).
-- The copy number of an island's sequence tells most reliable islands from
-  doubtful ones ([Copy number](copy-number.md)).
+- The copy number of an island's sequence shows whether the island is likely
+  a repeat ([Copy number](copy-number.md)).
 """
 
 

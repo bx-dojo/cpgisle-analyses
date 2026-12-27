@@ -191,7 +191,13 @@ rule fetch_genome:
         md5=lambda w: config["assemblies"][w.asm].get("genome_md5", "none published"),
     shell:
         """
-        curl -sSfL --retry 3 -o {output.fa}.part {params.url}
+        # A dropped connection is resumed, also by the next run (the .part file is
+        # kept); the checksum decides when the file is complete.
+        for i in $(seq 100); do
+            curl -sSfL -C - --speed-time 60 --speed-limit 1000 -o {output.fa}.part {params.url} || true
+            {params.check} 2> /dev/null && break
+            sleep 5
+        done
         {params.check}
         mv {output.fa}.part {output.fa}
         printf 'url\\t%s\\ndate\\t%s\\nmd5\\t%s\\nsha256\\t%s\\n' {params.url} "$(date -u +%FT%TZ)" \\
@@ -801,6 +807,11 @@ def refsets_of(asm):
     return out
 
 
+def universe_of(asm):
+    """Sequences scored, as a regular expression (full match of the name)."""
+    return config["new_species"]["universe"].get(asm, A2["universe"])
+
+
 A2_RUNS = [r for r in RUNS if r not in A2["skip_runs"]]
 
 
@@ -864,7 +875,7 @@ rule refset_composition:
     wildcard_constraints:
         refset="biocap|hma",
     params:
-        regex=A2["universe"],
+        regex=lambda w: universe_of(w.asm),
     resources:
         mem_mb=4000,
     shell:
@@ -939,7 +950,7 @@ rule universe:
     output:
         "work/refsets/{asm}/universe.bed",
     params:
-        regex=A2["universe"],
+        regex=lambda w: universe_of(w.asm),
     shell:
         "python3 -I scripts/refsets/acgt_bed.py {input.fa} '{params.regex}' > {output}"
 
@@ -1445,3 +1456,209 @@ rule measures_cost:
                                          for i in range(BENCH["warmup"], MS_COST_N)) for s in MS_COST_STEPS),
     shell:
         "python3 -I scripts/measures/cost.py {output} {params.specs}"
+
+
+# Two findings tested on four more vertebrates (config `new_species`;
+# reports/new-species.md): cpgisle's five algorithms, copy numbers from
+# cpgisle itself (`--measures kmer`), labels and scores from Bio-CAP.
+#
+#   snakemake --use-conda --cores 16 --resources mem_mb=27000 --rerun-triggers=mtime new_species
+
+NS = config["new_species"]
+NS_ASMS = list(NS["universe"])
+
+
+rule new_species:
+    input:
+        expand("results/new_species/{t}.tsv", t=["islands", "bins", "scores", "composition"]),
+        "results/new_species/summary.md",
+
+
+rule new_species_run:
+    # The run of config/runs.yaml with the copy number column added.
+    input:
+        fa="work/inputs/{asm}_genome.fa",
+        tool="data/tools/cpgisle/INSTALLED.txt",
+    output:
+        raw="work/new_species/{asm}/{run}.tsv",
+    log:
+        "work/new_species/{asm}/{run}.log",
+    threads: config["threads"]
+    params:
+        cmd=lambda w, input, output, threads: RUNS[w.run]["cmd"].replace(" -q ", " -q --measures kmer ").format(
+            bin=tool_bin("cpgisle"), fa=input.fa, out=output.raw, threads=threads),
+    shell:
+        "{params.cmd} 2> {log}"
+
+
+rule new_species_reads:
+    input:
+        fa="work/inputs/{asm}_genome.fa",
+        islands=expand("work/new_species/{{asm}}/{run}.tsv", run=NS["runs"]),
+        script=S("measures/new_species.py", "measures/evaluate.py"),
+    output:
+        reads=temp("work/new_species/{asm}/reads.fa"),
+        table="work/new_species/{asm}/islands.tsv",
+    params:
+        regex=lambda w: universe_of(w.asm),
+        pairs=lambda w: " ".join(f"{r}=work/new_species/{w.asm}/{r}.tsv" for r in NS["runs"]),
+    conda:
+        "../envs/measures.yaml"
+    resources:
+        mem_mb=8000,
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; python -I scripts/measures/new_species.py reads {input.fa} '
+        "'{params.regex}' {NS[reads][n]} {NS[reads][length]} {output.reads} {output.table} {params.pairs}"
+
+
+rule new_species_index:
+    input:
+        "work/inputs/{asm}_genome.fa",
+    output:
+        temp(directory("work/new_species/{asm}/index")),
+    log:
+        "work/new_species/{asm}/index.log",
+    conda:
+        "../envs/bowtie.yaml"
+    threads: config["threads"]
+    resources:
+        mem_mb=20000,
+    shell:
+        "mkdir -p {output} && $CONDA_PREFIX/bin/bowtie-build --threads {threads} {input} {output}/g > {log} 2>&1"
+
+
+rule new_species_align:
+    # Per island, how many of its reads align to one place only (-m 1).
+    input:
+        index="work/new_species/{asm}/index",
+        reads="work/new_species/{asm}/reads.fa",
+    output:
+        "work/new_species/{asm}/unique.txt",
+    log:
+        "work/new_species/{asm}/align.log",
+    conda:
+        "../envs/bowtie.yaml"
+    threads: config["threads"]
+    resources:
+        mem_mb=8000,
+    shell:
+        "$CONDA_PREFIX/bin/bowtie -f -v {NS[reads][mismatches]} -m 1 -p {threads} --suppress 2,3,4,5,6,7,8 "
+        "-x {input.index}/g {input.reads} 2> {log} | sort -n -S 2G | uniq -c > {output}"
+
+
+rule new_species_islands:
+    input:
+        tables=expand("work/new_species/{asm}/islands.tsv", asm=NS_ASMS),
+        unique=expand("work/new_species/{asm}/unique.txt", asm=NS_ASMS),
+        refs=expand("work/refsets/{asm}/biocap.bed", asm=NS_ASMS),
+        fai=expand("work/inputs/{asm}_genome.fa.fai", asm=NS_ASMS),
+        script=S("measures/new_species.py", "measures/evaluate.py"),
+    output:
+        islands="results/new_species/islands.tsv",
+        bins="results/new_species/bins.tsv",
+    params:
+        cutoffs=",".join(str(c) for c in NS["cutoffs"]),
+        specs=" ".join(f"{a}=work/new_species/{a}/islands.tsv,work/new_species/{a}/unique.txt,"
+                       f"work/refsets/{a}/biocap.bed,work/inputs/{a}_genome.fa.fai" for a in NS_ASMS),
+    conda:
+        "../envs/measures.yaml"
+    resources:
+        mem_mb=8000,
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; python -I scripts/measures/new_species.py islands {output.islands} {output.bins} '
+        "{params.cutoffs} {NS[reads][min_unique]} {NS[long_sequence]} {params.specs}"
+
+
+rule read_check:
+    # The same read control for species analysed earlier (config `read_check`).
+    input:
+        tables=expand("work/new_species/{asm}/islands.tsv", asm=NS["read_check"]),
+        unique=expand("work/new_species/{asm}/unique.txt", asm=NS["read_check"]),
+        refs=expand("work/refsets/{asm}/biocap.bed", asm=NS["read_check"]),
+        fai=expand("work/inputs/{asm}_genome.fa.fai", asm=NS["read_check"]),
+        script=S("measures/read_check.py", "measures/new_species.py", "measures/evaluate.py"),
+    output:
+        islands="results/new_species/read_check.tsv",
+        bins="results/new_species/read_check_bins.tsv",
+        md="results/new_species/read_check.md",
+    params:
+        cutoffs=",".join(str(c) for c in NS["cutoffs"]),
+        specs=" ".join(f"{a}=work/new_species/{a}/islands.tsv,work/new_species/{a}/unique.txt,"
+                       f"work/refsets/{a}/biocap.bed,work/inputs/{a}_genome.fa.fai" for a in NS["read_check"]),
+    conda:
+        "../envs/measures.yaml"
+    resources:
+        mem_mb=8000,
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; python -I scripts/measures/new_species.py islands {output.islands} {output.bins} '
+        "{params.cutoffs} {NS[reads][min_unique]} {NS[long_sequence]} {params.specs} "
+        "&& python -I scripts/measures/read_check.py {output.islands} {output.bins} {output.md}"
+
+
+rule copy_classes:
+    # Three classes of the copy number in all species, from finished tables.
+    input:
+        hist="results/measures/hist.tsv",
+        bins=["results/new_species/read_check_bins.tsv", "results/new_species/bins.tsv"],
+        script=S("measures/copy_classes.py"),
+    output:
+        "results/new_species/copy_classes.md",
+    conda:
+        "../envs/measures.yaml"
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; '
+        "python -I scripts/measures/copy_classes.py {input.hist} cpgisle.ucsc {output} {input.bins}"
+
+
+rule new_species_filtered:
+    # The islands of a run with at most N copies (as `--max-kmer-copies N`).
+    input:
+        "work/new_species/{asm}/{run}.tsv",
+    output:
+        "work/new_species/{asm}/kept/{run}:{cut}.tsv",
+    wildcard_constraints:
+        cut="[0-9]+|all",
+    shell:
+        "awk -F'\\t' -v OFS='\\t' -v n={wildcards.cut} '/^##/ {{ next }} /^#/ {{ for (i = 1; i <= NF; i++) if ($i == \"kmer_copies\") c = i; "
+        "print \"chrom\", \"start\", \"end\"; next }} n == \"all\" || ($c != \".\" && $c + 0 <= n + 0) {{ print $1, $2, $3 }}' {input} > {output}"
+
+
+rule new_species_score:
+    input:
+        universe="work/refsets/{asm}/universe.bed",
+        ref="work/refsets/{asm}/biocap.bed",
+        kept=expand("work/new_species/{{asm}}/kept/{run}:{cut}.tsv", run=NS["runs"], cut=["all"] + NS["cutoffs"]),
+        script=S("refsets/score.py"),
+    output:
+        "work/new_species/{asm}/scores.tsv",
+    params:
+        pairs=lambda w: " ".join(f"{r}:{c}=work/new_species/{w.asm}/kept/{r}:{c}.tsv"
+                                 for r in NS["runs"] for c in ["all"] + NS["cutoffs"]),
+    resources:
+        mem_mb=4000,
+    shell:
+        "python3 -I scripts/refsets/score.py {input.universe} {input.ref} {output} {params.pairs}"
+
+
+rule new_species_tables:
+    input:
+        scores=expand("work/new_species/{asm}/scores.tsv", asm=NS_ASMS),
+        comps=expand("results/refsets/{asm}/biocap_composition.tsv", asm=NS_ASMS),
+        islands="results/new_species/islands.tsv",
+        bins="results/new_species/bins.tsv",
+        script=S("measures/new_species.py"),
+    output:
+        scores="results/new_species/scores.tsv",
+        comp="results/new_species/composition.tsv",
+        md="results/new_species/summary.md",
+    params:
+        asms=" ".join(NS_ASMS),
+    conda:
+        "../envs/measures.yaml"
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; '
+        "for a in {params.asms}; do awk -v a=$a -v OFS='\\t' 'NR == 1 {{ print \"asm\", $0; next }} {{ print a, $0 }}' work/new_species/$a/scores.tsv; done "
+        "| awk 'NR == 1 || !/^asm\\t/' > {output.scores}; "
+        "for a in {params.asms}; do awk -v a=$a -v OFS='\\t' 'NR == 1 {{ print \"asm\", $0; next }} {{ print a, $0 }}' results/refsets/$a/biocap_composition.tsv; done "
+        "| awk 'NR == 1 || !/^asm\\t/' > {output.comp}; "
+        "python -I scripts/measures/new_species.py summary {input.islands} {input.bins} {output.scores} {output.comp} {output.md}"

@@ -1,0 +1,7 @@
+# Not a compared tool: Bowtie 1, the aligner of the Bio-CAP study (Long et al.
+# 2013 used 0.12.7), tells where in an island a read can be placed uniquely
+# (reports/new-species.md).
+name: cpgm-bowtie
+channels: [conda-forge, bioconda]
+dependencies:
+  - bowtie=1.3.1

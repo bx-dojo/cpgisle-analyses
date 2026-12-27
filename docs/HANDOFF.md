@@ -94,6 +94,7 @@ pages and documents did (all merged into `main` and pushed, last merge
 | `reports/island-measures.md` | per-island quality measures from the sequence alone (brief from the cpgisle session), against Bio-CAP and the atlas; null model from shuffled assemblies; not on the website | done 2026-12-22 (cost on hg38 included), merged 2026-12-22 (`e3231df`); measures implemented in cpgisle 0.4.0, released and checked 2026-12-24 (open point 9); section "Groups without labels" added and merged 2026-12-23 |
 | `reports/island-quality.md` | first page for users made from it: all measures, the standard columns included, groups without experiments, shuffled genomes | written 2026-12-23, order of the two pages changed 2026-12-24 (user's idea); merged 2026-12-24 (`5b889e9`), 0.4.0 checked the same day; histograms of six measures added the same day (`analysis/site-histograms`, merged) |
 | `reports/island-copy-number.md` | second page for users: the copy number explained with diagrams, its cut-off, limits, evidence | merged as above; histogram of the copy number added with the other histograms |
+| `reports/new-species.md` | the copy number cut-offs and the detectors on four more Bio-CAP species (chicken, platypus, lizard, frog), criteria fixed before the run; not on the website | done 2026-12-26, read control 2026-12-27, merged the same day (open point 14) |
 | `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `ucsc-iupac-shift` added) |
 
 Goal 3 of `CLAUDE.md` was decided on 2026-12-18: no further analyses for
@@ -545,6 +546,33 @@ cpgisle's own development.
    rerun. cpgisle is blue, every other tool gray; the rows are those of the
    page tables (`ROWS` in the script: a new run has to be added there, or the
    script stops).
+14. **Four more species** (2026-12-26, branch `analysis/four-species`, merged
+   2026-12-27, asked by the user; `reports/new-species.md`, target `new_species`). By the
+   criteria committed before the run (`deb8057`), the copy number cut-offs
+   hold in lizard and frog and fail in chicken and platypus; in lizard they
+   fail among the islands on which Bio-CAP could place reads. Best MCC:
+   chicken 0.597, platypus 0.267, lizard 0.207, frog 0.111. The paper must
+   not call the cut-offs general. With the user's go (2026-12-26):
+   - the same read control for mouse and zebrafish (target `read_check`,
+     criteria committed before the run, `95fdff9`): zebrafish passes (4 of 5
+     detectors among the measurable islands), mouse fails (2 of 5), so the
+     mouse result can be an effect of unplaced reads;
+   - `reports/island-copy-number.md` and `reports/island-quality.md` (website)
+     carry both results.
+   Decided on 2026-12-27 (user's idea): the copy number is presented as an
+   annotation (is the island likely a repeat?), not as a filter for
+   non-methylated islands; methylation depends on species, tissue and stage.
+   `reports/island-copy-number.md` is rewritten that way, with three classes
+   (≤ 5, > 5 to 100, > 100 copies; table by
+   `scripts/measures/copy_classes.py`). No clustering in cpgisle: the
+   mixtures of the existing columns were stable in only 13 of
+   20 cases (`reports/island-measures.md`, "Groups without labels").
+   A suggestion for the cpgisle session (class column, limits in its user
+   guide) was written the same day.
+   A change to `scripts/measures/new_species.py` makes Snakemake rebuild the
+   Bowtie indexes (about an hour, they are temporary); when the read-making
+   part did not change, `touch` `islands.tsv` and `unique.txt` in
+   `work/new_species/*/` first.
 
 ## Running things on this machine
 
@@ -584,7 +612,7 @@ cpgisle's own development.
   on 2026-12-25; the workflow makes them again from the seed if a run needs
   them (about 20 minutes).
 - Targets: `validation`, `diff`, `probes`, `species`, `bench`, `refsets`,
-  `refsets_gcfree`, `measures`, `measures_cost`. Run `bench` and
+  `refsets_gcfree`, `measures`, `measures_cost`, `new_species`, `read_check`. Run `bench` and
   `measures_cost` alone, with nothing else on the machine.
 - `data/` (4.5 GB: assemblies, reference sets, tools) and `work/` (56 GB)
   were moved here from `../cpgisle-manuscript` on 2026-12-18 with their

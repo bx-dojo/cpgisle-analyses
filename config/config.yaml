@@ -63,6 +63,27 @@ assemblies:
     genome_url: https://hgdownload.soe.ucsc.edu/goldenPath/danRer7/bigZips/danRer7.fa.gz
     genome_md5: 948cef56163cae29d2af61efa55523e9
 
+  # Test on four more vertebrates (decision 2026-12-26; reports/new-species.md):
+  # the other native assemblies of the Bio-CAP set. Last-Modified, sizes and
+  # MD5 (bigZips/md5sum.txt) checked 2026-12-26.
+  galGal3:
+    # 57 sequences, Last-Modified 2020-01-23, 333,847,718 bytes. UCSC publishes
+    # no MD5 for this file: SHA-256 of the copy downloaded 2026-12-26.
+    genome_url: https://hgdownload.soe.ucsc.edu/goldenPath/galGal3/bigZips/galGal3.fa.gz
+    genome_sha256: 9e49baf35b173d20f521e8efc77912e062cbae77c31b45e830b669b9c4ef0ec6
+  ornAna1:
+    # 201,523 sequences, Last-Modified 2007-07-24, 604,971,438 bytes.
+    genome_url: https://hgdownload.soe.ucsc.edu/goldenPath/ornAna1/bigZips/ornAna1.fa.gz
+    genome_md5: 6d5ae7833201afb38836a9212f16eecb
+  anoCar2:
+    # 6,457 sequences, Last-Modified 2011-04-14, 570,701,481 bytes.
+    genome_url: https://hgdownload.soe.ucsc.edu/goldenPath/anoCar2/bigZips/anoCar2.fa.gz
+    genome_md5: 27eafce435e1608fc7097f6bb032acc7
+  xenTro3:
+    # 19,550 sequences, Last-Modified 2011-09-16, 435,230,308 bytes.
+    genome_url: https://hgdownload.soe.ucsc.edu/goldenPath/xenTro3/bigZips/xenTro3.fa.gz
+    genome_md5: 10be5756e5b773dc8119444417e55d20
+
 # Reference sets of analysis 2 (decision 2026-12-17; reports/refsets.md).
 # Bio-CAP non-methylated islands (Long et al. 2013, eLife 2:e00348; GEO
 # GSE43512, submitted 2013-01-15, files Last-Modified 2013-01-15): MACS 1.4
@@ -84,6 +105,16 @@ refsets:
       dr_testes: {asm: danRer7, gsm: GSM1064695, file: dr_testes_nmi, sha256: 74613be62a5aec5fe4930a04bc896ee2d8f3295a7d6d7915583669aaf1623765}
       dr_liver: {asm: danRer7, gsm: GSM1064696, file: dr_liver_nmi, sha256: 77a20ec84cbb073fbe4f9d602c7acbca210479d9c0224c4d11f97808de71d3da}
       dr_24hpf: {asm: danRer7, gsm: GSM1064697, file: dr_24hr_nmi, sha256: 9f94078bf8a795097baeb6fcc6873f589faf9c6b7b70b2ef9afd80903242520b}
+      # four more vertebrates (new_species, below)
+      oa_testes: {asm: ornAna1, gsm: GSM1064682, file: oa_testes_nmi, sha256: db1f29d822defd0e7c5cd160c04ac1e2e45d5209acdfb956e22d5511324f0557}
+      oa_liver: {asm: ornAna1, gsm: GSM1064683, file: oa_liver_nmi, sha256: f71c693a0f1594c0a6a969ac2076ad49f529045144cb6cb89f0587aaef42584f}
+      gg_testes: {asm: galGal3, gsm: GSM1064685, file: gg_testes_nmi, sha256: 900e7f7e285440b3e5a469deca5fa671180dfccdf06c854337cdf5e8f5f5122e}
+      gg_liver: {asm: galGal3, gsm: GSM1064686, file: gg_liver_nmi, sha256: 6c79899c6a637088c3914ba3e70c75dfbc5388690d128f7b24b4f8c60df82561}
+      ac_testes: {asm: anoCar2, gsm: GSM1064688, file: ac_testes_nmi, sha256: fe2dbb9b3e0261855f0009002fbde47ec09d185fcd3339167d05166c79733294}
+      ac_liver: {asm: anoCar2, gsm: GSM1064689, file: ac_liver_nmi, sha256: 2b6468604d0e629d08e6ac9a89786368703d8872f30ff49e513554fea13f86d4}
+      xt_testes: {asm: xenTro3, gsm: GSM1064691, file: xt_testes_nmi, sha256: 32b0513b69e2802209f5ab2a5a2af39017a95a652a73823095ccb1cf0452b636}
+      xt_liver: {asm: xenTro3, gsm: GSM1064692, file: xt_liver_nmi, sha256: 62621fb7ef9e17c8bfb8f3773bcf89a8836f4f5257c74cfba17abf7a38ca1ff9}
+      xt_stage11: {asm: xenTro3, gsm: GSM1064693, file: xt_stage11_nmi, sha256: 597f8900dd9972af79051bf2b3eaf404aeb082e87c52277200b86b36b9624105}
   hma:
     asm: hg38
     url: https://hgdownload.soe.ucsc.edu/gbdb/hg38/dnaMethylationAtlas/hmaSummaryUnmethylated.bb
@@ -191,3 +222,30 @@ measures:
   # Gaussian mixtures of each measure, without labels (decision 2026-12-23;
   # criteria fixed before the run, see scripts/measures/mixtures.py).
   mixtures: {max_groups: 3, subsamples: 5, sample: 20000, min_sd: 0.1, min_sd_check: 0.05, dip: 0.1, ari: 0.8, figure: cpgisle.ucsc}
+
+# Test of two findings on vertebrates that played no part in them (decision
+# 2026-12-26; reports/new-species.md, where the criteria were fixed before the
+# run): the copy number cut-offs, and how well sequence methods find
+# non-methylated regions outside mammals. cpgisle's five algorithms only.
+new_species:
+  # Sequences scored. Chicken: the assembled chromosomes, as for the other
+  # assemblies. The other three are mostly scaffolds (0.22, 0.60 and 0 of
+  # their bases lie on chromosomes): every sequence except the mitochondrion.
+  universe:
+    galGal3: "chr([0-9]+|Z|W)"
+    ornAna1: "(?!chrM$).+"
+    anoCar2: "(?!chrM$).+"
+    xenTro3: "(?!chrM$).+"
+  runs: [cpgisle.ucsc, cpgisle.ggf, cpgisle.takai_jones, cpgisle.cpgcluster, cpgisle.hmm]
+  cutoffs: [3, 5]
+  # Where Bio-CAP could place reads: per island this many simulated reads of
+  # the study's length, spaced evenly, aligned as in the study (at most two
+  # mismatches, uniquely mapping reads only). An island is measurable when at
+  # least this share of them align to one place.
+  reads: {n: 10, length: 51, mismatches: 2, min_unique: 0.5}
+  # The same read control for two species analysed earlier (target `read_check`;
+  # decision 2026-12-26). hg19 is left out: the atlas's read counts answer the
+  # question for human (reports/island-copy-number.md).
+  read_check: [mm9, danRer7]
+  # Check without short scaffolds.
+  long_sequence: 100000
