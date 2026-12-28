@@ -77,16 +77,16 @@ def cmd_table(bed, annotated, ref, want, reads, out, *pairs):
     import pandas as pd
     from evaluate import label, read_ref
     d = pd.read_csv(bed, sep="\t", header=None, names=["chrom", "start", "end"])
-    at = d.groupby("chrom").indices
+    at, se = d.groupby("chrom").indices, d[["start", "end"]].to_numpy()
     names = []
     for p in pairs:
         run, path = p.split("=", 1)
         names.append(run)
-        d[run] = 0.0
-        isl = read_islands(path, None)
+        isl, x = read_islands(path, None), np.zeros(len(d))
         for c, i in at.items():
             if c in isl:
-                d.loc[i, run] = shares(d.loc[i, ["start", "end"]].to_numpy(), isl[c])
+                x[i] = shares(se[i], isl[c])
+        d[run] = x
     x = d[names].to_numpy()
     if x.max() > 1 or (x.max(axis=1) == 0).any():
         sys.exit("a share above 1, or a region no detector calls")
@@ -147,7 +147,10 @@ def cmd_evaluate(outdir, *specs):
                                length=("length", "median")).sort_values("regions", ascending=False)
         patterns += [{"asm": asm, "detectors": k, "share": r["regions"] / len(d), **r} for k, r in p.iterrows()]
         rho = d[["support"] + runs].corr(method="spearman")["support"]
-        corr += [{"asm": asm, "run": r, "called": (d[r] > 0).mean(), "spearman": rho[r]} for r in runs]
+        for r in runs:
+            g = d[d[r] > 0]
+            corr.append({"asm": asm, "run": r, "called": len(g) / len(d), "spearman": rho[r],
+                         "confirmed": g["confirmed"].mean(), "by_all": (g["n_methods"] == len(runs)).mean()})
     for name, rows in (("auc", aucs), ("classes", classes), ("patterns", patterns), ("correlation", corr)):
         t = pd.DataFrame(rows)
         if "regions" in t:
@@ -178,15 +181,16 @@ def cmd_summary(outdir, out):
     text = ["# Support of the five detectors: tables\n", "Written by `scripts/measures/support.py summary`.\n"]
     runs = [m for m in a["measure"].unique() if m.startswith("cpgisle.")]
     short = [m.split(".")[1] for m in runs]
-    titles = {"all": "every region", "measurable": "regions Bio-CAP could measure",
-              "copies_low": f"regions with at most {COPIES} copies", "copies_high": f"regions with more than {COPIES} copies"}
+    titles = {k: v for k, v in {"all": "every region", "measurable": "regions Bio-CAP could measure",
+              "copies_low": f"regions with at most {COPIES} copies", "copies_high": f"regions with more than {COPIES} copies"}.items()
+              if k in set(a["subset"])}
     for sub, title in titles.items():
         s = a[a["subset"] == sub]
         w = s.pivot(index="asm", columns="measure", values="auc").loc[s["asm"].unique()]
         n = s.drop_duplicates("asm").set_index("asm")
         best = w[runs].max(axis=1)
         if sub == "all":
-            k, below, ok = verdict(best, w["support"])
+            k, below, ok = verdict(best.to_dict(), w["support"].to_dict())
             text.append("## Criteria\n")
             text.append(f"- AUC of `support` at least that of the best detector: {k} of {len(BIOCAP)} Bio-CAP assemblies (needed: {MIN_BEST})\n"
                         f"- largest shortfall in any assembly: {below:.4f} (allowed: {MAX_BELOW})\n- `support` {'passes' if ok else 'fails'}\n")
@@ -202,8 +206,10 @@ def cmd_summary(outdir, out):
             names = [str(i) if by == "n_methods" else f"> {(i - 1) / CLASSES:g} to {i / CLASSES:g}" for i in sorted(s["class"].unique())]
             text.append(md(["assembly"] + names, [[asm] + [f"{num(x.confirmed)} ({x.regions:,})".replace(",", " ") for x in g.itertuples()]
                                                   for asm, g in s.groupby("asm", sort=False)]))
-    text.append("## Detectors: regions called, rank correlation of the share with support\n")
-    text.append(md(["assembly"] + short, [[asm] + [f"{x.called:.3f}, {x.spearman:.3f}" for x in g.itertuples()] for asm, g in r.groupby("asm", sort=False)]))
+    for col, title in (("called", "share of the regions a detector calls"), ("confirmed", "confirmed share of the regions it calls"),
+                       ("by_all", "share of the regions it calls that all five call"), ("spearman", "rank correlation of its share with support")):
+        text.append(f"## Detectors: {title}\n")
+        text.append(md(["assembly"] + short, [[asm] + [num(x) for x in g[col]] for asm, g in r.groupby("asm", sort=False)]))
     text.append("## The eight most frequent combinations of detectors\n")
     text.append(md(["assembly and detectors", "regions", "share", "confirmed", "median support", "median length"],
                    [[f"{x.asm} {x.detectors}", f"{x.regions:,}".replace(",", " "), num(x.share), num(x.confirmed), num(x.support), f"{x.length:g}"]
