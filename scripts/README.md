@@ -75,6 +75,7 @@ Called by the workflow targets `measures` and `measures_cost`
 | `measures/new_species.py reads\|islands\|summary\|selftest` | four more vertebrates (`reports/new-species.md`): reads from every island to see where Bio-CAP could place them, the copy number against the labels, tables |
 | `measures/read_check.py ISLANDS.tsv BINS.tsv OUT.md` | tables of the read control for mouse and zebrafish (`reports/new-species.md`) |
 | `measures/copy_classes.py HIST.tsv RUN OUT.md BINS.tsv...` | islands in three classes of the copy number, seven species (`reports/island-copy-number.md`) |
+| `measures/support.py regions\|table\|evaluate\|summary\|selftest` | the five detectors' islands merged into regions, the share of each detector in them and their mean (`support`) against the experiments (`reports/island-support.md`) |
 | `measures/check_release.py NEW PLAIN OLD SEQ KMER RUN` | a cpgisle release's `kmer_copies`, `flank_contrast` and other columns against the prototype's tables and the pinned version (`results/measures/release_0.4.0.tsv`) |
 | `measures/check_filter.py kept\|flanks\|same ...` | cpgisle's `--max-kmer-copies` against the unfiltered table and the prototype, against `annotate` on the filtered islands, and two outputs against each other |
 | `measures/summarize.py RESULTS_DIR OUT.md` | Markdown tables of the evaluation (`results/measures/summary.md`) |

@@ -249,3 +249,20 @@ new_species:
   read_check: [mm9, danRer7]
   # Check without short scaffolds.
   long_sequence: 100000
+
+# Consensus of the five detectors (decision 2026-12-28; reports/island-support.md,
+# where the criteria were fixed before the run): their existing islands merged
+# into regions, scored by how much of the region each detector calls. Runs,
+# sequences and reads as in new_species.
+support:
+  labels:
+    hg38: {ref: hma, set: any}
+    hg19: {ref: biocap, set: "*"}
+    mm9: {ref: biocap, set: "*"}
+    danRer7: {ref: biocap, set: "*"}
+    galGal3: {ref: biocap, set: "*"}
+    ornAna1: {ref: biocap, set: "*"}
+    anoCar2: {ref: biocap, set: "*"}
+    xenTro3: {ref: biocap, set: "*"}
+  # Alternative versions of a sequence, left out of the k-mer counts.
+  kmer_exclude: '_(alt|fix|hap\d*)$'

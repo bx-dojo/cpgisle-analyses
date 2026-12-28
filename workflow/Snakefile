@@ -1712,3 +1712,147 @@ rule new_species_tables:
         "for a in {params.asms}; do awk -v a=$a -v OFS='\\t' 'NR == 1 {{ print \"asm\", $0; next }} {{ print a, $0 }}' results/refsets/$a/biocap_composition.tsv; done "
         "| awk 'NR == 1 || !/^asm\\t/' > {output.comp}; "
         "python -I scripts/measures/new_species.py summary {input.islands} {input.bins} {output.scores} {output.comp} {output.md}"
+
+
+# Support of the five detectors for a region (config `support`;
+# reports/island-support.md): the existing islands merged into regions, the
+# share of each detector in them, and the experiments as labels. No detector
+# is run again.
+#
+#   snakemake --use-conda --cores 16 --resources mem_mb=22000 --rerun-triggers=mtime island_support
+
+SP = config["support"]
+SP_ASMS = list(SP["labels"])
+
+
+def sp_islands(asm):
+    d = f"work/new_species/{asm}/{{}}.tsv" if asm in NS_ASMS else f"work/diff/{asm}_genome/raw/{{}}.out"
+    return {r: d.format(r) for r in NS["runs"]}
+
+
+def sp_reads(w):
+    if SP["labels"][w.asm]["ref"] != "biocap":
+        return []
+    return [f"work/support/{w.asm}/reads.tsv", f"work/support/{w.asm}/unique.txt"]
+
+
+rule island_support:
+    input:
+        expand("results/support/{t}.tsv", t=["auc", "classes", "patterns", "correlation"]),
+        "results/support/summary.md",
+
+
+rule support_regions:
+    input:
+        islands=lambda w: list(sp_islands(w.asm).values()),
+        script=S("measures/support.py"),
+    output:
+        "work/support/{asm}/regions.bed",
+    params:
+        regex=lambda w: universe_of(w.asm),
+        pairs=lambda w: " ".join(f"{r}={p}" for r, p in sp_islands(w.asm).items()),
+    conda:
+        "../envs/measures.yaml"
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; '
+        "python -I scripts/measures/support.py regions '{params.regex}' {output} {params.pairs}"
+
+
+rule support_annotate:
+    # The standard columns and the copy number of the regions, by cpgisle.
+    input:
+        bed="work/support/{asm}/regions.bed",
+        fa="work/inputs/{asm}_genome.fa",
+        tool="data/tools/cpgisle/INSTALLED.txt",
+    output:
+        "work/support/{asm}/annotated.tsv",
+    log:
+        "work/support/{asm}/annotated.log",
+    params:
+        bin=tool_bin("cpgisle"),
+    threads: config["threads"]
+    resources:
+        mem_mb=12000,
+    shell:
+        "{params.bin} annotate --islands {input.bed} --genome {input.fa} --mask none -q -t {threads} -f tsv "
+        "--measures kmer --kmer-exclude-regex '{SP[kmer_exclude]}' -o {output} 2> {log}"
+
+
+rule support_reads:
+    # The read control of new_species_reads, with the regions as islands.
+    input:
+        fa="work/inputs/{asm}_genome.fa",
+        regions="work/support/{asm}/annotated.tsv",
+        script=S("measures/new_species.py"),
+    output:
+        reads=temp("work/support/{asm}/reads.fa"),
+        table="work/support/{asm}/reads.tsv",
+    params:
+        regex=lambda w: universe_of(w.asm),
+    conda:
+        "../envs/measures.yaml"
+    resources:
+        mem_mb=8000,
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; python -I scripts/measures/new_species.py reads {input.fa} '
+        "'{params.regex}' {NS[reads][n]} {NS[reads][length]} {output.reads} {output.table} region={input.regions}"
+
+
+rule support_align:
+    # Per region, how many of its reads align to one place only (-m 1).
+    input:
+        index="work/new_species/{asm}/index",
+        reads="work/support/{asm}/reads.fa",
+    output:
+        "work/support/{asm}/unique.txt",
+    log:
+        "work/support/{asm}/align.log",
+    conda:
+        "../envs/bowtie.yaml"
+    threads: config["threads"]
+    resources:
+        mem_mb=8000,
+    shell:
+        "$CONDA_PREFIX/bin/bowtie -f -v {NS[reads][mismatches]} -m 1 -p {threads} --suppress 2,3,4,5,6,7,8 "
+        "-x {input.index}/g {input.reads} 2> {log} | sort -n -S 2G | uniq -c > {output}"
+
+
+rule support_table:
+    input:
+        islands=lambda w: list(sp_islands(w.asm).values()),
+        bed="work/support/{asm}/regions.bed",
+        annotated="work/support/{asm}/annotated.tsv",
+        ref=lambda w: f"work/refsets/{w.asm}/{SP['labels'][w.asm]['ref']}.bed",
+        reads=sp_reads,
+        script=S("measures/support.py", "measures/evaluate.py"),
+    output:
+        "work/support/{asm}/table.tsv",
+    params:
+        set=lambda w: SP["labels"][w.asm]["set"],
+        reads=lambda w: ",".join(sp_reads(w)) or "-",
+        pairs=lambda w: " ".join(f"{r}={p}" for r, p in sp_islands(w.asm).items()),
+    conda:
+        "../envs/measures.yaml"
+    resources:
+        mem_mb=8000,
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; python -I scripts/measures/support.py table {input.bed} {input.annotated} '
+        "{input.ref} '{params.set}' {params.reads} {output} {params.pairs}"
+
+
+rule support_evaluate:
+    input:
+        tables=expand("work/support/{asm}/table.tsv", asm=SP_ASMS),
+        script=S("measures/support.py", "measures/evaluate.py"),
+    output:
+        expand("results/support/{t}.tsv", t=["auc", "classes", "patterns", "correlation"]),
+        md="results/support/summary.md",
+    params:
+        specs=" ".join(f"{a}=work/support/{a}/table.tsv" for a in SP_ASMS),
+    conda:
+        "../envs/measures.yaml"
+    resources:
+        mem_mb=8000,
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; python -I scripts/measures/support.py evaluate results/support {params.specs} '
+        "&& python -I scripts/measures/support.py summary results/support {output.md}"
