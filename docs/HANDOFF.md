@@ -580,13 +580,19 @@ cpgisle's own development.
    `paper_figure`, from existing results; no tool was rerun. A:
    reproduction of the UCSC tables and of CpGcluster.pl, B: covered and
    inside of the GGF runs on hg38 chr21, C and D: wall time and peak memory
-   (`scripts/paper_figure.py`, rows and colors of `scripts/charts.py`). The
+   (`scripts/paper_figure.py`, runs and colors of `scripts/charts.py`).
+   Decided in the manuscript session the same day (branch
+   `analysis/paper-figure-rows`): C and D have one row for cpgisle and one
+   for the other tools per method. The wall time of every tool by name (the
+   first version of C) is kept for the supplement as
+   `results/paper/wall_time_by_tool.svg` and `.pdf`, same target. The
    base counts of B are in `results/paper/figure1_ggf_windows.tsv`
    (`scripts/ggf_windows.py`, from the island lists in `work/`, checked
    against the audit table). All values were compared with the reports and
    are the same. The caption is in `../cpgisle-manuscript`; it has to say
    that A leaves out the 1 561 hg38 islands on sequences not in the genome
-   file, and that D is the largest of all runs, not a median. Make the
+   file, that D is the largest of all runs, not a median, and that runs with
+   nearly the same value share a dot in C and D. Make the
    figure again when `bench` is rerun.
 
 ## Running things on this machine

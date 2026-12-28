@@ -789,7 +789,8 @@ rule bench_chart:
 
 
 # ---------------------------------------------------------------------------
-# Figure 1 of the paper, from the results above; no tool is run. The first
+# Figure 1 of the paper and the run time of every tool (for the supplement),
+# from the results above; no tool is run. The first
 # rule counts the bases behind panel B from the normalized islands of the
 # audit, since the audit table has 4 decimals only.
 #
@@ -825,6 +826,8 @@ rule paper_figure:
     output:
         svg="results/paper/figure1.svg",
         pdf="results/paper/figure1.pdf",
+        tools_svg="results/paper/wall_time_by_tool.svg",
+        tools_pdf="results/paper/wall_time_by_tool.pdf",
     params:
         chr21=f"results/bench/{BENCH['chr21_input']}",
         genome=f"results/bench/{BENCH['genome_input']}",
@@ -832,7 +835,7 @@ rule paper_figure:
         "../envs/measures.yaml"
     shell:
         'export PATH="$CONDA_PREFIX/bin:$PATH"; python -I scripts/paper_figure.py {input.windows} '
-        "{params.chr21} {params.genome} {output.svg} {output.pdf}"
+        "{params.chr21} {params.genome} {output.svg} {output.pdf} {output.tools_svg} {output.tools_pdf}"
 
 
 # ---------------------------------------------------------------------------

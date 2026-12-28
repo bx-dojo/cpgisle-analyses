@@ -22,7 +22,7 @@ Run them with `python3 -I` when they read downloaded files.
 | `normalize_output.py FORMAT RAW OUT` | convert a tool's native island output to one 0-based table with the values it printed |
 | `audit_islands.py FASTA RUNS OUTDIR RUN=TSV ...` | recompute every island from the sequence; check stated criteria, printed values, GGF and Takai–Jones window unions; pairwise bp Jaccard |
 | `ggf_windows.py FASTA SUMMARY.tsv OUT.tsv RUN=TSV ...` | the exact base counts behind covered and inside (GGF windows) of the audit, checked against its table |
-| `paper_figure.py WINDOWS.tsv CHR21_DIR GENOME_DIR OUT.svg OUT.pdf` | Figure 1 of the paper (target `paper_figure`): reproduction, GGF windows, wall time and memory, with the rows and colors of `charts.py` |
+| `paper_figure.py WINDOWS.tsv CHR21_DIR GENOME_DIR OUT.svg OUT.pdf TOOLS.svg TOOLS.pdf` | Figure 1 of the paper (target `paper_figure`): reproduction, GGF windows, wall time and memory with one row for the other tools per method; and the wall time of every tool by name, for the supplement. Runs and colors of `charts.py` |
 | `summary_table.py SUMMARY JACCARD OUT.md` | Markdown rendering of the audit summary |
 | `make_probes.py OUTDIR [SEED]` | synthetic probes (exact-threshold blocks, lengths, gaps, N runs, edges, lowercase) |
 | `probe_table.py ...` | calls of every run on every probe next to the reference window unions |

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Figure 1 of the paper: four panels, 170 mm wide, from existing results.
+"""Figure 1 of the paper and a figure of the run time of every tool, 170 mm wide.
 
-Usage: paper_figure.py WINDOWS.tsv CHR21_DIR GENOME_DIR OUT.svg OUT.pdf
+Usage: paper_figure.py WINDOWS.tsv CHR21_DIR GENOME_DIR OUT.svg OUT.pdf TOOLS.svg TOOLS.pdf
+
+OUT is Figure 1, with four panels made from existing results:
 
 A  share of the original program's islands that cpgisle reports with the same
    coordinates, per assembly: UCSC's tables, islands on sequences in the genome
@@ -11,11 +13,17 @@ B  covered against inside for the runs with the GGF thresholds on hg38 chr21,
    from the base counts in WINDOWS.tsv (scripts/ggf_windows.py).
 C  median wall time and
 D  peak memory (largest of all runs, as in the tables of scripts/bench/table.py)
-   of the rows of results/bench/speed.svg, from the exports in the two DIRs.
+   of the runs of results/bench/speed.svg, from the exports in the two DIRs.
+   Each method has one row for cpgisle and one for the other tools, with one
+   dot per run; the number in its label counts the runs on chr21.
 
-Rows, labels and colors are those of scripts/charts.py. The script stops when a
-difference in A has a cause other than the one its label gives, or when a run
-in C and D is not in the rows.
+TOOLS shows the wall times of C with one named row per run (for the
+supplement).
+
+Runs, methods, labels and colors are those of scripts/charts.py. The script
+stops when a difference in A has a cause other than the one its label gives,
+when a run in either DIR is in no row, or when a run in a row has no data on
+chr21.
 """
 
 import csv
@@ -27,13 +35,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from charts import CPGISLE, GRID, INK, LINE, MUTED, OTHER, check, layout  # noqa: E402  (sets the Agg backend)
+from charts import CPGISLE, GRID, INK, LINE, MUTED, OTHER, ROWS, check, layout  # noqa: E402  (sets the Agg backend)
 
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 
 MM = 1 / 25.4
-WIDTH, HEIGHT = 170, 176  # mm
+WIDTH = 170  # mm
+ROW = 2.87  # mm, height of a row in the benchmark panels
 SMALL = 6.5  # pt, the smallest text
 ASSEMBLIES = ("hg38", "mm39", "danRer11")
 GGF = {  # run: label, offset of the label from its dot in points, alignment
@@ -98,12 +107,14 @@ def bare(ax, axis="x"):
 
 def axes_mm(fig, left, top, width, height, **kw):
     """Axes placed in mm from the top left corner of the figure."""
-    return fig.add_axes((left / WIDTH, 1 - (top + height) / HEIGHT, width / WIDTH, height / HEIGHT), **kw)
+    total = fig.get_figheight() / MM
+    return fig.add_axes((left / WIDTH, 1 - (top + height) / total, width / WIDTH, height / total), **kw)
 
 
 def title(fig, letter, text, left, top):
-    fig.text(left / WIDTH, 1 - top / HEIGHT, letter, fontsize=9, fontweight="bold", va="baseline")
-    fig.text((left + 4.5) / WIDTH, 1 - top / HEIGHT, text, fontsize=7.5, va="baseline")
+    y = 1 - top * MM / fig.get_figheight()
+    fig.text(left / WIDTH, y, letter, fontsize=9, fontweight="bold", va="baseline")
+    fig.text((left + 4.5) / WIDTH, y, text, fontsize=7.5, va="baseline")
 
 
 def dot(ax, x, y, color):
@@ -172,69 +183,144 @@ def windows(fig, table):
     title(fig, "B", "Same thresholds (GGF), different islands", 94, 4)
 
 
-def benchmarks(fig, chr21, genome):
+def rows_by_method():
+    """Rows [(y, label, runs)], method headings [(method, y)] and the lower end of the axis."""
+    y, rows, heads = 0.0, [], []
+    for method, listed in ROWS:
+        runs = [run for run, _, charts in listed if "speed" in charts]
+        own = [r for r in runs if r.startswith("cpgisle.")]
+        others = [r for r in runs if r not in own]
+        heads.append((method, y))
+        for label, members in (("cpgisle", own), (f"other tools ({len(others)})", others)):
+            if members:
+                y += 1
+                rows.append((y, label, members))
+        y += 1.5
+    return rows, heads, y - 0.9
+
+
+def rows_by_run():
     runs, heads, bottom = layout("speed")
+    return [(y, label, [run]) for run, (y, label) in runs.items()], heads, bottom
+
+
+def bench_height(bottom):
+    return (bottom + 0.7) * ROW  # the y axis runs from -0.7 to bottom
+
+
+def bench_data(chr21, genome):
+    runs = [run for _, _, members in rows_by_run()[0] for run in members]
     data = [bench(chr21), bench(genome)]
     check("speed", runs, set(data[0]), chr21, True)
     check("speed", runs, set(data[1]), genome, False)
-    top, height, width = 80, 82, 26
-    first = None
-    for value, letter, lefts, limits, ticks, unit, text in (
-            (0, "C", (44, 75), (0.06, 2500), ([0.1, 1, 10, 100, 1000], ["0.1", "", "10", "", "1\u202f000"]),
-             "s, log scale", "Median wall time"),
-            (1, "D", (109, 140), (30, 5000), ([100, 1000], ["100", "1\u202f000"]),
-             "MiB, log scale", "Peak memory (RSS)")):
-        for left, name, times in zip(lefts, ("hg38 chr21", "whole hg38"), data):
-            ax = axes_mm(fig, left, top, width, height)
-            bare(ax)
-            ax.set_xscale("log")
-            ax.set_xlim(*limits)
-            ax.set_xticks(*ticks)
-            ax.minorticks_off()
-            ax.set_ylim(bottom, -0.7)
-            ax.set_yticks([])
-            ax.set_xlabel(unit)
-            ax.set_title(name, fontsize=SMALL, loc="left", pad=3, color=MUTED)
-            for run, (y, _) in runs.items():
-                ax.axhline(y, color=GRID, lw=0.6, zorder=0.5)
-                by = {t: v[value] for t, v in times.get(run, {}).items()}
+    return data
+
+
+def bench_axes(fig, layout_, data, value, lefts, top, width, limits, ticks, unit):
+    """One measure (0: wall time, 1: memory) on chr21 and on the whole genome; the axes of chr21."""
+    rows, _, bottom = layout_
+    out = []
+    for left, name, found in zip(lefts, ("hg38 chr21", "whole hg38"), data):
+        ax = axes_mm(fig, left, top, width, bench_height(bottom))
+        bare(ax)
+        ax.set_xscale("log")
+        ax.set_xlim(*limits)
+        ax.set_xticks(*ticks)
+        ax.minorticks_off()
+        ax.set_ylim(bottom, -0.7)
+        ax.set_yticks([])
+        ax.set_xlabel(unit)
+        ax.set_title(name, fontsize=SMALL, loc="left", pad=3, color=MUTED)
+        for y, _, members in rows:
+            ax.axhline(y, color=GRID, lw=0.6, zorder=0.5)
+            others = []
+            for run in members:
+                by = {t: v[value] for t, v in found.get(run, {}).items()}
                 if run.startswith("cpgisle.") and by:
                     ax.plot([by[1], by[16]], [y, y], color=CPGISLE, lw=1.2, zorder=2, solid_capstyle="butt")
                     thread_1(ax, by[1], y)
                     threads_16(ax, by[16], y)
                 else:
-                    for v in by.values():
-                        dot(ax, v, y, OTHER)
-            first = first or ax
-        title(fig, letter, text, 1 if letter == "C" else lefts[0] - 4.5, top - 6)
-    first.set_yticks([y for y, _ in runs.values()], [label for _, label in runs.values()])
-    for run, t in zip(runs, first.get_yticklabels()):
-        t.set_color(INK if run.startswith("cpgisle.") else MUTED)
+                    others += by.values()
+            for v in sorted(others):  # in this order an edge of each of two close dots stays visible
+                dot(ax, v, y, OTHER)
+        out.append(ax)
+    return out[0]
+
+
+def row_labels(ax, layout_):
+    rows, heads, _ = layout_
+    ax.set_yticks([y for y, _, _ in rows], [label for _, label, _ in rows])
+    for (_, _, members), t in zip(rows, ax.get_yticklabels()):
+        t.set_color(INK if members[0].startswith("cpgisle.") else MUTED)
     for method, y in heads:
-        first.annotate(method, (0, y), xycoords=("axes fraction", "data"), xytext=(-2.5, 0),
-                       textcoords="offset points", ha="right", va="center", fontweight="bold")
+        ax.annotate(method, (0, y), xycoords=("axes fraction", "data"), xytext=(-2.5, 0),
+                    textcoords="offset points", ha="right", va="center", fontweight="bold")
+
+
+SECONDS = (0.06, 2500)
+
+
+def benchmarks(fig, layout_, data, top):
+    ax = bench_axes(fig, layout_, data, 0, (28, 63), top, 30, SECONDS,
+                    ([0.1, 1, 10, 100, 1000], ["0.1", "", "10", "", "1\u202f000"]), "s, log scale")
+    row_labels(ax, layout_)
+    bench_axes(fig, layout_, data, 1, (101, 136), top, 30, (30, 5000), ([100, 1000], ["100", "1\u202f000"]),
+               "MiB, log scale")
+    title(fig, "C", "Median wall time", 1, top - 6)
+    title(fig, "D", "Peak memory (RSS)", 96.5, top - 6)
+
+
+def legend(fig, first):
+    fig.legend(handles=[
+        Line2D([], [], marker="o", ls="none", ms=3.4, mfc=CPGISLE, mec="none", label=first),
+        Line2D([], [], marker="o", ls="none", ms=5.4, mfc="#ffffff", mec=CPGISLE, mew=1.0, label="cpgisle, 1 thread"),
+        Line2D([], [], marker="o", ls="none", ms=4.6, mfc=OTHER, mec="#ffffff", mew=0.6, label="other tools")],
+        loc="lower center", ncol=3, frameon=False, borderaxespad=0.1, fontsize=SMALL)
+
+
+def figure(height):
+    return plt.figure(figsize=(WIDTH * MM, height * MM))
+
+
+def figure1(table, data):
+    top, layout_ = 80, rows_by_method()
+    fig = figure(top + bench_height(layout_[2]) + 14)
+    reproduction(fig)
+    windows(fig, table)
+    benchmarks(fig, layout_, data, top)
+    legend(fig, "cpgisle (C, D: 16 threads)")
+    return fig
+
+
+def tools(data):
+    top, layout_ = 6, rows_by_run()
+    fig = figure(top + bench_height(layout_[2]) + 14)
+    ax = bench_axes(fig, layout_, data, 0, (44, 108), top, 58, SECONDS,
+                    ([0.1, 1, 10, 100, 1000], ["0.1", "1", "10", "100", "1\u202f000"]),
+                    "median wall time (s, log scale)")
+    row_labels(ax, layout_)
+    legend(fig, "cpgisle, 16 threads")
+    return fig
+
+
+def save(fig, outs):
+    for out in outs:
+        date = "Date" if out.endswith(".svg") else "CreationDate"
+        fig.savefig(out, facecolor="#ffffff", metadata={date: None})
 
 
 def main():
-    if len(sys.argv) != 6:
+    if len(sys.argv) != 8:
         sys.exit(__doc__)
     table, chr21, genome, *outs = sys.argv[1:]
     plt.rcParams.update({"svg.hashsalt": "paper_figure", "svg.fonttype": "path", "pdf.fonttype": 42,
                          "font.family": "sans-serif", "font.sans-serif": ["DejaVu Sans"], "font.size": SMALL,
                          "axes.labelsize": SMALL, "axes.labelpad": 2.5, "text.color": INK, "axes.labelcolor": INK,
                          "xtick.color": MUTED, "ytick.color": MUTED})
-    fig = plt.figure(figsize=(WIDTH * MM, HEIGHT * MM))
-    reproduction(fig)
-    windows(fig, table)
-    benchmarks(fig, chr21, genome)
-    fig.legend(handles=[
-        Line2D([], [], marker="o", ls="none", ms=3.4, mfc=CPGISLE, mec="none", label="cpgisle (C, D: 16 threads)"),
-        Line2D([], [], marker="o", ls="none", ms=5.4, mfc="#ffffff", mec=CPGISLE, mew=1.0, label="cpgisle, 1 thread"),
-        Line2D([], [], marker="o", ls="none", ms=4.6, mfc=OTHER, mec="#ffffff", mew=0.6, label="other tools")],
-        loc="lower center", ncol=3, frameon=False, borderaxespad=0.1, fontsize=SMALL)
-    for out in outs:
-        date = "Date" if out.endswith(".svg") else "CreationDate"
-        fig.savefig(out, facecolor="#ffffff", metadata={date: None})
+    data = bench_data(chr21, genome)
+    save(figure1(table, data), outs[:2])
+    save(tools(data), outs[2:])
 
 
 if __name__ == "__main__":
