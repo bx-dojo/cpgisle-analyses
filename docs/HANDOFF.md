@@ -582,7 +582,7 @@ cpgisle's own development.
    inside of the GGF runs on hg38 chr21, C and D: wall time and peak memory
    (`scripts/paper_figure.py`, runs and colors of `scripts/charts.py`).
    Decided in the manuscript session the same day (branch
-   `analysis/paper-figure-rows`): C and D have one row for cpgisle and one
+   `analysis/paper-figure-rows`, merged the same day): C and D have one row for cpgisle and one
    for the other tools per method. The wall time of every tool by name (the
    first version of C) is kept for the supplement as
    `results/paper/wall_time_by_tool.svg` and `.pdf`, same target. The
