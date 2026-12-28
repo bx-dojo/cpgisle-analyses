@@ -613,6 +613,16 @@ cpgisle's own development.
    seven Bowtie indexes outdated (they are temporary and slow to build): if it
    does not change the regions or the reads, use `--touch` on the files in
    `work/support/*/` first.
+17. **Tools missing from the survey** (2026-12-29, branch
+   `analysis/tools-survey-1228`, asked by the manuscript session after its
+   literature search of 2026-12-28). GC-Profile 2.0, CpGPAP and CpX Hunter
+   added to "Checked, not compared" (`reports/tools.md`, facts in
+   `docs/TOOLS.md`), CgiHunter rechecked (still not obtainable; our note
+   that only its front page is archived was wrong). None is in the
+   comparison. **Open:** GC-Profile 2.0 also has a Linux program for CpG
+   islands on its server, whose link the authors disabled. It meets rules 1,
+   3 and 4; rule 2 (it runs) is not tested. Whether a program its authors do
+   not list should be compared is the user's decision.
 
 ## Running things on this machine
 
