@@ -113,9 +113,62 @@ on 2026-12-19: CpG Island Searcher (`cpgislands.usc.edu`, TLS handshake
 fails) and MethPrimer (`www.urogene.org/methprimer/` redirects to
 `methprimer.com`, which answers).
 
+Checked on 2026-12-29 (three tools found by the literature search for the
+manuscript of 2026-12-28, and CgiHunter again):
+
+- **GC-Profile 2.0** (Lai and Gao, Bioinformatics 38(6):1738–1740, 2022,
+  [doi:10.1093/bioinformatics/btab864](https://doi.org/10.1093/bioinformatics/btab864),
+  DOI confirmed at Crossref; full text behind a subscription, not read; the
+  facts here are from the abstract and the site).
+  `http://tubic.org/GC-Profile2` redirects to
+  [the site](https://tubic.org/CpG-Profile/public/index.php) (HTTP 200),
+  which calls the CpG island part "CpG-Profile". Its
+  [tutorial](https://tubic.org/CpG-Profile/public/index.php/tutorial):
+  "a windowless algorithm", defaults 200 bp, 50% and 0.6, RepeatMasker "for
+  human", uploads of at most 100 Mb, results kept seven days. It also lists
+  precomputed islands ("relaxed GGF criterion"). The
+  [download page](https://tubic.org/CpG-Profile/public/index.php/download)
+  shows GC-Profile 1.0 only (Windows, Linux, IRIX, CentOS), the segmentation
+  by GC content of 2006. Two more links are commented out in its HTML and
+  are still served (HTTP 200, `Last-Modified` 2021-04-29):
+  `CpGProfile_WIN.rar` (47 543 465 bytes) and `CpGProfile_LINUX.tar.gz`
+  (45 796 775 bytes, SHA-256 `2b95fc13…`). The Linux archive holds a 64-bit
+  executable `CpG-Profile` (SHA-256 `19df8401…`) and `test.fa`, without a
+  readme or a license. It was not run (rule 2 open), and its version relative
+  to the published server is not stated. The Internet Archive has no copy of
+  the archive.
+- **CpGPAP** (Chuang et al., BMC Genetics 13:13, 2012,
+  [doi:10.1186/1471-2156-13-13](https://doi.org/10.1186/1471-2156-13-13)).
+  License "none for academic users". `bio.kuas.edu.tw` resolves to
+  `140.127.113.93`, the paper's other address; connections to it time out
+  (ports 80, 443 and 8080), and `bio.nkust.edu.tw` does not resolve. The
+  Internet Archive holds three captures under `/CpGPAP`, all HTTP 404 (2016).
+  The article's one additional file is a Word document (supplementary
+  methods and tables). No GitHub repository found.
+- **CpX Hunter** (Bartas et al., J Biol Chem 301(6):108537, 2025,
+  [doi:10.1016/j.jbc.2025.108537](https://doi.org/10.1016/j.jbc.2025.108537)).
+  "Our tool builds upon the algorithm formulated by Takai and Jones";
+  defaults 500 bp, 0.55 (which the paper calls the minimal CX percentage),
+  0.65, merge gap 100 bp; sequences up to 2 048 MB. A part of the
+  [DNA Analyser server](https://bioinformatics.ibp.cz/) (HTTP 200), with a
+  [REST interface](https://bioinformatics.ibp.cz/swagger-ui/index.html). The
+  paper gives `https://git.pef.mendelu.cz/bioinformatics/` for the source of
+  "the algorithm and web server"; connections time out (ports 80 and 443).
+  The client [dna-analyser-ibp](https://github.com/patrikkaura/dna-analyser-ibp)
+  (GPL-3.0, last push 2026-04-19) calls the server and does not detect
+  islands itself.
+- **CgiHunter.** `cgihunter.bioinf.mpi-inf.mpg.de` does not exist in the DNS
+  (NXDOMAIN from two public resolvers), so the search result of 2026-12-28
+  was a stale index. The Internet Archive holds more than the front page, as
+  the table below said until 2026-12-29: the
+  [download form](https://web.archive.org/web/20201125024237/https://cgihunter.bioinf.mpi-inf.mpg.de/download.php)
+  (name, e-mail address and license agreement), two manuals, and precomputed
+  islands for hg18 and mm9 (2009 and 2010), the last front page of
+  2025-01-18. No program file is among the archived addresses.
+
 | tool | status on 2026-12-10 | link |
 |---|---|---|
-| CgiHunter (Bock et al.) | `cgihunter.bioinf.mpi-inf.mpg.de` does not answer (no HTTP response); the Internet Archive holds only the front page (last 2019-12-06) and no download | [archived front page](https://web.archive.org/web/2019/https://cgihunter.bioinf.mpi-inf.mpg.de/) |
+| CgiHunter (Bock et al.) | `cgihunter.bioinf.mpi-inf.mpg.de` does not answer (no HTTP response); the Internet Archive holds no program (corrected 2026-12-29, see above) | [archived front page](https://web.archive.org/web/2019/https://cgihunter.bioinf.mpi-inf.mpg.de/) |
 | CpGislandDB | HTTP 500 | http://bioinfo2.ugr.es/CpGislandDB/ |
 | gCluster | page answers (HTTP 200, redirects to `alu.ugr.es`) | https://bioinfo2.ugr.es/gCluster/ |
 | GenomeCluster | last commit 2014-08-29, no license file | [bioinfoUGR/genomecluster](https://github.com/bioinfoUGR/genomecluster) |

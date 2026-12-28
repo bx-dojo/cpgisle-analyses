@@ -8,7 +8,7 @@ In short:
   published methods; each other tool has one or two.
 - All of them read plain FASTA. Only cpgisle also reads compressed FASTA and
   UCSC 2bit, the forms in which UCSC distributes genomes.
-- Nine more tools were considered and left out, each with
+- Twelve more tools were considered and left out, each with
   [the reason](#checked-not-compared).
 
 ## The tools
@@ -379,8 +379,9 @@ tool has its own layout.
 ## Checked, not compared
 
 Tools that were looked for but are not in the comparison, and why. Status
-checked on 2026-12-19 (HTTP requests and the GitHub API); the first check,
-on 2026-12-10, is in `docs/TOOLS.md`.
+checked on 2026-12-19 (HTTP requests and the GitHub API), and on 2026-12-29
+for CgiHunter, CpGPAP, CpX Hunter and GC-Profile 2.0; the first check, on
+2026-12-10, is in `docs/TOOLS.md`.
 
 ### Requirements for inclusion
 
@@ -415,8 +416,12 @@ and the synthetic probes, and does not meet rule 2.
 | GenomeCluster | [CpGcluster](#cpgcluster-hackenberg-et-al-2006), any DNA word | rule 4: method compared ⁸ |
 | CpG-Islander | uses makeCGI | rule 4: a wrapper ⁹ |
 | CpGislandDB | precomputed CpGcluster islands | rule 4: a database ¹⁰ |
+| CpGPAP | complementary particle swarm and genetic algorithms | rule 1: not obtainable ¹¹ |
+| CpX Hunter | [Takai–Jones](#takai-and-jones-2002), also for CpA, CpT and CpC | rule 3: a web form ¹² |
+| GC-Profile 2.0 | windowless segmentation by CpG content | rule 3: a web form; an unlisted program not tested ¹³ |
 
-Where each can be obtained and its status on 2026-12-19:
+Where each can be obtained and its status on 2026-12-19 (2, 11, 12 and 13:
+2026-12-29):
 
 1. Version 1.0 (2008) from the Internet Archive
    ([page of 2015-08-12](http://web.archive.org/web/20150812225631/http://rafalab.jhsph.edu:80/CGI/)).
@@ -426,9 +431,12 @@ Where each can be obtained and its status on 2026-12-19:
    R 4.4 it installs only with two additions to the package
    (`scripts/install_makecgi.sh`), and it runs only with a substitute for
    an R routine removed in R 3.0.0 (trial of 2026-12-19, `docs/TOOLS.md`).
-2. No download found. The host `cgihunter.bioinf.mpi-inf.mpg.de` does not
-   resolve; the Internet Archive holds the front page only
-   ([2019](https://web.archive.org/web/2019/https://cgihunter.bioinf.mpi-inf.mpg.de/)).
+2. The host `cgihunter.bioinf.mpi-inf.mpg.de` does not resolve. The program
+   was given out through a request form. The Internet Archive holds that form
+   ([2020-11-25](https://web.archive.org/web/20201125024237/https://cgihunter.bioinf.mpi-inf.mpg.de/download.php)),
+   the manuals and precomputed islands for hg18 and mm9, but no program
+   file; its last copy of the front page is of
+   [2025-01-18](https://web.archive.org/web/20250118225748/https://cgihunter.bioinf.mpi-inf.mpg.de/).
 3. No download found. `bioinfo.hku.hk/cpgieintro.html` returns HTTP 404.
 4. Its web form, `cpgislands.usc.edu`: over HTTP it redirects to HTTPS,
    where the TLS handshake fails (`unrecognized name`), so it is not
@@ -449,6 +457,31 @@ Where each can be obtained and its status on 2026-12-19:
    is not compared (rule 2).
 10. `http://bioinfo2.ugr.es/CpGislandDB/`, HTTP 500: a database, not a
     tool, and not reachable either.
+11. [Chuang et al. (2012)](https://doi.org/10.1186/1471-2156-13-13): a web
+    platform with two algorithms of its own (CPSO and CGA) beside CpGPlot,
+    CpGProD and CpGIS. The paper says "A stand-alone version is also
+    available for download", but gives no other address for it than the
+    platform's, `bio.kuas.edu.tw/CpGPAP/` and `140.127.113.93/CpGPAP/`,
+    where connections time out. The Internet Archive holds only "not found"
+    answers (HTTP 404, 2016) for these addresses, and the article's one
+    additional file is a text document. No copy found elsewhere.
+12. [Bartas et al. (2025)](https://doi.org/10.1016/j.jbc.2025.108537). Its
+    web form, <https://bioinformatics.ibp.cz/#/analyse/cpg>, answers, with a
+    programming interface to the same server; sequences are uploaded to it.
+    The paper names `git.pef.mendelu.cz/bioinformatics/` for the source code
+    of the server, where connections time out. The Takai–Jones criteria are
+    compared through cpgisle, CpGIScan and marceelrf/cpg.
+13. [Lai and Gao (2022)](https://doi.org/10.1093/bioinformatics/btab864). Its
+    web form, <https://tubic.org/CpG-Profile/public/index.php>, answers; its
+    defaults are the Gardiner-Garden and Frommer values (200 bp, 50%, 0.6),
+    it can exclude Alu repeats with RepeatMasker, and it takes files of up
+    to 100 Mb, less than the larger human chromosomes. Its
+    [download page](https://tubic.org/CpG-Profile/public/index.php/download)
+    offers GC-Profile 1.0 only, which segments by GC content and does not
+    report CpG islands. The site also serves a Linux and a Windows program
+    for CpG islands, of 2021-04-29, before the paper; the page's links to
+    them are disabled, so visitors do not see them. The Linux program was
+    not run, so rule 2 is not tested.
 
 CpGProD also has a web server, which its page describes as "useful for a
 small dataset"; CpGProD is compared through its standalone binary.
