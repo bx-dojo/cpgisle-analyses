@@ -789,6 +789,53 @@ rule bench_chart:
 
 
 # ---------------------------------------------------------------------------
+# Figure 1 of the paper, from the results above; no tool is run. The first
+# rule counts the bases behind panel B from the normalized islands of the
+# audit, since the audit table has 4 decimals only.
+#
+#   snakemake --use-conda --cores 16 paper_figure
+
+FIG1_ASM = ["hg38", "mm39", "danRer11"]
+FIG1_GGF = ["cpgisle.ggf", "cpgiscan.ggf", "marceelrf.gardiner", "emboss.newcpgreport_w200"]
+
+
+rule paper_ggf_windows:
+    input:
+        fa="work/inputs/hg38_chr21.fa",
+        norm=expand("work/diff/hg38_chr21/norm/{run}.tsv", run=FIG1_GGF),
+        summary="results/diff/hg38_chr21/summary.tsv",
+        script=S("ggf_windows.py", "audit_islands.py"),
+    output:
+        "results/paper/figure1_ggf_windows.tsv",
+    params:
+        pairs=" ".join(f"{r}=work/diff/hg38_chr21/norm/{r}.tsv" for r in FIG1_GGF),
+    shell:  # runs in the workflow environment (numpy, yaml)
+        "python3 -I scripts/ggf_windows.py {input.fa} {input.summary} {output} {params.pairs}"
+
+
+rule paper_figure:
+    input:
+        expand("results/validation/{asm}_ucsc_genome.md", asm=FIG1_ASM),
+        expand("results/validation/{asm}_ucsc_classified.tsv", asm=FIG1_ASM),
+        expand("results/cpgcluster/{asm}_per_sequence.tsv", asm=FIG1_ASM),
+        [f"results/bench/{i}/{r}.t{t}.{x}" for i in (BENCH["chr21_input"], BENCH["genome_input"])
+         for r, t in bench_jobs(i) for x in ("json", "rss")],
+        windows="results/paper/figure1_ggf_windows.tsv",
+        script=S("paper_figure.py", "charts.py"),
+    output:
+        svg="results/paper/figure1.svg",
+        pdf="results/paper/figure1.pdf",
+    params:
+        chr21=f"results/bench/{BENCH['chr21_input']}",
+        genome=f"results/bench/{BENCH['genome_input']}",
+    conda:
+        "../envs/measures.yaml"
+    shell:
+        'export PATH="$CONDA_PREFIX/bin:$PATH"; python -I scripts/paper_figure.py {input.windows} '
+        "{params.chr21} {params.genome} {output.svg} {output.pdf}"
+
+
+# ---------------------------------------------------------------------------
 # Analysis 2: all runs on whole assemblies, scored against reference sets of
 # non-methylated regions (config `refsets`, `analysis2`; reports/refsets.md).
 #

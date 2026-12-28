@@ -1,6 +1,6 @@
 # Handoff: the analyses, moved from cpgisle-manuscript
 
-Written 2026-12-18, updated 2026-12-25. Until 2026-12-18 the analyses lived in the private
+Written 2026-12-18, updated 2026-12-28. Until 2026-12-18 the analyses lived in the private
 repository bx-dojo/cpgisle-manuscript and were exported here by a script. On
 2026-12-18 the user moved them: this repository is now where analyses are
 run and summarized, and `../cpgisle-manuscript` is kept for writing the
@@ -402,7 +402,8 @@ cpgisle's own development.
    way later that day: EMBOSS window 200 inside on danRer11 chr21 0.975,
    cpgisle `takai-jones` inside on hg38 chr21 1.000. Proposed fix, not yet
    asked: write 6 decimals in the audit and rerun only the audit jobs (no
-   tool reruns).
+   tool reruns). Figure 1 of the paper does not depend on it: it uses the
+   base counts (open point 15).
 7. **An older EMBOSS `cpgreport` output in `work/diff/`: done
    2026-12-25.** The outputs of three chromosomes (hg38 chr21, mm39 chr19,
    danRer11 chr21) and of the 25 probes were GFF from before
@@ -573,6 +574,20 @@ cpgisle's own development.
    Bowtie indexes (about an hour, they are temporary); when the read-making
    part did not change, `touch` `islands.tsv` and `unique.txt` in
    `work/new_species/*/` first.
+15. **Figure 1 of the paper** (2026-12-28, branch `analysis/paper-figure`,
+   asked by the user; draft approved for commit the same day, not merged):
+   `results/paper/figure1.svg` and `.pdf`, 170 mm wide, target
+   `paper_figure`, from existing results; no tool was rerun. A:
+   reproduction of the UCSC tables and of CpGcluster.pl, B: covered and
+   inside of the GGF runs on hg38 chr21, C and D: wall time and peak memory
+   (`scripts/paper_figure.py`, rows and colors of `scripts/charts.py`). The
+   base counts of B are in `results/paper/figure1_ggf_windows.tsv`
+   (`scripts/ggf_windows.py`, from the island lists in `work/`, checked
+   against the audit table). All values were compared with the reports and
+   are the same. The caption is in `../cpgisle-manuscript`; it has to say
+   that A leaves out the 1 561 hg38 islands on sequences not in the genome
+   file, and that D is the largest of all runs, not a median. Make the
+   figure again when `bench` is rerun.
 
 ## Running things on this machine
 
@@ -612,7 +627,8 @@ cpgisle's own development.
   on 2026-12-25; the workflow makes them again from the seed if a run needs
   them (about 20 minutes).
 - Targets: `validation`, `diff`, `probes`, `species`, `bench`, `refsets`,
-  `refsets_gcfree`, `measures`, `measures_cost`, `new_species`, `read_check`. Run `bench` and
+  `refsets_gcfree`, `measures`, `measures_cost`, `new_species`, `read_check`,
+  `paper_figure`. Run `bench` and
   `measures_cost` alone, with nothing else on the machine.
 - `data/` (4.5 GB: assemblies, reference sets, tools) and `work/` (56 GB)
   were moved here from `../cpgisle-manuscript` on 2026-12-18 with their
