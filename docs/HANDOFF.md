@@ -1,6 +1,6 @@
 # Handoff: the analyses, moved from cpgisle-manuscript
 
-Written 2026-12-18, updated 2026-12-28. Until 2026-12-18 the analyses lived in the private
+Written 2026-12-18, updated 2026-12-29. Until 2026-12-18 the analyses lived in the private
 repository bx-dojo/cpgisle-manuscript and were exported here by a script. On
 2026-12-18 the user moved them: this repository is now where analyses are
 run and summarized, and `../cpgisle-manuscript` is kept for writing the
@@ -95,7 +95,7 @@ pages and documents did (all merged into `main` and pushed, last merge
 | `reports/island-quality.md` | first page for users made from it: all measures, the standard columns included, groups without experiments, shuffled genomes | written 2026-12-23, order of the two pages changed 2026-12-24 (user's idea); merged 2026-12-24 (`5b889e9`), 0.4.0 checked the same day; histograms of six measures added the same day (`analysis/site-histograms`, merged) |
 | `reports/island-copy-number.md` | second page for users: the copy number explained with diagrams, its cut-off, limits, evidence | merged as above; histogram of the copy number added with the other histograms |
 | `reports/new-species.md` | the copy number cut-offs and the detectors on four more Bio-CAP species (chicken, platypus, lizard, frog), criteria fixed before the run; not on the website | done 2026-12-26, read control 2026-12-27, merged the same day (open point 14) |
-| `reports/island-support.md` | consensus of the five detectors (`support`) on merged regions, against each detector and the experiments, eight assemblies, criteria fixed before the run; not on the website | done 2026-12-29, waits for the user's review (open point 16) |
+| `reports/island-support.md` | consensus of the five detectors (`support`) on merged regions, against each detector and the experiments, eight assemblies, criteria fixed before the run; not on the website | done 2026-12-29, merged the same day (open point 16) |
 | `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `ucsc-iupac-shift` added) |
 
 Goal 3 of `CLAUDE.md` was decided on 2026-12-18: no further analyses for
@@ -595,8 +595,8 @@ cpgisle's own development.
    file, that D is the largest of all runs, not a median, and that runs with
    nearly the same value share a dot in C and D. Make the
    figure again when `bench` is rerun.
-16. **Consensus of the five detectors** (2026-12-28, branch
-   `analysis/island-support`, asked by the user after a decision in the
+16. **Consensus of the five detectors** (2026-12-29, branch
+   `analysis/island-support`, merged the same day, asked by the user after a decision in the
    manuscript session; `reports/island-support.md`, target `island_support`).
    Criteria committed before the run (`8e940df`). `support`, the mean of the
    five detectors' shares of a merged region, **fails** them: at least the
