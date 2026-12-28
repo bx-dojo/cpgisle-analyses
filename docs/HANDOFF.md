@@ -575,7 +575,7 @@ cpgisle's own development.
    part did not change, `touch` `islands.tsv` and `unique.txt` in
    `work/new_species/*/` first.
 15. **Figure 1 of the paper** (2026-12-28, branch `analysis/paper-figure`,
-   asked by the user; draft approved for commit the same day, not merged):
+   merged the same day, asked by the user):
    `results/paper/figure1.svg` and `.pdf`, 170 mm wide, target
    `paper_figure`, from existing results; no tool was rerun. A:
    reproduction of the UCSC tables and of CpGcluster.pl, B: covered and
