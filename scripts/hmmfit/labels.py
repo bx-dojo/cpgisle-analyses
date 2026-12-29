@@ -10,7 +10,11 @@
       starts on a scored base (the universe is the non-N bases, so that a
       shuffled region cannot fall into a run of N, where it would train
       nothing) and keeps its length. The gaps between the regions come from a
-      uniform composition, so every arrangement is equally likely.
+      uniform composition, so every arrangement is equally likely. On a
+      sequence whose regions are together longer than its scored bases (a real
+      region may overlap a run of N) they cannot be placed: there the real
+      positions are kept, and how many sequences and bases that affects is
+      written to standard error.
 
 Output: chrom start end, 0-based half-open, sorted. Standard library only.
 """
@@ -71,6 +75,7 @@ def main():
     if mode == "shuffle":
         rng = random.Random(seed)
         out = {}
+        kept = [0, 0, 0, 0]  # sequences and bases kept, sequences and bases in all
         for c in sorted(by):
             sizes = [e - s for s, e in by[c]]
             k = len(sizes)
@@ -78,8 +83,13 @@ def main():
             starts = [b[0] for b in blocks]
             ends = list(accumulate(b[1] - b[0] for b in blocks))  # cumulative scored bases
             room = ends[-1] - sum(sizes)
-            if room < 0:
-                sys.exit(f"{c}: regions ({sum(sizes)} bp) longer than the scored bases ({ends[-1]} bp)")
+            kept[2] += 1
+            kept[3] += sum(sizes)
+            if room < 0:  # cannot be placed: keep the real positions
+                out[c] = [(s, e) for s, e in by[c]]
+                kept[0] += 1
+                kept[1] += sum(sizes)
+                continue
             # k cut points of a (room + k)-long line: gaps g_0..g_k summing to room.
             cuts = sorted(rng.sample(range(room + k), k))
             before = list(accumulate([0] + sizes))  # bases of regions before region i
@@ -91,6 +101,9 @@ def main():
                 regs.append((pos, pos + size))
             out[c] = regs
         by = out
+        print(f"shuffled: real positions kept on {kept[0]} of {kept[2]} sequences "
+              f"({kept[1]} of {kept[3]} labelled bp), where the regions are together "
+              "longer than the scored bases", file=sys.stderr)
 
     w = sys.stdout.write
     for c in sorted(by):

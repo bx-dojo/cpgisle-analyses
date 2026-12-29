@@ -1,0 +1,15 @@
+fit	island_length	background_length	island_CpG	background_CpG	island_GC	background_GC	file
+human	1966.8429	53722.7932	0.1474	0.0434	0.5393	0.3997	work/hmmfit/hg19/all/genome.toml
+mouse	2682.3603	62476.1973	0.1089	0.0364	0.5024	0.4066	work/hmmfit/mm9/all/genome.toml
+zebrafish	1698.4388	30473.9564	0.1294	0.0959	0.3737	0.3611	work/hmmfit/danRer7/all/genome.toml
+chicken	2057.8241	52504.2682	0.1918	0.0429	0.5627	0.3992	work/hmmfit/galGal3/all/genome.toml
+platypus	1161.6613	25603.0339	0.1715	0.0802	0.5520	0.4476	work/hmmfit/ornAna1/all/genome.toml
+lizard	1971.0546	74190.6451	0.1166	0.0571	0.4747	0.3976	work/hmmfit/anoCar2/all/genome.toml
+frog	1620.7776	57925.4501	0.0947	0.0685	0.4423	0.3995	work/hmmfit/xenTro3/all/genome.toml
+common, without human	1865.3528	50528.9252	0.1355	0.0635	0.4847	0.4019	work/hmmfit/common/loso_hg19.toml
+common, without mouse	1746.0999	49070.0245	0.1419	0.0647	0.4908	0.4008	work/hmmfit/common/loso_mm9.toml
+common, without zebrafish	1910.0868	54403.7313	0.1385	0.0548	0.5122	0.4084	work/hmmfit/common/loso_danRer7.toml
+common, without chicken	1850.1893	50732.0127	0.1281	0.0636	0.4807	0.4020	work/hmmfit/common/loso_galGal3.toml
+common, without platypus	1999.5497	55215.5517	0.1315	0.0574	0.4825	0.3939	work/hmmfit/common/loso_ornAna1.toml
+common, without lizard	1864.6508	47117.6165	0.1406	0.0612	0.4954	0.4023	work/hmmfit/common/loso_anoCar2.toml
+common, without frog	1923.0303	49828.4824	0.1443	0.0593	0.5008	0.4020	work/hmmfit/common/loso_xenTro3.toml

@@ -6,12 +6,14 @@
       of the two mean lengths. This is the common model the criteria judge,
       so that a species with many regions cannot decide it.
   params.py pool OUT.toml IN.toml...
-      Weighted by the counts each input reports in its comment line: the
-      emissions of a state by that state's dinucleotide count, the mean
-      lengths by the summed counts (island_length = island dinucleotides /
-      (islands + 1), as hmm-fit computes it with its pseudocount of 1). This
-      is what concatenating the genomes gives, up to the per-row pseudocounts,
-      which hmm-fit does not publish; it is reported, never judged.
+      Weighted by the counts each input reports: the emissions of a state by
+      that state's dinucleotide count, and each mean length by the state
+      changes behind it. hmm-fit writes length = dinucleotides / (changes + 1)
+      with its pseudocount of 1, so the changes are recovered from the two
+      numbers; the island count in the comment line is the rows of the input
+      BED, which is not the same thing. This is what concatenating the genomes
+      gives, up to the per-row pseudocounts, which hmm-fit does not publish;
+      it is reported, never judged.
 
 Reads the `[transitions]`, `[island]` and `[background]` tables written by
 cpgisle 0.5.1 hmm-fit. Standard library only (tomllib, Python 3.11+).
@@ -33,12 +35,16 @@ def read(path):
     if not m:
         sys.exit(f"{path}: no count comment from hmm-fit")
     n, d_isl, d_bg = (int(x) for x in m.groups())
+    # State changes behind each mean length (hmm-fit: length = dinucleotides /
+    # (changes + 1)), needed to pool the lengths.
+    changes = {s: round(d / p["transitions"][f"{s}_length"]) - 1
+               for s, d in (("island", d_isl), ("background", d_bg))}
     for state in ("island", "background"):
         for b in BASES:
             row = p[state][b]
             if len(row) != 4 or abs(sum(row) - 1) > 1e-6:
                 sys.exit(f"{path}: {state}.{b} is not a probability row: {row}")
-    return p, n, d_isl, d_bg
+    return p, n, d_isl, d_bg, changes
 
 
 def main():
@@ -51,6 +57,7 @@ def main():
     params = [r[0] for r in read_in]
     n = [r[1] for r in read_in]
     d = {"island": [r[2] for r in read_in], "background": [r[3] for r in read_in]}
+    ch = {s: [r[4][s] for r in read_in] for s in ("island", "background")}
 
     if mode == "average":
         w = {"island": [1.0] * len(params), "background": [1.0] * len(params)}
@@ -58,8 +65,8 @@ def main():
                    for k in ("island_length", "background_length")}
     else:
         w = {s: [float(x) for x in d[s]] for s in d}
-        lengths = {"island_length": sum(d["island"]) / (sum(n) + 1),
-                   "background_length": sum(d["background"]) / (sum(n) + 1)}
+        lengths = {f"{s}_length": sum(d[s]) / (sum(ch[s]) + 1)
+                   for s in ("island", "background")}
 
     emis = {}
     for state in ("island", "background"):
