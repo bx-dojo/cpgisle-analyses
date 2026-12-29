@@ -43,8 +43,12 @@ in the other three (`reports/refsets.md`, `reports/new-species.md`). The
 genomes are the same uppercased, unmasked files every other run reads.
 
 **Sequence split.** Five folds per assembly. The universe sequences are
-sorted by the number of labelled bases, largest first, and dealt round-robin
-into the five folds, so that the folds hold similar amounts of label. A model
+sorted by the number of labelled bases, largest first, and each is dealt to
+the fold with the fewest labelled bases so far, so that the folds hold
+similar amounts of label. (The criteria first said round-robin dealing. It
+was changed to this before any model was fitted, on the fold sizes alone:
+round-robin leaves one fold up to 1.77 times the smallest in anoCar2 and 1.63
+in galGal3, this rule at most 1.07 in mm9. Nothing else changed.) A model
 is fitted on four folds and predicts on the fifth, and this is rotated: the
 out-of-fold prediction covers the whole universe exactly once. No sequence
 contributes to the parameters that predict it.
