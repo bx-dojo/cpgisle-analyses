@@ -297,12 +297,16 @@ identify NMIs." The composition tables agree: the zebrafish regions have
 GC 0.378 against 0.366 for the genome (liver; obs/exp 0.714 against 0.534),
 and 0.4% of them meet the GGF criteria as a whole (hg19 liver 32.7%).
 No method compared here, cpgisle's included, finds zebrafish
-non-methylated islands from sequence. The methods without a GC threshold do
+non-methylated islands from sequence. This says nothing about methods trained
+on the regions: the spectrum-kernel SVM of Huska and Vingron (2016,
+[doi:10.1371/journal.pcbi.1005249](https://doi.org/10.1371/journal.pcbi.1005249))
+reaches AUROC 0.91 to 0.98 in cold-blooded species. What fails here are the
+published definitions, not sequence as such. The methods without a GC threshold do
 no better (CpGcluster MCC 0.038–0.051, cpgisle `hmm` 0.015–0.023), so the
 GC criterion alone does not explain it; the exploratory runs below remove it
 from two definitions directly.
 
-In short: no sequence method finds the zebrafish regions.
+In short: no island definition finds the zebrafish regions.
 
 ### Zebrafish without a GC criterion (exploratory)
 
