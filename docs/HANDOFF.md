@@ -96,6 +96,7 @@ pages and documents did (all merged into `main` and pushed, last merge
 | `reports/island-copy-number.md` | second page for users: the copy number explained with diagrams, its cut-off, limits, evidence | merged as above; histogram of the copy number added with the other histograms |
 | `reports/new-species.md` | the copy number cut-offs and the detectors on four more Bio-CAP species (chicken, platypus, lizard, frog), criteria fixed before the run; not on the website | done 2026-12-26, read control 2026-12-27, merged the same day (open point 14) |
 | `reports/island-support.md` | consensus of the five detectors (`support`) on merged regions, against each detector and the experiments, eight assemblies, criteria fixed before the run; not on the website | done 2026-12-29, merged the same day (open point 16) |
+| `reports/hmm-fit.md` | HMMs fitted to the Bio-CAP regions with cpgisle 0.5.1 `hmm-fit`, out-of-fold per species, a common model and tissue transfer, against the untrained runs, criteria fixed before the run; not on the website | done 2026-12-29 (open point 18) |
 | `docs/DEFECTS.md` | 20 entries (defects, differences, open points) with minimal inputs in `tests/defects/` | `scripts/check_defects.sh` gives `same` for all 20 (2026-12-19, with `ucsc-iupac-shift` added) |
 
 Goal 3 of `CLAUDE.md` was decided on 2026-12-18: no further analyses for
@@ -623,6 +624,28 @@ cpgisle's own development.
    islands on its server, whose link the authors disabled. It meets rules 1,
    3 and 4; rule 2 (it runs) is not tested. Whether a program its authors do
    not list should be compared is the user's decision.
+18. **HMMs fitted to the experiments** (2026-12-29, branch
+   `analysis/hmm-fit`, asked by the user after a decision in the manuscript
+   session; `reports/hmm-fit.md`, target `hmm_fit`). Criteria committed
+   before any model was fitted (`65759db`); results in `2316e8d`.
+   Out-of-fold models per species on the seven Bio-CAP assemblies, a
+   leave-one-species-out common model, and tissue transfer. **Q1 fails**
+   (the species fit reaches the best untrained run in 3 of 7, 5 needed),
+   **Q2 fails** (4 of 7), **Q3 passes** (7 of 7, within 0.012 MCC). The fitted
+   models call 9 to 20% of the genome an island, because the Bio-CAP peaks are
+   broad; they lose by 0.11 to 0.21 MCC where the definitions work (human,
+   mouse, chicken) and win by 0.03 to 0.04 where none does (platypus, lizard,
+   frog). The expectation written before the run (gains in human, mouse and
+   chicken) was wrong, and is reported as wrong. Two points for the
+   manuscript: the zebrafish and frog failure shows up in the fitted
+   parameters themselves, and the shuffled-label control is not near zero
+   (platypus 0.289 against the fit's 0.302) because it keeps which sequences
+   carry labels; a stricter control would move regions between sequences.
+   Nothing was built into cpgisle; whether any of it is used is the user's
+   decision in the manuscript session.
+   The fold split (`scripts/hmmfit/folds.py`) balances the folds by labelled
+   bases; the round-robin dealing of the first criteria left one fold up to
+   1.77 times the smallest, and was changed before any model was fitted.
 
 ## Running things on this machine
 
@@ -663,7 +686,7 @@ cpgisle's own development.
   them (about 20 minutes).
 - Targets: `validation`, `diff`, `probes`, `species`, `bench`, `refsets`,
   `refsets_gcfree`, `measures`, `measures_cost`, `new_species`, `read_check`,
-  `island_support`, `paper_figure`. Run `bench` and
+  `island_support`, `hmm_fit`, `paper_figure`. Run `bench` and
   `measures_cost` alone, with nothing else on the machine.
 - `data/` (4.5 GB: assemblies, reference sets, tools) and `work/` (56 GB)
   were moved here from `../cpgisle-manuscript` on 2026-12-18 with their
