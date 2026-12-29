@@ -102,9 +102,13 @@ condition: it is the same species as hg19, with another experiment.
 **Expected**, and reported either way:
 - the detectors are partly nested (Takai–Jones is a stricter
   Gardiner-Garden), so `support` may mostly order the regions by strictness;
-- in zebrafish no sequence method finds the non-methylated regions
+- in zebrafish no island definition finds the non-methylated regions
   (`reports/refsets.md`), so a high AUC there would still not mean good
-  detection.
+  detection. (Corrected on 2026-12-29: this read "no sequence method", which
+  is too strong. The spectrum-kernel SVM of Huska and Vingron, 2016,
+  [doi:10.1371/journal.pcbi.1005249](https://doi.org/10.1371/journal.pcbi.1005249),
+  reaches AUROC 0.91 to 0.98 in cold-blooded species. It is a sequence method,
+  trained on the regions themselves, and is not an island definition.)
 
 Whatever comes out is reported, on this page and to the manuscript.
 

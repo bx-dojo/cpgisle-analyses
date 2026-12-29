@@ -1,0 +1,8 @@
+asm	species	sequences	correlation	assembly_cpg_per_c	by_region_count	by_labelled_bp
+hg19	human	24	0.9583	0.0482	0.0509	0.0512
+mm9	mouse	21	0.9533	0.0400	0.0407	0.0408
+danRer7	zebrafish	25	0.3798	0.0977	0.0978	0.0978
+galGal3	chicken	29	0.9525	0.0506	0.0546	0.0560
+ornAna1	platypus	22274	0.3810	0.0852	0.1208	0.1194
+anoCar2	lizard	1876	0.4650	0.0589	0.0677	0.0640
+xenTro3	frog	2145	0.2764	0.0693	0.0696	0.0681

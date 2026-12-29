@@ -1856,3 +1856,372 @@ rule support_evaluate:
     shell:
         'export PATH="$CONDA_PREFIX/bin:$PATH"; python -I scripts/measures/support.py evaluate results/support {params.specs} '
         "&& python -I scripts/measures/support.py summary results/support {output.md}"
+
+
+# HMMs fitted to the Bio-CAP regions (config `hmm_fit`; reports/hmm-fit.md,
+# where the criteria were fixed before the run). cpgisle 0.5.1 `hmm-fit` and
+# `detect hmm --params`; nothing of it goes into cpgisle.
+#
+#   snakemake --use-conda --cores 16 --resources mem_mb=27000 --rerun-triggers=mtime hmm_fit
+
+HF = config["hmm_fit"]
+HF_ASMS = HF["assemblies"]
+HF_FOLDS = list(range(HF["folds"]))
+HF_LABELSETS = ["all"] + HF["tissues"] + ["shuffled"]
+# The untrained runs each assembly has: all of config/runs.yaml where the
+# reference-set analysis ran them, cpgisle's five detectors on the four
+# assemblies of reports/new-species.md.
+HF_UNTRAINED = {a: (A2_RUNS if a in A2["assemblies"] else NS["runs"]) for a in HF_ASMS}
+
+
+def hf_sample(asm, tissue):
+    """The Bio-CAP sample of this assembly and tissue (config refsets)."""
+    got = [n for n, v in REFSETS["biocap"]["samples"].items()
+           if v["asm"] == asm and n.endswith(f"_{tissue}")]
+    if len(got) != 1:
+        raise WorkflowError(f"{asm}: not one {tissue} sample but {got}")
+    return got[0]
+
+
+def hf_norm(asm, run):
+    """A run's normalized islands: the genome runs, or the new-species runs."""
+    if asm in A2["assemblies"]:
+        return f"work/diff/{asm}_genome/norm/{run}.tsv"
+    return f"work/hmmfit/{asm}/norm/{run}.tsv"
+
+
+def hf_runs(asm):
+    """Every row scored for this assembly: the fitted models, then the rest."""
+    out = {f"fit.{s}": f"work/hmmfit/{asm}/{s}/oof.tsv" for s in HF_LABELSETS}
+    out["fit.common_loso"] = f"work/hmmfit/{asm}/common/loso.tsv"
+    out["fit.common_loso_pooled"] = f"work/hmmfit/{asm}/common/loso_pooled.tsv"
+    if asm in HF["wrong_species"]:
+        out[f"fit.wrong_{HF['transfer']['from']}"] = f"work/hmmfit/{asm}/wrong/{HF['transfer']['from']}.tsv"
+    out |= {r: hf_norm(asm, r) for r in HF_UNTRAINED[asm]}
+    return out
+
+
+rule hmm_fit:
+    input:
+        expand("results/hmm_fit/{asm}/scores.tsv", asm=HF_ASMS),
+        f"results/hmm_fit/{HF['transfer']['to']}/transfer.tsv",
+        expand("results/hmm_fit/{t}.tsv", t=["questions", "parameters", "shuffle_check"]),
+        "results/hmm_fit/summary.md",
+
+
+rule hmmfit_folds:
+    input:
+        universe="work/refsets/{asm}/universe.bed",
+        labels="work/refsets/{asm}/biocap.bed",
+        script=S("hmmfit/folds.py"),
+    output:
+        table="work/hmmfit/{asm}/folds.tsv",
+        folds=expand("work/hmmfit/{{asm}}/folds/fold{k}.txt", k=HF_FOLDS),
+        train=expand("work/hmmfit/{{asm}}/folds/train{k}.txt", k=HF_FOLDS),
+    shell:
+        "python3 -I scripts/hmmfit/folds.py {input.universe} {input.labels} "
+        "{HF[folds]} {output.table} work/hmmfit/{wildcards.asm}/folds"
+
+
+# Label sets: all samples of the species united, one tissue each, and the
+# shuffled control (same sizes and counts, random places, one seed).
+rule hmmfit_labels:
+    input:
+        labels="work/refsets/{asm}/biocap.bed",
+        universe="work/refsets/{asm}/universe.bed",
+        script=S("hmmfit/labels.py"),
+    output:
+        "work/hmmfit/{asm}/labels/{labelset}.bed",
+    wildcard_constraints:
+        labelset="|".join(HF_LABELSETS),
+    params:
+        args=lambda w, input: (
+            f"shuffle {input.labels} {input.universe} {HF['shuffle_seed']} '*'"
+            if w.labelset == "shuffled" else
+            f"real {input.labels} {input.universe} "
+            + ("'*'" if w.labelset == "all" else hf_sample(w.asm, w.labelset))),
+    shell:
+        "python3 -I scripts/hmmfit/labels.py {params.args} > {output}"
+
+
+# Every scored sequence of an assembly, for the fits and runs that use all of
+# them (hg38 has no Bio-CAP samples and therefore no folds, only this list).
+rule hmmfit_contigs:
+    input:
+        universe="work/refsets/{asm}/universe.bed",
+    output:
+        "work/hmmfit/{asm}/contigs.txt",
+    shell:
+        "cut -f1 {input.universe} | uniq > {output}"
+
+
+rule hmmfit_fit_fold:
+    input:
+        fa="work/inputs/{asm}_genome.fa",
+        labels="work/hmmfit/{asm}/labels/{labelset}.bed",
+        contigs="work/hmmfit/{asm}/folds/train{k}.txt",
+        tool="data/tools/cpgisle/INSTALLED.txt",
+    output:
+        "work/hmmfit/{asm}/{labelset}/fold{k}.toml",
+    log:
+        "work/hmmfit/{asm}/{labelset}/fold{k}.fit.log",
+    params:
+        bin=tool_bin("cpgisle"),
+    threads: config["threads"]
+    resources:
+        mem_mb=8000,
+    shell:
+        "{params.bin} hmm-fit --genome {input.fa} --islands {input.labels} "
+        "--contigs-file {input.contigs} -t {threads} -o {output} 2> {log}"
+
+
+rule hmmfit_predict_fold:
+    input:
+        fa="work/inputs/{asm}_genome.fa",
+        params="work/hmmfit/{asm}/{labelset}/fold{k}.toml",
+        contigs="work/hmmfit/{asm}/folds/fold{k}.txt",
+        tool="data/tools/cpgisle/INSTALLED.txt",
+    output:
+        temp("work/hmmfit/{asm}/{labelset}/fold{k}.bed"),
+    log:
+        "work/hmmfit/{asm}/{labelset}/fold{k}.detect.log",
+    params:
+        bin=tool_bin("cpgisle"),
+    threads: config["threads"]
+    resources:
+        mem_mb=8000,
+    shell:
+        "{params.bin} detect hmm --params {input.params} --contigs-file {input.contigs} "
+        "--decode {HF[decode]} -t {threads} -f bed -o {output} {input.fa} 2> {log}"
+
+
+# The out-of-fold prediction: each fold predicted by the model of the other
+# four, so no sequence contributes to the parameters that predict it.
+rule hmmfit_oof:
+    input:
+        expand("work/hmmfit/{{asm}}/{{labelset}}/fold{k}.bed", k=HF_FOLDS),
+    output:
+        "work/hmmfit/{asm}/{labelset}/oof.tsv",
+    shell:
+        "printf 'chrom\\tstart\\tend\\n' > {output} && cut -f1-3 {input} >> {output}"
+
+
+# One fit per species on all its universe sequence, for the common model and
+# the transfers.
+rule hmmfit_fit_genome:
+    input:
+        fa="work/inputs/{asm}_genome.fa",
+        labels="work/hmmfit/{asm}/labels/{labelset}.bed",
+        contigs="work/hmmfit/{asm}/contigs.txt",
+        tool="data/tools/cpgisle/INSTALLED.txt",
+    output:
+        "work/hmmfit/{asm}/{labelset}/genome.toml",
+    log:
+        "work/hmmfit/{asm}/{labelset}/genome.fit.log",
+    params:
+        bin=tool_bin("cpgisle"),
+    threads: config["threads"]
+    resources:
+        mem_mb=8000,
+    shell:
+        "{params.bin} hmm-fit --genome {input.fa} --islands {input.labels} "
+        "--contigs-file {input.contigs} -t {threads} -o {output} 2> {log}"
+
+
+# Common model: the species fits averaged with equal weight per species, the
+# species itself left out (leave-one-species-out), and the same pooled by
+# counts as a second row.
+rule hmmfit_common_params:
+    input:
+        toml=lambda w: [f"work/hmmfit/{a}/all/genome.toml" for a in HF_ASMS if a != w.asm],
+        script=S("hmmfit/params.py"),
+    output:
+        average="work/hmmfit/common/loso_{asm}.toml",
+        pooled="work/hmmfit/common/loso_{asm}_pooled.toml",
+    shell:
+        "python3 -I scripts/hmmfit/params.py average {output.average} {input.toml} && "
+        "python3 -I scripts/hmmfit/params.py pool {output.pooled} {input.toml}"
+
+
+rule hmmfit_predict_common:
+    input:
+        fa="work/inputs/{asm}_genome.fa",
+        params=lambda w: f"work/hmmfit/common/loso_{w.asm}{'_pooled' if w.kind == 'loso_pooled' else ''}.toml",
+        contigs="work/hmmfit/{asm}/contigs.txt",
+        tool="data/tools/cpgisle/INSTALLED.txt",
+    output:
+        "work/hmmfit/{asm}/common/{kind}.tsv",
+    log:
+        "work/hmmfit/{asm}/common/{kind}.log",
+    wildcard_constraints:
+        kind="loso|loso_pooled",
+    params:
+        bin=tool_bin("cpgisle"),
+    threads: config["threads"]
+    resources:
+        mem_mb=8000,
+    shell:
+        "printf 'chrom\\tstart\\tend\\n' > {output} && "
+        "{params.bin} detect hmm --params {input.params} --contigs-file {input.contigs} "
+        "--decode {HF[decode]} -t {threads} -f bed -o {output}.bed {input.fa} 2> {log} && "
+        "cut -f1-3 {output}.bed >> {output} && rm {output}.bed"
+
+
+# Controls and transfer: the whole-genome model of one assembly run on
+# another, with that assembly's own sequences.
+rule hmmfit_other_assembly:
+    input:
+        fa="work/inputs/{asm}_genome.fa",
+        params=lambda w: f"work/hmmfit/{w.source}/{w.labelset}/genome.toml",
+        contigs="work/hmmfit/{asm}/contigs.txt",
+        tool="data/tools/cpgisle/INSTALLED.txt",
+    output:
+        "work/hmmfit/{asm}/{kind}/{source}_{labelset}.tsv",
+    log:
+        "work/hmmfit/{asm}/{kind}/{source}_{labelset}.log",
+    wildcard_constraints:
+        kind="wrong|transfer",
+        source="|".join(HF_ASMS),
+        labelset="|".join(HF_LABELSETS),
+    params:
+        bin=tool_bin("cpgisle"),
+    threads: config["threads"]
+    resources:
+        mem_mb=8000,
+    shell:
+        "printf 'chrom\\tstart\\tend\\n' > {output} && "
+        "{params.bin} detect hmm --params {input.params} --contigs-file {input.contigs} "
+        "--decode {HF[decode]} -t {threads} -f bed -o {output}.bed {input.fa} 2> {log} && "
+        "cut -f1-3 {output}.bed >> {output} && rm {output}.bed"
+
+
+# The wrong-species control keeps the name of the model's assembly only.
+rule hmmfit_wrong_link:
+    input:
+        lambda w: f"work/hmmfit/{w.asm}/wrong/{w.source}_all.tsv",
+    output:
+        "work/hmmfit/{asm}/wrong/{source}.tsv",
+    wildcard_constraints:
+        source="|".join(HF_ASMS),
+    shell:
+        "cp {input} {output}"
+
+
+# The islands of the four assemblies of reports/new-species.md in the column
+# layout score.py reads (the files carry two comment lines).
+rule hmmfit_norm_new_species:
+    input:
+        "work/new_species/{asm}/{run}.tsv",
+    output:
+        "work/hmmfit/{asm}/norm/{run}.tsv",
+    shell:
+        "grep -v '^##' {input} | sed '1s/^#//' > {output}"
+
+
+# Reference: the samples as they are, plus their union as the set `united`,
+# which is what the species fit is fitted on.
+rule hmmfit_reference:
+    input:
+        labels="work/refsets/{asm}/biocap.bed",
+        universe="work/refsets/{asm}/universe.bed",
+        script=S("hmmfit/labels.py"),
+    output:
+        "work/hmmfit/{asm}/ref.bed",
+    shell:
+        "python3 -I scripts/hmmfit/labels.py real {input.labels} {input.universe} '*' "
+        "| awk -v OFS='\\t' '{{print $1, $2, $3, \"united\"}}' > {output} && "
+        "cat {input.labels} >> {output}"
+
+
+# Why the shuffled control is not near zero: the control keeps the regions per
+# sequence, and the labels sit on CpG-rich sequences.
+rule hmmfit_stats:
+    input:
+        fa="work/inputs/{asm}_genome.fa",
+        contigs="work/hmmfit/{asm}/contigs.txt",
+        tool="data/tools/cpgisle/INSTALLED.txt",
+    output:
+        "work/hmmfit/{asm}/stats.tsv",
+    params:
+        bin=tool_bin("cpgisle"),
+    threads: config["threads"]
+    resources:
+        mem_mb=8000,
+    shell:
+        "{params.bin} stats --contigs-file {input.contigs} -t {threads} -o {output} {input.fa}"
+
+
+rule hmmfit_shuffle_check:
+    input:
+        stats=expand("work/hmmfit/{asm}/stats.tsv", asm=HF_ASMS),
+        labels=expand("work/hmmfit/{asm}/labels/all.bed", asm=HF_ASMS),
+        script=S("hmmfit/shuffle_check.py"),
+    output:
+        "results/hmm_fit/shuffle_check.tsv",
+    params:
+        specs=lambda w: " ".join(
+            f"{a}={HF['species'][a]}=work/hmmfit/{a}/stats.tsv=work/hmmfit/{a}/labels/all.bed"
+            for a in HF_ASMS),
+    shell:
+        "python3 -I scripts/hmmfit/shuffle_check.py {output} {params.specs}"
+
+
+rule hmmfit_score:
+    input:
+        universe="work/refsets/{asm}/universe.bed",
+        ref="work/hmmfit/{asm}/ref.bed",
+        runs=lambda w: list(hf_runs(w.asm).values()),
+        script=S("refsets/score.py"),
+    output:
+        "results/hmm_fit/{asm}/scores.tsv",
+    wildcard_constraints:
+        asm="|".join(HF_ASMS),
+    params:
+        pairs=lambda w: " ".join(f"{r}={p}" for r, p in hf_runs(w.asm).items()),
+    threads: 4
+    resources:
+        mem_mb=12000,
+    shell:
+        "python3 -I scripts/refsets/score.py {input.universe} {input.ref} {output} {params.pairs}"
+
+
+# Human transfer: the whole-genome hg19 models on hg38, against the
+# Methylation Atlas. The untrained rows are in results/refsets/hg38/hma.tsv.
+rule hmmfit_score_transfer:
+    input:
+        universe=f"work/refsets/{HF['transfer']['to']}/universe.bed",
+        ref=f"work/refsets/{HF['transfer']['to']}/hma.bed",
+        runs=expand("work/hmmfit/{to}/transfer/{src}_{labelset}.tsv",
+                    to=HF["transfer"]["to"], src=HF["transfer"]["from"], labelset=HF["transfer"]["fits"]),
+        script=S("refsets/score.py"),
+    output:
+        f"results/hmm_fit/{HF['transfer']['to']}/transfer.tsv",
+    params:
+        pairs=lambda w, input: " ".join(
+            f"fit.{os.path.basename(p).removesuffix('.tsv')}={p}" for p in input.runs),
+    threads: 4
+    resources:
+        mem_mb=12000,
+    shell:
+        "python3 -I scripts/refsets/score.py {input.universe} {input.ref} {output} {params.pairs}"
+
+
+rule hmmfit_summary:
+    input:
+        scores=expand("results/hmm_fit/{asm}/scores.tsv", asm=HF_ASMS),
+        transfer=f"results/hmm_fit/{HF['transfer']['to']}/transfer.tsv",
+        hma=f"results/refsets/{HF['transfer']['to']}/hma.tsv",
+        check="results/hmm_fit/shuffle_check.tsv",
+        folds=expand("work/hmmfit/{asm}/folds.tsv", asm=HF_ASMS),
+        toml=expand("work/hmmfit/{asm}/{labelset}/genome.toml", asm=HF_ASMS, labelset=["all"])
+        + expand("work/hmmfit/common/loso_{asm}.toml", asm=HF_ASMS),
+        script=S("hmmfit/summarize.py"),
+    output:
+        questions="results/hmm_fit/questions.tsv",
+        parameters="results/hmm_fit/parameters.tsv",
+        md="results/hmm_fit/summary.md",
+    params:
+        asms=" ".join(f"{a}={HF['species'][a]}" for a in HF_ASMS),
+    shell:
+        "python3 -I scripts/hmmfit/summarize.py results/hmm_fit {input.transfer} {input.hma} "
+        "{input.check} {params.asms}"

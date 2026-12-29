@@ -76,8 +76,8 @@ In short:
 - With 16 threads, cpgisle is the fastest tool for every published method
   ([Speed and memory](speed-memory.md)).
 - In human and mouse, the strict Takai–Jones criteria agree best with
-  experiments; in zebrafish, no method finds the non-methylated regions
-  ([Reference sets](reference-sets.md)).
+  experiments; in zebrafish, no island definition finds the non-methylated
+  regions ([Reference sets](reference-sets.md)).
 - The copy number of an island's sequence shows whether the island is likely
   a repeat ([Copy number](copy-number.md)).
 """

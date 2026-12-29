@@ -81,6 +81,19 @@ Called by the workflow targets `measures` and `measures_cost`
 | `measures/summarize.py RESULTS_DIR OUT.md` | Markdown tables of the evaluation (`results/measures/summary.md`) |
 | `measures/cost.py OUT.tsv STEP=TIME,...` | median and range of wall time and peak RSS from `/usr/bin/time -v` records |
 
+## `hmmfit/`: HMMs fitted to the experiments
+
+Called by the workflow target `hmm_fit` (`results/hmm_fit/`,
+`reports/hmm-fit.md`), with cpgisle 0.5.1 `hmm-fit` and `detect hmm
+--params`. Standard library only.
+
+| script | what it does |
+|---|---|
+| `hmmfit/folds.py UNIVERSE.bed LABELS.bed FOLDS OUT.tsv OUTDIR` | the scored sequences dealt into folds balanced by labelled bases, with the contig lists `cpgisle --contigs-file` reads |
+| `hmmfit/labels.py real\|shuffle BIOCAP.bed UNIVERSE.bed [SEED] SET...` | the label regions of a fit: the named Bio-CAP samples united, or the control with the same sizes and counts at random places |
+| `hmmfit/params.py average\|pool OUT.toml IN.toml...` | parameter files combined with equal weight per species (the common model) or weighted by their counts (pooling, reported only) |
+| `hmmfit/summarize.py OUTDIR TRANSFER.tsv HMA.tsv ASM=SPECIES...` | the three questions with their verdicts, what each fit learnt, and the Markdown tables the report cites |
+
 ## `validation/`: ported from `from-cpgisle/`
 
 Called by the workflow targets `validation` (hg38) and `species` (mm39,
