@@ -280,8 +280,9 @@ Within 0.02 in 7 of 7; 5 were needed: **Q3 passes**.
   an island, against 1 to 5% for `cpgisle.hmm` and 1.0% for
   `cpgisle.takai_jones` on hg19. That follows from the labels: Bio-CAP peaks
   are merged within 200 bp and cover 3.5% of hg19, and as whole regions only
-  12 to 33% of them meet the Gardiner-Garden and Frommer criteria
-  (`reports/refsets.md`, "Composition").
+  12 to 33% of the human and mouse peaks, and 0.4% of the zebrafish peaks,
+  meet the Gardiner-Garden and Frommer criteria (`reports/refsets.md`,
+  "Composition").
 - **So the fit trades precision for recall**: in human, per base, sensitivity
   0.73 at precision 0.16, against 0.29 and 0.51 for `cpgisle.hmm`. MCC
   punishes that, and so would any user looking for islands.
